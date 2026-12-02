@@ -649,6 +649,45 @@
     }
   },
   {
+    "id": "anomaly2-corona-road",
+    "title": {
+      "en": "Anomaly²: Corona Road",
+      "ja": "Anomaly²: Corona Road",
+      "zh": "Anomaly²: Corona Road",
+      "es": "Anomaly²: Corona Road"
+    },
+    "description": {
+      "ja": "スマホで遊ぶ縦長の、監視カメラ「間違い探し」ホラー。昭和の地下街「コロナロード」の監視映像を8分間見つめ、異変を見つけて報告する。後半になると、異変を見つけるルールそのものが崩れはじめる。",
+      "en": "A vertical, phone-first spot-the-difference horror game set behind surveillance cameras. Watch the feeds of Corona Road, a Showa-era underground mall, for eight minutes and report every anomaly you find. Later in the night, the rules of spotting them begin to break down.",
+      "zh": "一款为手机竖屏设计的监控摄像头“找不同”恐怖游戏。在八分钟内盯着昭和时代地下街“Corona Road”的监控画面，找出异变并上报。到了后半夜，连发现异变的规则本身也开始崩坏。",
+      "es": "Un juego de terror de «encuentra las diferencias» con cámaras de vigilancia, pensado para jugar en vertical desde el móvil. Observa durante ocho minutos las imágenes de Corona Road, un centro comercial subterráneo de la era Showa, e informa de cada anomalía. Avanzada la noche, las reglas para detectarlas empiezan a desmoronarse."
+    },
+    "tags": [
+      "OSS",
+      "Web",
+      "Game"
+    ],
+    "images": [],
+    "demoUrl": "https://anomaly2.llll-ll.com",
+    "repositoryUrl": "https://github.com/kako-jun/anomaly2-corona-road",
+    "createdAt": "2025-11-09",
+    "updatedAt": "2026-12-02",
+    "featured": false,
+    "icon": "/images/apps/anomaly2-corona-road.webp",
+    "effort": {
+      "sloc": 80387,
+      "slocLabel": "80,387",
+      "codeSloc": 56038,
+      "dataSloc": 24349,
+      "codeTier": "standard",
+      "dataTier": "authored",
+      "personMonths": 19.2,
+      "usd": 130000,
+      "usdLabel": "$130k",
+      "level": 0.99
+    }
+  },
+  {
     "id": "sync-stone",
     "title": {
       "en": "SyncStone - Stardustmemoir: Save your FF14 Lodestone blog in full",
@@ -1066,10 +1105,6 @@
   },
   {
     "id": "legend-of-window-ninja",
-    "draft": true
-  },
-  {
-    "id": "anomaly2-corona-road",
     "draft": true
   },
   {

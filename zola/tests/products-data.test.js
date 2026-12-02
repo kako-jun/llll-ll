@@ -15,6 +15,7 @@ import products from "../data/products.json";
 
 const released = products.filter((p) => !p.draft);
 const featuredIds = [
+  "anomaly2-corona-road",
   "theo-hayami",
   "hanoba",
   "orber",

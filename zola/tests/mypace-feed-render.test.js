@@ -30,6 +30,7 @@ const PUBKEY = "6f87b1ba22d8a659070008af6d5f3fe1d711e0162c65d8961728d04fb8657bfc
 const RELAYS = ["wss://relay.damus.io", "wss://nos.lol", "wss://relay.primal.net"];
 const POST_BASE = "https://mypace.llll-ll.com/post/";
 const SUB_ID = "llll-ll-mypace";
+const EMPTY_TEXT = "mypace の最新のつぶやきを取得できませんでした。";
 
 // 64桁 hex の event id を作る（連番を 64 桁にパディング）。
 function hexId(n) {
@@ -105,7 +106,8 @@ function feedMarkup(overrides = {}) {
       <div class="mypace-feed"${attr("data-mypace-pubkey", o.pubkey)}${attr(
         "data-mypace-relays",
         o.relays
-      )}${attr("data-mypace-post-base", o.postBase)}${attr("data-mypace-limit", o.limit)}>
+      )}${attr("data-mypace-post-base", o.postBase)}${attr("data-mypace-limit", o.limit)}${attr("data-mypace-empty", EMPTY_TEXT)}>
+        <div class="mypace-load" aria-hidden="true"></div>
         <div class="mypace-line">最新のつぶやきを読み込み中…</div>
         <div class="mypace-line">&nbsp;</div>
         <div class="mypace-line">&nbsp;</div>
@@ -140,6 +142,15 @@ function feedEl() {
 function notes() {
   return Array.from(document.querySelectorAll(".mypace-note"));
 }
+// 取得失敗・0件で「スピナーが消え、空表示に切り替わった」ことの確認（#68）。
+function expectEmptyState() {
+  expect(document.querySelector(".mypace-load")).toBeNull();
+  const empty = document.querySelectorAll(".mypace-empty");
+  expect(empty.length).toBe(1);
+  expect(empty[0].textContent).toBe(EMPTY_TEXT);
+  expect(notes().length).toBe(0);
+}
+
 function lines() {
   return Array.from(document.querySelectorAll(".mypace-line"));
 }
@@ -323,7 +334,7 @@ describe("mypace-feed WebSocket render (jsdom)", () => {
 
       expect(notes().length).toBe(0);
       // プレースホルダ（.mypace-line）が据え置き。
-      expect(lines().length).toBe(3);
+      expectEmptyState();
     });
   });
 
@@ -342,7 +353,7 @@ describe("mypace-feed WebSocket render (jsdom)", () => {
       await flush();
 
       expect(notes().length).toBe(0);
-      expect(lines().length).toBe(3);
+      expectEmptyState();
       expect(errSpy).not.toHaveBeenCalled();
       expect(warnSpy).not.toHaveBeenCalled();
     });
@@ -423,7 +434,48 @@ describe("mypace-feed WebSocket render (jsdom)", () => {
       // イベントも EOSE も来ない。
       vi.advanceTimersByTime(6000);
       expect(notes().length).toBe(0);
-      expect(lines().length).toBe(3);
+      expectEmptyState();
+    });
+  });
+
+  describe("11b. 取得失敗はどの経路でもスピナーを止める（#68）", () => {
+    it("全 relay の WebSocket 生成が throw → 空表示へ", async () => {
+      document.body.innerHTML = feedMarkup();
+      wsInstances = [];
+      vi.stubGlobal(
+        "WebSocket",
+        class {
+          constructor() {
+            throw new Error("blocked");
+          }
+        }
+      );
+      vi.resetModules();
+      await import(MODULE_PATH);
+      await flush();
+      expectEmptyState();
+    });
+
+    it("data-mypace-empty が無い場合も空表示（—）でスピナーは消える", async () => {
+      document.body.innerHTML = feedMarkup().replace(/ data-mypace-empty="[^"]*"/, "");
+      wsInstances = [];
+      vi.stubGlobal("WebSocket", MockWS);
+      vi.resetModules();
+      await import(MODULE_PATH);
+      wsInstances.forEach((ws) => ws.fireEose());
+      await flush();
+      expect(document.querySelector(".mypace-load")).toBeNull();
+      expect(document.querySelector(".mypace-empty").textContent).toBe("—");
+    });
+
+    it("ノートが取れた場合は空表示を出さない", async () => {
+      await setupAndImport(feedMarkup());
+      wsInstances.forEach((ws) => ws.fireOpen());
+      wsInstances[0].fireEvent(ev(hexId(91), "ok", 100));
+      wsInstances.forEach((ws) => ws.fireEose());
+      await flush();
+      expect(document.querySelector(".mypace-empty")).toBeNull();
+      expect(notes().length).toBe(1);
     });
   });
 
@@ -461,7 +513,7 @@ describe("mypace-feed WebSocket render (jsdom)", () => {
       await expect(import(MODULE_PATH)).resolves.not.toThrow();
       await flush();
       expect(notes().length).toBe(0);
-      expect(lines().length).toBe(3);
+      expectEmptyState();
     });
   });
 

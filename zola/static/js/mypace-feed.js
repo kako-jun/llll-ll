@@ -4,8 +4,8 @@
 //   - mypace（kako-jun の Nostr クライアント）の最新ノートを Nostr relay から WebSocket で取り、
 //     btop 黒×緑で「自前描画」する。公式 iframe 埋め込みは theme=light で世界観を壊すため不採用。
 //   - 依存ゼロ（nostr-tools は使わない＝静的 JS でバンドル不可）。pubkey は hex を直に使う（bech32 デコード不要）。
-//   - JS が読めない / 無効 / 全 relay 失敗 / 0件 でも、サーバ側のプレースホルダ（mypace_placeholder）が
-//     見えたまま壊れない（PE）。例外を投げず、console を汚さない。1件でも取れたら描画、0件なら据え置き。
+//   - JS が読めない / 無効 / 全 relay 失敗 / 0件 / WebSocket 非対応 では、読み込みスピナーを外して静的な空表示
+//     （.mypace-empty・data-mypace-empty）に切り替える（#68）。JS 無効時だけスピナーが残る（PE）。例外を投げず、console を汚さない。
 //
 // 仕様:
 //   - .mypace-feed[data-mypace-pubkey] から pubkey/relays(JSON)/url/limit/more を読む。要素・pubkey 欠落なら何もしない。
@@ -136,13 +136,35 @@ if (typeof module !== "undefined" && module.exports) {
   var limit = parseInt(feed.getAttribute("data-mypace-limit") || "3", 10);
   if (!isFinite(limit) || limit <= 0) limit = 3;
 
-  // WebSocket 非対応環境（PE）。
-  if (typeof WebSocket !== "function") return;
+  var rendered = false; // 二重描画防止フラグ。
+  var emptyShown = false;
+
+  // 取得できなかったとき、スピナーを外して静的な「取得できませんでした」表示に切り替える（無限スピナー防止・#68）。
+  // 文言は data-mypace-empty（config.toml の mypace_empty・4言語）。実つぶやきを描画済みなら何もしない。
+  function showEmpty() {
+    if (emptyShown || rendered) return;
+    emptyShown = true;
+    try {
+      var msg = (feed.getAttribute("data-mypace-empty") || "").trim() || "—";
+      var el = document.createElement("div");
+      el.className = "mypace-line mypace-empty";
+      el.textContent = msg;
+      feed.textContent = "";
+      feed.appendChild(el);
+    } catch (e) {
+      // 失敗してもスピナーが残るだけ（PE）。
+    }
+  }
+
+  // WebSocket 非対応環境: スピナーのままにせず空表示へ。
+  if (typeof WebSocket !== "function") {
+    showEmpty();
+    return;
+  }
 
   var events = []; // 全 relay から集めたイベント。
   var sockets = []; // 開いた WebSocket。
   var settledCount = 0; // EOSE / error / close で「片付いた」relay 数。
-  var rendered = false; // 二重描画防止フラグ。
   var done = false; // finish() を一度だけ走らせるためのフラグ。
   var timer = null;
 
@@ -174,7 +196,10 @@ if (typeof module !== "undefined" && module.exports) {
     if (rendered) return;
     try {
       var notes = pickLatestNotes(events, limit);
-      if (notes.length === 0) return; // 0件はプレースホルダ維持。
+      if (notes.length === 0) {
+        showEmpty(); // 0件・全 relay 失敗・タイムアウトはスピナーを止めて空表示へ（#68）。
+        return;
+      }
       rendered = true;
 
       var nowSec = Math.floor(Date.now() / 1000);

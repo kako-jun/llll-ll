@@ -42,14 +42,20 @@ const DATA_RATE = { authored: 9000, config: 50000 };
 //   repetitive = 似た部品の量産・設定駆動（1行が軽い）。
 //   data authored = 主たる価値が人手の著作コンテンツ（翻訳・法令訳・言語データ）。
 const CODE_TIER = { orber: "hard", "tail-match": "repetitive" };
-const DATA_TIER = { "noun-gender": "authored", "osaka-kenpo": "authored", "theo-hayami": "authored",
-  "anomaly2-corona-road": "authored" };
+const DATA_TIER = {
+  "noun-gender": "authored",
+  "osaka-kenpo": "authored",
+  "theo-hayami": "authored",
+  "anomaly2-corona-road": "authored",
+};
 
 // id とリポ名がずれるものの例外（既定は repositoryUrl 末尾 → 無ければ id）。
 const REPO_OVERRIDES = { chunkundo: "chunkundo.nvim" };
 
 // 派生物（他ファイルから生成され、手では書かないもの）の除外。id → scc --not-match 用の正規表現。
-// 生成物を行数に数えると再構築コストを水増しするため（事実誤りの是正であり、個別の額の調整ではない）。
+// 方針: 当アプリだけの事実誤りの是正。
+//   (a) 生成物（build:prompts が台帳から作る HTML）を数えると再構築コストを水増しするための是正で、個別の額の調整ではない。
+//   (b) 他アプリの生成物（ロックファイル等）は今回は未調査。一括適用は全件再計測の際に別途検討する。他アプリの値は変えない。
 const EXTRA_NOT_MATCH = { "anomaly2-corona-road": "stage/production/queue/" };
 
 // ローカルクローンの場所が名前検索では決まらない時の明示指定。
@@ -109,6 +115,7 @@ function repoNameOf(p) {
   return p.id;
 }
 
+// 同名のクローンが複数あると find の最初の一致を取る（順序依存）。明示したい時は LLLL_LL_REPO_PATHS で指定する。
 function resolveRepoPath(name) {
   try {
     const out = execFileSync(

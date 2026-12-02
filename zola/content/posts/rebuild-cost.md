@@ -49,11 +49,11 @@ The fixed overhead of 0.5 person-months is the minimum design, testing and relea
 
 The only per-app judgment is the tier assignment; the figure follows from the rule. Individual apps are not adjusted on their own. To change the scale, a shared coefficient such as the monthly rate is changed and applied to all apps at once.
 
-The tier assignments were made by **Claude Opus 4.8**, reading each app’s source code and description and following the criteria above, which serve as the instructions for the judgment. The procedure is reproducible and applies the same rule as apps are added.
+The tier assignments are made by the Claude version in use when the app is added, reading the app’s source code and description and following the criteria above, which serve as the instructions for the judgment. The judging version can differ from one table update to the next. The procedure is reproducible and applies the same rule as apps are added.
 
 ## Notes
 
 - For apps with few lines, the cost per line is higher, because of the fixed overhead. The line count is the final result; the trial, error and review behind it are included in the overhead.
 - “Building by hand” includes the time to become able to work with the technology. Becoming able to write in a new language takes years.
 - This is not a precise quote, but a single rule applied uniformly to every app.
-- Derived files generated from other files (such as a generated index page) are not written by hand, so they are not counted in the line totals.
+- Derived files that could be identified are excluded from the line totals (for example, HTML generated mechanically from a ledger), since they are not written by hand.

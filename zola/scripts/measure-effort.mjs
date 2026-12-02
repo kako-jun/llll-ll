@@ -42,10 +42,24 @@ const DATA_RATE = { authored: 9000, config: 50000 };
 //   repetitive = 似た部品の量産・設定駆動（1行が軽い）。
 //   data authored = 主たる価値が人手の著作コンテンツ（翻訳・法令訳・言語データ）。
 const CODE_TIER = { orber: "hard", "tail-match": "repetitive" };
-const DATA_TIER = { "noun-gender": "authored", "osaka-kenpo": "authored", "theo-hayami": "authored" };
+const DATA_TIER = { "noun-gender": "authored", "osaka-kenpo": "authored", "theo-hayami": "authored",
+  "anomaly2-corona-road": "authored" };
 
 // id とリポ名がずれるものの例外（既定は repositoryUrl 末尾 → 無ければ id）。
 const REPO_OVERRIDES = { chunkundo: "chunkundo.nvim" };
+
+// 派生物（他ファイルから生成され、手では書かないもの）の除外。id → scc --not-match 用の正規表現。
+// 生成物を行数に数えると再構築コストを水増しするため（事実誤りの是正であり、個別の額の調整ではない）。
+const EXTRA_NOT_MATCH = { "anomaly2-corona-road": "stage/production/queue/" };
+
+// ローカルクローンの場所が名前検索では決まらない時の明示指定。
+// 環境変数 LLLL_LL_REPO_PATHS="id=/path,id2=/path2"。パスは環境側に置き、リポには書かない。
+const REPO_PATHS = Object.fromEntries(
+  (process.env.LLLL_LL_REPO_PATHS || "").split(",").filter(Boolean).map((kv) => {
+    const i = kv.indexOf("=");
+    return [kv.slice(0, i), kv.slice(i + 1)];
+  })
+);
 
 // scc が計測から外すディレクトリ（生成物・依存・ベンダ取り込み）。
 const EXCLUDE_DIRS = [
@@ -109,10 +123,11 @@ function resolveRepoPath(name) {
   }
 }
 
-function measure(path) {
+function measure(path, id) {
   const json = execFileSync(
     "scc",
-    ["-f", "json", "--exclude-dir", EXCLUDE_DIRS, path],
+    ["-f", "json", "--exclude-dir", EXCLUDE_DIRS,
+      ...(EXTRA_NOT_MATCH[id] ? ["--not-match", EXTRA_NOT_MATCH[id]] : []), path],
     { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
   );
   const langs = JSON.parse(json);
@@ -131,10 +146,10 @@ const rows = [];
 const unresolved = [];
 for (const p of targets) {
   const name = repoNameOf(p);
-  const path = resolveRepoPath(name);
+  const path = REPO_PATHS[p.id] || resolveRepoPath(name);
   if (!path) { unresolved.push(`${p.id} (looked for "${name}")`); continue; }
   let m;
-  try { m = measure(path); }
+  try { m = measure(path, p.id); }
   catch (e) { unresolved.push(`${p.id} (scc failed: ${String(e.message).slice(0, 60)})`); continue; }
   rows.push({ id: p.id, ...m, ...effortFor(p.id, m.code, m.data) });
 }

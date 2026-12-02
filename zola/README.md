@@ -88,7 +88,9 @@ mypace パネルは **Nostr から最新ノートを取得して btop 黒×緑�
 - **pubkey は hex 固定値**（npub をデコード済み・島では bech32 不要）。relays は `relay.damus.io`/`nos.lol`/`relay.primal.net`（ノート実在を確認した3つ）。relay が REQ フィルタを無視した場合に備え、**採用は `kind:1` かつ本人 `pubkey` のイベントだけ**にガードする。
 - **各つぶやきはクリックでその投稿へ**（案2）= `https://mypace.llll-ll.com/post/<event.id(hex)>`（`mypace_post_url_base`）。id が 64桁hex のときだけ `<a>` 化。「続きを見る」リンクは置かない。
 - **本文は textContent**（innerHTML 禁止＝XSS/世界観防止）、CSS line-clamp で数行 truncate。**相対時刻（"1d" 等）は本文の右に横並び**（改行せず1行分節約）。
-- **PE / 例外安全**: 全 relay 失敗・0件・WebSocket 非対応・JS 無効なら既存プレースホルダ維持。描画は `done`/`rendered` で1回のみ（複数 relay の EOSE・タイムアウト 6s のレースに冪等）。`console` を汚さない。
+- **取得できなかったとき（#68）**: 全 relay 失敗・タイムアウト・0件・WebSocket 非対応では、読み込みスピナー（`.mypace-load`）を外し、静的な「取得できませんでした」表示（`.mypace-empty`）に切り替える。文言は `config.toml` の `mypace_empty`（4言語）を `data-mypace-empty` 経由で受け取る。JS 無効時は島が動かないため従来どおりスピナーのまま（PE）。
+- **遅着ノート**: 6秒のタイムアウトのあとに届いたノートは表示しない（そのときは空表示のまま）。タイムアウト後に再描画する仕組みは持たない。
+- **PE / 例外安全**: JS 無効なら既存プレースホルダ維持。描画は `done`/`rendered` で1回のみ（複数 relay の EOSE・タイムアウト 6s のレースに冪等）。`console` を汚さない。
 - 純粋関数 `pickLatestNotes`/`relativeTime`/`parseRelayMessage` を export してテスト（jsdom で WebSocket mock の描画・PE・二重描画も検証）。
 
 ## ブログ（#10）

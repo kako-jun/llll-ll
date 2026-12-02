@@ -296,7 +296,7 @@
     }
     /* 読み込み中スピナー（#48 btop）。btop 既定の braille graph_symbol に倣い、点字スピナー
        ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ を回す（＝kako-jun の言う「点8個文字」）。島が取得成功で .mypace-feed ごと
-       差し替わる（PE: 失敗/0件はこのまま＝旧スケルトンと同じく据え置き）。
+       差し替わる。失敗/0件は島がスピナーを外して .mypace-empty を出す（JS 無効時だけスピナーのまま）。
        content は非補間なのでキーフレームの各 % で離散的に切り替わる（steps(1)）。 */
     .mypace-load {
       text-align: center;
@@ -1043,8 +1043,9 @@
              data-mypace-pubkey="{{ config.extra.mypace_pubkey_hex }}"
              data-mypace-relays='{{ config.extra.mypace_relays | json_encode }}'
              data-mypace-post-base="{{ config.extra.mypace_post_url_base }}"
-             data-mypace-limit="{{ config.extra.mypace_note_limit }}">
-          <!-- 読み込み中スピナー（btop 点字・#48）。島が取得成功で実つぶやきに差し替え、失敗/0件はこのまま。 -->
+             data-mypace-limit="{{ config.extra.mypace_note_limit }}"
+             data-mypace-empty="{{ trans(key="mypace_empty", lang=lang) }}">
+          <!-- 読み込み中スピナー（btop 点字・#48）。島が取得成功で実つぶやきに差し替え、失敗/0件/WebSocket 非対応ではスピナーを外して .mypace-empty（mypace_empty）に切り替える。JS 無効時はこのまま。 -->
           <span class="sr-only">{{ trans(key="mypace_placeholder", lang=lang) }}</span>
           <div class="mypace-load" aria-hidden="true"></div>
         </div>

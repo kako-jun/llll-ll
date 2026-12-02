@@ -675,13 +675,13 @@
     "featured": false,
     "icon": "/images/apps/anomaly2-corona-road.webp",
     "effort": {
-      "sloc": 79920,
-      "slocLabel": "79,920",
-      "codeSloc": 55451,
-      "dataSloc": 24469,
+      "sloc": 80387,
+      "slocLabel": "80,387",
+      "codeSloc": 56038,
+      "dataSloc": 24349,
       "codeTier": "standard",
       "dataTier": "authored",
-      "personMonths": 19.1,
+      "personMonths": 19.2,
       "usd": 130000,
       "usdLabel": "$130k",
       "level": 0.99

@@ -19,6 +19,9 @@
   /* リンク内の三角矢印（◀ ▶）共通スタイル（#48）。literal の文字は baseline 付近で「下にずれて」見えるので、
      span.tri で包んで少し上げる。枠の無いリンク文中なので panel-cta の ▶（::after 0.27em）より高め。kako-jun 実機調整。 */
   .tri { display: inline-block; vertical-align: 0.1em; font-style: normal; }
+  /* 下層ページ下端の Privacy / About リンク（#76・_page_links.html）。短いページでも下端に寄せる。 */
+  .page-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.2em; margin-top: auto; font-size: var(--fs-sm); }
+  .page-links a { color: var(--text-muted); }
 </style>
 <script>
   // 白フラッシュ防止: paint 前に保存テーマを <html> へ。無ければ既定ダーク（CSS の :root が暗・OS 追従しない・#60）。

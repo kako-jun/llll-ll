@@ -30,6 +30,28 @@ function listFiles(rel, ext) {
     .map((f) => `${rel}/${f}`);
 }
 
+/** テンプレがブラウザに自動で取りに行かせる URL（script / img / iframe の src と、link の href）。 */
+function templateLoadUrls(html) {
+  const srcs = [...html.matchAll(/<(?:script|img|iframe)\b[^>]*?\ssrc=["']([^"']*)/g)].map((m) => m[1]);
+  // canonical と alternate は読み込まれない。
+  const hrefs = [...html.matchAll(/<link\b[^>]*>/g)]
+    .filter(([tag]) => !/\srel=["'](?:canonical|alternate)["']/.test(tag))
+    .map(([tag]) => /\shref=["']([^"']*)/.exec(tag)?.[1])
+    .filter(Boolean);
+  return [...srcs, ...hrefs];
+}
+
+/** 記事 md がブラウザに自動で取りに行かせる URL（画像記法と生 HTML）。コード例は読み込まれないので除く。 */
+function markdownLoadUrls(md) {
+  const body = md
+    .replace(/^(```|~~~)[\s\S]*?^\1/gm, "")
+    .replace(/`[^`\n]*`/g, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
+  const images = [...body.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/g)].map((m) => m[1]);
+  const raw = [...body.matchAll(/<(?:script|img|iframe|video|audio|source|embed)\b[^>]*?\ssrc=["']?([^"'\s>]+)/g)].map((m) => m[1]);
+  return [...images, ...raw, ...templateLoadUrls(body)];
+}
+
 const config = read("config.toml");
 const allPages = PAGES.flatMap((page) => LANGS.map((lang) => ({ page, lang, file: contentPath(page, lang) })));
 
@@ -81,14 +103,16 @@ describe("privacy / about への導線", () => {
     expect(html).toContain('href="{{ nav_prefix | safe }}/about/"');
   });
 
-  const subTemplates = ["post", "posts", "archive", "app", "tags/list", "tags/single", "info"];
+  const subTemplates = ["post", "posts", "archive", "app", "tags/list", "tags/single", "info", "404"];
 
   it.each(subTemplates)("%s.html は _page_links.html を include する", (name) => {
     expect(readTemplate(`templates/${name}.html`)).toContain('{% include "_page_links.html" %}');
   });
 
   it.each([...subTemplates, "index"])("%s.html はリンクに使う nav_prefix を言語から組み立てる", (name) => {
-    expect(readTemplate(`templates/${name}.html`)).toContain('{% set nav_prefix = "/" ~ lang %}');
+    // 404 は既定言語の1枚だけなので、接頭辞は常に空。
+    const expected = name === "404" ? '{% set nav_prefix = "" %}' : '{% set nav_prefix = "/" ~ lang %}';
+    expect(readTemplate(`templates/${name}.html`)).toContain(expected);
   });
 
   it("app.html の include はポップアップが取り込む .app-detail の外にある", () => {
@@ -172,6 +196,24 @@ describe("privacy の記述は実装の事実に追従する", () => {
     expect(missingInPrivacy(hosts)).toEqual([]);
   });
 
+  it("読み込み URL の抽出は画像・iframe・link を拾い、ただのリンクとコード例を拾わない", () => {
+    const md = [
+      "![a](https://img.example/a.png)",
+      '<iframe\n  src="https://frame.example/x"></iframe>',
+      "[link](https://a.example/)",
+      "`![c](https://inline.example/c.png)`",
+      '```\n<img src="https://fence.example/f.png">\n```',
+    ].join("\n");
+    expect([...new Set(markdownLoadUrls(md))]).toEqual(["https://img.example/a.png", "https://frame.example/x"]);
+    const html = [
+      '<link rel="stylesheet" href="https://css.example/s.css" />',
+      '<link rel="canonical" href="https://canonical.example/" />',
+      '<link rel="alternate" hreflang="en" href="https://alt.example/" />',
+      '<a href="https://a.example/">a</a>',
+    ].join("\n");
+    expect(templateLoadUrls(html)).toEqual(["https://css.example/s.css"]);
+  });
+
   it("自動で読み込む外部ホストを4言語とも列挙する", () => {
     const hosts = new Set();
     const add = (url) => {
@@ -179,10 +221,9 @@ describe("privacy の記述は実装の事実に追従する", () => {
       if (m) hosts.add(m[1]);
     };
 
-    // ただのリンク（a href）は対象外。ブラウザが自動で取りに行く src だけを見る。
-    for (const file of listFiles("templates", ".html")) {
-      for (const m of readTemplate(file).matchAll(/<(?:script|img|iframe)\b[^>]*?\ssrc="([^"]*)/g)) add(m[1]);
-    }
+    // ただのリンク（a href）は対象外。ブラウザが自動で取りに行くものだけを見る。
+    for (const file of listFiles("templates", ".html")) templateLoadUrls(readTemplate(file)).forEach(add);
+    for (const file of listFiles("content", ".md")) markdownLoadUrls(read(file)).forEach(add);
     add(read("static/js/visits-counter.js").match(/VISITS_API_BASE\s*=\s*"([^"]+)"/)?.[1]);
     for (const product of JSON.parse(read("data/products.json"))) {
       [product.icon, ...(product.images ?? [])].forEach(add);

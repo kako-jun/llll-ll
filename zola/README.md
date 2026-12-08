@@ -72,7 +72,7 @@ zola/
   - 外部への通信: Cloudflare Pages（配信）と Cloudflare Web Analytics（リポ内に無く、本番の配信時に差し込まれる）/ Nostalgic（訪問カウンタ・掲示板・記事コメント画像）/ Google Fonts（Nostalgic の掲示板コンポーネントが読み込む）/ Nostr relay（`mypace_relays`）/ YouTube（`youtube` ショートコード）/ アプリ画像（`data/products.json` の `images` にある `raw.githubusercontent.com` と `storage.googleapis.com`。アプリ詳細ページとトップのポップアップが読み込む）
   - ブラウザ保存: `localStorage` の `llll-theme` / `llll-lang`
 - 広告は未掲載。本文には掲載する場合の説明だけを置く（広告コード・`ads.txt` は未設置）。広告やアフィリエイトリンクを入れるときは表示を見直す。
-- 導線: ポータル footer はブランド行に同居（行を増やさない・360px 未満は字間と余白を詰める）。post / posts / archive / app / tags / privacy / about は下端に `_page_links.html`（`app.html` ではポップアップが取り込む `.app-detail` の外）。404 には置かない。
+- 導線: ポータル footer はブランド行に同居（行を増やさない・360px 未満はブランドの字と左右の余白を詰める）。post / posts / archive / app / tags / privacy / about / 404 は下端に `_page_links.html`（`app.html` ではポップアップが取り込む `.app-detail` の外）。404 は枠内の下端に、既定言語（en）のページを指して置く。
 
 ## visits 訪問カウンタ（#8）
 

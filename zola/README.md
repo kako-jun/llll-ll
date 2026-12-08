@@ -44,6 +44,8 @@ zola/
 ├── content/
 │   ├── _index.md          # ホーム en（template = index.html）。_index.{ja,zh,es}.md が各言語ホーム
 │   ├── apps/              # gen-app-pages.mjs が products.json から生成（{id}.md=en + {id}.{lang}.md）
+│   ├── privacy*.md        # プライバシーポリシー（4言語・template = info.html・#76）
+│   ├── about*.md          # 運営者・連絡先（4言語・template = info.html・#76）
 │   └── posts/             # ブログ記事（#10）。_index.* がセクション、{slug}[.{lang}].md が記事
 ├── data/
 │   ├── products.json      # 公開アプリ25件 + draft（title/description は ja マスター、多言語キー任意）
@@ -55,10 +57,22 @@ zola/
 │   ├── posts.html         # ブログ一覧 /[{lang}/]posts/（日付＋タイトル＋タグ）
 │   ├── archive.html       # 年別アーカイブ /[{lang}/]archive/
 │   ├── tags/              # タグ一覧 /[{lang}/]tags/ とタグ別 /[{lang}/]tags/{name}/
+│   ├── info.html          # 文章だけの固定ページ /[{lang}/]privacy/ と /[{lang}/]about/
+│   ├── _page_links.html   # 下層ページ下端の Privacy / About リンク
 │   └── 404.html           # avel base 非継承の自前 404
 ├── static/js/             # vanilla JS の島（defer・PE）: theme-toggle / tetris / apps-filter / app-popup / daily-art / visits-counter / mypace-feed
 └── themes/avel            # submodule
 ```
+
+## プライバシーポリシーと運営者・連絡先（#76）
+
+- URL は `/[{lang}/]privacy/` と `/[{lang}/]about/`。本文は `content/{privacy,about}[.{lang}].md`、テンプレは `info.html`。
+- 連絡手段は X と GitHub だけ。メールアドレス・本名・住所・電話番号は載せない。
+- **ポリシーは実装の事実だけを書く。** 次を足す・変えるときは4言語の本文と最終更新日を直す。
+  - 外部への通信: Cloudflare Pages（配信）と Cloudflare Web Analytics（リポ内に無く、本番の配信時に差し込まれる）/ Nostalgic（訪問カウンタ・掲示板・記事コメント画像）/ Google Fonts（Nostalgic の掲示板コンポーネントが読み込む）/ Nostr relay（`mypace_relays`）/ YouTube（`youtube` ショートコード）/ アプリ画像（`data/products.json` の `images` にある `raw.githubusercontent.com` と `storage.googleapis.com`。アプリ詳細ページとトップのポップアップが読み込む）
+  - ブラウザ保存: `localStorage` の `llll-theme` / `llll-lang`
+- 広告は未掲載。本文には掲載する場合の説明だけを置く（広告コード・`ads.txt` は未設置）。広告やアフィリエイトリンクを入れるときは表示を見直す。
+- 導線: ポータル footer はブランド行に同居（行を増やさない・360px 未満はブランドの字と左右の余白を詰める）。post / posts / archive / app / tags / privacy / about / 404 は下端に `_page_links.html`（`app.html` ではポップアップが取り込む `.app-detail` の外）。404 は枠内の下端に、既定言語（en）のページを指して置く。
 
 ## visits 訪問カウンタ（#8）
 

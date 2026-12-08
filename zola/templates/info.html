@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+{# info.html — 文章だけの固定ページ（/privacy/・/about/、4言語。#76）。
+   archive.html と同じ btop 枠の自己完結テンプレ。本文は content/{privacy,about}[.{lang}].md。 #}
+{% if lang == config.default_language %}{% set nav_prefix = "" %}{% else %}{% set nav_prefix = "/" ~ lang %}{% endif %}
+{% set og_title = page.title ~ " — " ~ config.title %}
+{% set og_desc = page.description | default(value=config.description) %}
+{% set og_url = page.permalink %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ page.title }} — llll-ll</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/favicon.ico" />
+  {% include "_seo.html" %}
+  <style>
+    :root {
+      --bg: {{ config.extra.bg }};
+      --panel-bg: {{ config.extra.panel_bg }};
+      --border: {{ config.extra.border }};
+      --border-muted: {{ config.extra.border_muted }};
+      --text: {{ config.extra.text }};
+      --text-muted: {{ config.extra.text_muted }};
+      --link: {{ config.extra.link }};
+      --fs-base: 0.85rem;
+      --fs-sm: 0.72rem;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: "DejaVu Sans Mono", "Consolas", "Menlo", monospace; font-size: var(--fs-base); line-height: 1.5; }
+    html[lang="ja"], html[lang="ja"] body { font-family: "DejaVu Sans Mono", "Consolas", "Menlo", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", monospace, sans-serif; }
+    html[lang="zh"], html[lang="zh"] body { font-family: "DejaVu Sans Mono", "Consolas", "Menlo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", monospace, sans-serif; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .desktop { min-height: 100vh; padding: 8px; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border); background: var(--bg); }
+    .post-topnav { display: flex; align-items: center; gap: 1.2em; padding: 4px 4px 0; flex-shrink: 0; }
+    .post-topnav .brand { font-family: "Arial Black", "Arial", "Impact", sans-serif; font-weight: 900; letter-spacing: 0.15em; color: var(--border); font-size: 1.1rem; }
+    .post-topnav .back { color: var(--text-muted); font-size: var(--fs-sm); }
+    .panel { position: relative; border: 1px solid var(--border); background: var(--panel-bg); padding: 20px 18px 16px; }
+    .panel > .label { position: absolute; top: -0.7em; left: 0.8em; background: var(--panel-bg); padding: 0 0.4em; color: var(--border); font-size: var(--fs-sm); letter-spacing: 0.05em; }
+    .info-title { margin: 0 0 0.8em; color: var(--border); font-size: 1.6rem; line-height: 1.4; }
+    .info-body { font-size: 1.18rem; line-height: 1.9; overflow-wrap: anywhere; }
+    .info-body h2 { color: var(--border); font-size: 1.35rem; line-height: 1.4; margin: 2.2em 0 0.6em; }
+    .info-body h3 { color: var(--border); font-size: 1.2rem; line-height: 1.4; margin: 1.8em 0 0.6em; }
+    .info-body p { margin: 0 0 1.35em; }
+    .info-body ul { margin: 0 0 1.35em; padding-left: 1.6em; }
+    .info-body li { margin: 0.3em 0; }
+    .info-body a { text-decoration: underline; }
+    .info-body code { background: var(--bg); border: 1px solid var(--border-muted); padding: 0.05em 0.35em; font-size: 0.92em; }
+  </style>
+  {% include "_theme.html" %}
+</head>
+<body>
+  <div class="desktop">
+    <nav class="post-topnav" aria-label="{{ trans(key='nav_aria', lang=lang) }}">
+      <a class="brand" href="{{ nav_prefix | safe }}/">llll-ll</a>
+      <a class="back" href="{{ nav_prefix | safe }}/"><span class="tri">◀</span> {{ trans(key="back_to_top", lang=lang) }}</a>
+    </nav>
+
+    <section class="panel">
+      <span class="label">{{ page.slug }}</span>
+      <article>
+        <h1 class="info-title">{{ page.title }}</h1>
+        <div class="info-body">
+          {{ page.content | safe }}
+        </div>
+      </article>
+    </section>
+    {% include "_page_links.html" %}
+  </div>
+</body>
+</html>

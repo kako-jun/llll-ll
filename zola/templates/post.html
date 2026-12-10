@@ -174,6 +174,8 @@
       border-left: 3px solid var(--border);
       color: var(--text-muted);
     }
+    /* 記事一覧に無い固定ページ（Privacy）だけ、コード表記（llll-lang 等）を語の途中で折り返さない（#76）。 */
+    .post-body-static code { white-space: nowrap; }
     .post-body code {
       font-family: "DejaVu Sans Mono", "Consolas", "Menlo", monospace;
       background: var(--bg);
@@ -371,11 +373,16 @@
     <nav class="post-topnav" aria-label="{{ trans(key='nav_aria', lang=lang) }}">
       <a class="brand" href="{{ nav_prefix | safe }}/">llll-ll</a>
       <!-- 戻り先は「all posts」一覧（/posts/）。名前を一覧ラベルと一致させ i18n 化（ハードコード"← blog"を是正・#10 kako-jun）。 -->
+      {# 記事一覧（posts セクション）に無いページ（Privacy。#76）は、戻り先を一覧でなくトップにし、ラベルをページ名にする。 #}
+      {% if page.relative_path is starting_with("posts/") %}
       <a class="back" href="{{ nav_prefix | safe }}/posts/"><span class="tri">◀</span> {{ trans(key="posts_title", lang=lang) }}</a>
+      {% else %}
+      <a class="back" href="{{ nav_prefix | safe }}/"><span class="tri">◀</span> {{ trans(key="back_to_top", lang=lang) }}</a>
+      {% endif %}
     </nav>
 
     <section class="panel">
-      <span class="label">post</span>
+      <span class="label">{% if page.relative_path is starting_with("posts/") %}post{% else %}{{ page.title | lower }}{% endif %}</span>
       <article>
         <h1 class="post-title">{{ page.title }}</h1>
         <div class="post-meta">
@@ -385,7 +392,7 @@
           {% endif %}
         </div>
 
-        <div class="post-body">
+        <div class="post-body{% if not page.relative_path is starting_with("posts/") %} post-body-static{% endif %}">
           {{ page.content | safe }}
         </div>
 

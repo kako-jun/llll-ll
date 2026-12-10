@@ -26,4 +26,4 @@ path = "zh/posts/privacy"
 - 你可以在 [Google 广告设置](https://adssettings.google.com/) 或 [aboutads.info](https://www.aboutads.info/choices/) 中选择停用个性化广告。
 - 另请参阅 [Google 如何使用使用我们服务的网站或应用中的信息](https://policies.google.com/technologies/partner-sites)。
 
-联系方式见 [About](/zh/posts/start-here/)。最后更新：2026-12-10
+联系方式见 [About](/zh/posts/start-here/)。最后更新：<span style="white-space: nowrap">2026-12-10</span>

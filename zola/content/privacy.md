@@ -26,4 +26,4 @@ Each of them receives your IP address and other connection data, and handles it 
 - You can opt out of personalized advertising in [Google Ads Settings](https://adssettings.google.com/) or at [aboutads.info](https://www.aboutads.info/choices/).
 - See [How Google uses information from sites or apps that use our services](https://policies.google.com/technologies/partner-sites).
 
-Contact: [About](/posts/start-here/). Last updated: 2026-12-10
+Contact: [About](/posts/start-here/). Last updated: <span style="white-space: nowrap">2026-12-10</span>

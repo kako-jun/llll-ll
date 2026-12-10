@@ -26,4 +26,4 @@ path = "ja/posts/privacy"
 - パーソナライズ広告は [Google の広告設定](https://adssettings.google.com/) または [aboutads.info](https://www.aboutads.info/choices/) で無効にできます。
 - [Google のサービスを使用するサイトやアプリから収集した情報の Google による使用](https://policies.google.com/technologies/partner-sites) もご覧ください。
 
-連絡先は [About](/ja/posts/start-here/) へ。最終更新: 2026-12-10
+連絡先は [About](/ja/posts/start-here/) へ。最終更新: <span style="white-space: nowrap">2026-12-10</span>

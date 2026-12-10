@@ -26,4 +26,4 @@ Todos reciben tu dirección IP y otros datos de conexión, y los tratan según s
 - Puedes desactivar la publicidad personalizada en la [Configuración de anuncios de Google](https://adssettings.google.com/) o en [aboutads.info](https://www.aboutads.info/choices/).
 - Consulta también [Cómo utiliza Google la información de sitios o aplicaciones que usan nuestros servicios](https://policies.google.com/technologies/partner-sites).
 
-Contacto: [About](/es/posts/start-here/). Última actualización: 2026-12-10
+Contacto: [About](/es/posts/start-here/). Última actualización: <span style="white-space: nowrap">2026-12-10</span>

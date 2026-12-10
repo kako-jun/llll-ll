@@ -1014,11 +1014,10 @@
            記事が無い言語は blog_empty を出す（PE: JS 不要・サーバ側で確定）。 -->
       <section class="panel panel-blog" id="blog">
         <span class="label">blog</span>
-        {% if lang == config.default_language %}{% set posts_index = "posts/_index.md" %}{% else %}{% set posts_index = "posts/_index." ~ lang ~ ".md" %}{% endif %}
-        {% set blog_section = get_section(path=posts_index) %}
+        {% set blog_section = get_section(path="posts/_index.md", lang=lang) %}
         {% if blog_section.pages and blog_section.pages | length > 0 %}
         <ul class="blog-list">
-          {% for p in blog_section.pages | slice(end=5) %}
+          {% for p in blog_section.pages[:5] %}
           <li class="blog-item">
             {% if p.date %}<span class="blog-date">{{ p.date | date(format="%Y-%m-%d") }}</span>{% endif %}
             <a class="blog-link" href="{{ p.permalink | safe }}">{{ p.title }}</a>
@@ -1115,7 +1114,7 @@
         <!-- フィルタの四角: 全タグの distinct 集合をチップ化（vanilla JS で AND 絞り込み）。
              JS を切っても input は素の入力欄・チップは無反応で、全カードが見えたまま（PE）。 -->
         {% set_global all_tags = [] %}
-        {% for p in products %}{% if not p.draft %}{% for t in p.tags %}{% if t not in all_tags %}{% set_global all_tags = all_tags | concat(with=t) %}{% endif %}{% endfor %}{% endif %}{% endfor %}
+        {% for p in products %}{% if not p.draft %}{% for t in p.tags %}{% if t not in all_tags %}{% set_global all_tags = [...all_tags, t] %}{% endif %}{% endfor %}{% endif %}{% endfor %}
         {% set all_tags = all_tags | sort %}
         <div class="filter-bar">
           <input type="search" class="filter-search" placeholder="{{ trans(key='filter_placeholder', lang=lang) }}" aria-label="{{ trans(key='filter_search_aria', lang=lang) }}" />
@@ -1153,7 +1152,7 @@
               {% endif %}
               <div class="card-title">
                 {# 詳細リンク: JS ありはポップアップを開き接頭辞付き /apps/{id}/ に pushState、JS 無し/直リンクは素の遷移（PE）。 #}
-                <a class="card-title-link" href="{{ nav_prefix | safe }}/apps/{{ p.id }}/">{%- set tp = p_title | split(pat=":") -%}<span class="title-name">{{ tp.0 }}</span>{%- if tp | length > 1 -%}<span class="title-tagline">:{{ tp | slice(start=1) | join(sep=":") }}</span>{%- endif -%}</a>
+                <a class="card-title-link" href="{{ nav_prefix | safe }}/apps/{{ p.id }}/">{%- set tp = p_title | split(pat=":") -%}<span class="title-name">{{ tp[0] }}</span>{%- if tp | length > 1 -%}<span class="title-tagline">:{{ tp[1:] | join(sep=":") }}</span>{%- endif -%}</a>
               </div>
             </div>
             {% if p_desc %}

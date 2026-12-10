@@ -7,7 +7,7 @@ path = "posts/privacy"
 
 ## What this site stores
 
-- In your browser (`localStorage`): `llll-theme` (light or dark) and `llll-lang` (display language). They are not sent to a server.
+- In your browser (`localStorage`): `llll-ll` (theme and display language). It is not sent to a server.
 - The visit counter and message board use [Nostalgic](https://nostalgic.llll-ll.com/), also run by kako-jun. It stores a hash made from your IP address, User-Agent and the date. Posts to the message board are public, so please do not write personal information in them.
 
 ## External services this site loads

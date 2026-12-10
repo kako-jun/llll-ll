@@ -1,7 +1,7 @@
 {# テーマトグル共通パーツ（#9）。各自己完結テンプレ（index/post/posts/app/404）の <head> 内、
    各自の <style>（ダーク既定の :root）より後で include する。
    - 既定はダーク固定（#60）。OS の prefers-color-scheme には追従しない。data-theme="light" のときだけライト上書き。
-   - 白フラッシュ防止: paint 前に保存テーマ（localStorage 'llll-theme'）を <html data-theme> へ反映。
+   - 白フラッシュ防止: paint 前に保存テーマ（localStorage 'llll-ll' の JSON.theme）を <html data-theme> へ反映。
    テーマ切替の本体（トグル UI とその配線）は index の langbar ＋ js/theme-toggle.js。 #}
 <style>
   /* 手動ライト（data-theme="light" のときだけ。OS がライトでも既定はダークのまま・#60） */
@@ -24,7 +24,9 @@
   // 白フラッシュ防止: paint 前に保存テーマを <html> へ。無ければ既定ダーク（CSS の :root が暗・OS 追従しない・#60）。
   (function () {
     try {
-      var t = localStorage.getItem('llll-theme');
+      // 読み出し手順は js/prefs.js の readPrefs と同じ（paint 前で外部 JS を読めないので最小限を重複。変えるときは両方・index.html の言語転送も）。
+      var o = JSON.parse(localStorage.getItem('llll-ll'));
+      var t = o && o.theme;
       if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
     } catch (e) {}
   })();

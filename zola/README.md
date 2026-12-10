@@ -57,7 +57,7 @@ zola/
 │   ├── archive.html       # 年別アーカイブ /[{lang}/]archive/
 │   ├── tags/              # タグ一覧 /[{lang}/]tags/ とタグ別 /[{lang}/]tags/{name}/
 │   └── 404.html           # avel base 非継承の自前 404
-├── static/js/             # vanilla JS の島（defer・PE）: theme-toggle / tetris / apps-filter / app-popup / daily-art / visits-counter / mypace-feed
+├── static/js/             # vanilla JS の島（defer・PE）: prefs / theme-toggle / tetris / apps-filter / app-popup / daily-art / visits-counter / mypace-feed
 └── themes/avel            # submodule
 ```
 
@@ -69,7 +69,7 @@ zola/
 - 本文は短く保つ（3見出し: 保存するもの / 読み込む外部サービス（1項目1行・ドメインは書かない）/ 広告）。
 - **ポリシーは実装の事実だけを書く。** 次を足す・変えるときは4言語の本文と最終更新日を直す。
   - 外部への通信: Cloudflare（配信と Web Analytics。Analytics はリポ内に無く、本番の配信時に差し込まれる）/ Nostalgic（訪問カウンタ・掲示板・記事コメント画像）/ Google Fonts（Nostalgic の掲示板コンポーネントが読み込む）/ Nostr relay（`mypace_relays`）/ YouTube（`youtube` ショートコード）/ アプリ画像（GitHub と Google。`data/products.json` の `images`）
-  - ブラウザ保存: `localStorage` の `llll-theme` / `llll-lang`
+  - ブラウザ保存: `localStorage` の `llll-ll` 1 つだけ（JSON `{theme, lang}`・読み書きは `static/js/prefs.js`。旧キーの移行はしない・#82）
 - 広告は未掲載。本文には Cookie の開示とオプトアウトの案内だけを置く（広告コード・`ads.txt` は未設置）。広告やアフィリエイトリンクを入れるときは表示を見直す。
 
 ## visits 訪問カウンタ（#8）
@@ -163,7 +163,7 @@ node scripts/import-lodestone.mjs
 ライト/ダークの手動切替。**既定はダーク固定**で OS の `prefers-color-scheme` には追従しない（#60）。パレットは DESIGN.md の light 値（bg #fff・text #000・緑 #218838・link #007bff 等）。
 
 - **仕組み**: 全自己完結テンプレ（index/post/posts/app/404）の `<head>` で共通パーツ `templates/_theme.html` を include。`:root` はダーク既定、`:root[data-theme="light"]` のときだけライト上書き（OS 追従の `@media (prefers-color-scheme: light)` は #60 で撤去）。パレットは config.extra の `*_light` 7色から注入。
-- **白フラッシュ防止**: `_theme.html` のインライン script が paint 前に `localStorage('llll-theme')` を `<html data-theme>` へ反映。保存が 'light' のときだけライト、無ければ既定ダーク（CSS の `:root`・OS 追従しない・#60）。
+- **白フラッシュ防止**: `_theme.html` のインライン script が paint 前に `localStorage('llll-ll')` の JSON `theme` 項目を `<html data-theme>` へ反映。保存が 'light' のときだけライト、無ければ既定ダーク（CSS の `:root`・OS 追従しない・#60）。
 - **トグル UI**: index の langbar **左端**（`margin-right:auto` で言語は右のまま）。`static/js/theme-toggle.js` が `data-theme` 反転＋localStorage 保存＋アイコン（☀/☾）/aria 更新。
 - **BBS 連動**（kako-jun）: ライト時 `<nostalgic-bbs theme="light">`／ダーク時 `theme="retro"`。島が現テーマに合わせて属性を切替。
 - **フッタ背景**: 金沢駅オーバーレイをテーマ追従（ダーク=暗幕 `rgba(18,18,18,.74-.82)`／ライト=白幕 `rgba(255,255,255,.66-.80)`）で、どちらでも文字が読めるように。

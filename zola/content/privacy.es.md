@@ -7,7 +7,7 @@ path = "es/posts/privacy"
 
 ## Qué guarda este sitio
 
-- En tu navegador (`localStorage`): `llll-theme` (claro u oscuro) y `llll-lang` (idioma). No se envían a ningún servidor.
+- En tu navegador (`localStorage`): `llll-ll` (tema e idioma). No se envía a ningún servidor.
 - El contador de visitas y el tablón de mensajes usan [Nostalgic](https://nostalgic.llll-ll.com/), también gestionado por kako-jun. Guarda un hash creado a partir de tu dirección IP, el User-Agent y la fecha. Los mensajes del tablón son públicos: no escribas datos personales.
 
 ## Servicios externos que carga este sitio

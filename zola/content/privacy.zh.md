@@ -7,7 +7,7 @@ path = "zh/posts/privacy"
 
 ## 本站保存的内容
 
-- 浏览器中（`localStorage`）：`llll-theme`（浅色或深色）和 `llll-lang`（显示语言）。它们不会发送到服务器。
+- 浏览器中（`localStorage`）：`llll-ll`（主题和显示语言）。不会发送到服务器。
 - 访问计数器和留言板使用同样由 kako-jun 运营的 [Nostalgic](https://nostalgic.llll-ll.com/)，会保存由 IP 地址、User-Agent 和日期生成的哈希值。留言板的帖子是公开的，请不要写入个人信息。
 
 ## 本站加载的外部服务

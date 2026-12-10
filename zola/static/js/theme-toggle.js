@@ -2,14 +2,14 @@
 //
 // 設計:
 //   - 既定はダーク固定（#60）。OS の prefers-color-scheme には追従しない（btop 黒×緑が初回ダークで開く）。
-//     手動トグルでライト/ダークを上書きし localStorage('llll-theme') に保持する。
+//     手動トグルでライト/ダークを上書きし localStorage の 'llll-ll'（JSON の theme 項目・読み書きは prefs.js）に保持する。
 //   - 白フラッシュ防止の「paint 前に data-theme を当てる」処理は _theme.html のインライン script が担当。
 //     この島は「トグル UI の配線」＋「初期表示で正しいアイコン/aria/BBS テーマに合わせる」だけ。
 //   - パレット切替自体は CSS（:root[data-theme="light"] のときだけライト上書き）。JS は data-theme を出し入れするのみ。
 //   - **BBS テーマ連動**（kako-jun）: ライト時は <nostalgic-bbs theme="light">、ダーク時は "retro"。
 //   - PE: JS 無効なら四角ボタン（既定=塗り＝ダーク）が無反応で残るだけ（既定ダークのまま）で壊れない。
 
-var STORAGE_KEY = "llll-theme";
+var STORAGE_KEY = "llll-ll"; // prefs.js の PREFS_KEY と同じ（テーマは JSON の theme 項目）
 
 // ── 純粋ロジック（DOM 非依存・テストから import 可能）──
 
@@ -44,7 +44,7 @@ if (typeof module !== "undefined" && module.exports) {
 
   function storedTheme() {
     try {
-      return localStorage.getItem(STORAGE_KEY);
+      return window.llllPrefs.readPrefs(localStorage).theme || null;
     } catch (e) {
       return null;
     }
@@ -56,7 +56,7 @@ if (typeof module !== "undefined" && module.exports) {
     root.setAttribute("data-theme", theme);
     if (persist) {
       try {
-        localStorage.setItem(STORAGE_KEY, theme);
+        window.llllPrefs.writePref(localStorage, "theme", theme);
       } catch (e) {}
     }
     // トグルボタンの aria-pressed（a11y・トグル状態）を更新。四角の塗り/白抜きは data-theme で CSS が描く（#55）。

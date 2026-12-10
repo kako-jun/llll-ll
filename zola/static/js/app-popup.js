@@ -246,6 +246,9 @@ if (typeof module !== "undefined" && module.exports) {
     if (e.target.closest("[data-card-tag], [data-card-featured]")) return;
     const link = e.target.closest("a[href]");
     if (link) {
+      // 自ブログ記事へのリンク（blog / blog1…・#84）は、モーダル内でもカード上でも素の同一タブ遷移に任せる。
+      // pushState はしない（開く時に積んだ /apps/{id}/ の1エントリはそのまま残り、記事から戻れば同じ詳細に戻る）。
+      if (link.hasAttribute("data-blog-link")) return;
       // モーダル内のリンク（外部 demo/repo 等）は対象外。
       if (overlay.contains(link)) return;
       const normalized = appHrefFromPath(new URL(link.href, window.location.origin).pathname);

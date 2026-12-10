@@ -118,6 +118,13 @@ mypace パネルは **Nostr から最新ノートを取得して btop 黒×緑�
 - **関連記事**: 同じタグを持つ記事から最大5件を表示する。タグなし・重複なしなら出さない。
 - **シェア**: 記事末尾に X / Hatena / LINE / Threads / Bluesky のテキストリンクを出す。外部スクリプトは使わない。
 - **コメント**: avel と同じ Nostalgic BBS 画像コメント欄。`scripts/sync-nostalgic-bbs.mjs` が記事の最終URLごとに BBS を lookup/create し、公開IDを `data/nostalgic_bbs.toml` に保存する。記事ページには token を出さず、画像クリックで Nostalgic の投稿ページへ移動する。
+- **記事とアプリの紐づけ（#84・この項が正本）**: 記事の front matter に `[extra] app = "<products.json の id>"` を1行書くと、そのアプリのリンク行（詳細ページ・ポップアップ・トップのカード）に自動で `blog` が出る（products.json の編集は不要。言語ごとのファイルにそれぞれ書く）。部品は `templates/_app_links.html`（`app.html` とカードが include。Tera 2 に import が無いため include）。
+  - **表記**: 紐づく記事が1つなら `blog`、2つ以上なら日付の古い順に `blog1`, `blog2`…。記事は slug 単位で1リンク（言語違いを重複して出さない）。
+  - **言語 fallback**: 表示言語の記事 → 無ければ en → ja の順で別言語の記事へ（zh/es は記事が無いので en）。
+  - **並び**: `open` → `repo` → `blog…` → 既存の外部記事 `articles`（自前記事に置き換えたら products.json から消す。カードは `articles` を出さない）。
+  - **遷移**: `blog…` は同じタブ（target なし・`data-blog-link`）。ポップアップ内でも素の遷移（`app-popup.js` は pushState しない）。open / repo / articles は従来どおり別タブ。
+  - **見た目**: `open` だけ太字（`.app-open { font-weight: bold }`・カード/ポップアップ/詳細ページで同じ。装飾は足さない）。
+  - 記事はブログ一覧・Atom・タグから除外しない。テスト: `tests/app-blog-links.test.js`（zola の実ビルドを検査。zola が無い環境では skip）。
 - **blog パネル**（`index.html` 中段）: 表示言語の `get_section`（`posts/_index[.{lang}].md`）から**最新5件**を列挙。記事ゼロの言語は `blog_empty`。
 - **言語ポリシー（緩さ優先）**: 記事は**日本語で書き、気が向いたものだけ翻訳**する。**4言語そろえる義務は作らない**（apps の products.json と違い完備を強制しない）。日本語だけの記事（`{slug}.ja.md` のみ・`{slug}.md` 無し）は **Zola 標準どおり `/ja/` にだけ出る**（英語ルート `/` には出ない）。統合フォールバックは自作しない＝フレームワークの素の per-language 挙動に乗る。`tests/posts-content.test.js` は**翻訳完備を検証せず**、存在する各記事に `title`/`date` があることだけ守る。
 

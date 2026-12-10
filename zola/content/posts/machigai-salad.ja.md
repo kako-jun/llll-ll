@@ -6,6 +6,7 @@ date = 2026-06-15
 tags = ["machigai-salad", "about"]
 
 [extra]
+app = "machigai-salad"
 tags = ["machigai-salad", "about"]
 +++
 

@@ -37,6 +37,7 @@ No React, Vite, react-router, or `src/` layout remain.
 - `DESIGN.md` — design system (colors, typography, components, z-index). UI changes must conform.
 - `README.md` — high-level project overview for visitors.
 - `zola/README.md` — detailed Zola architecture / migration notes (i18n, visits, BBS, mypace, blog, SEO, Tetris). The primary reference when working inside `zola/`.
+- Linking a blog post to an app: front matter `[extra] app = "<products.json id>"` (shared include `zola/templates/_app_links.html`; rules in `zola/README.md` "記事とアプリの紐づけ").
 
 UIの生成・修正時は `DESIGN.md` に定義されたデザインシステムに従うこと。定義外の色・フォント・スペーシングを勝手に使わない。
 

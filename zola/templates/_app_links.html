@@ -1,0 +1,25 @@
+{# _app_links.html — アプリのリンク行（open / repo / blog…）を出す include 部品（Tera 2 に import は無い）。
+   呼び出し側が app（products の1件）・lang・with_articles を set してから include する。app.html（詳細ページ・ポップアップの元）と
+   index.html（カード）で共有する＝並び・表記・target の規則を1か所に持つ（Issue #84）。
+   - open（demoUrl）・repo（repositoryUrl）は外部リンク＝別タブ。open は太字（.app-open）。
+   - blog… は自ブログ記事＝同じタブ（target なし）。記事側の front matter `[extra] app = "<id>"` で自動収集する。
+     紐づく記事が1つなら "blog"、2つ以上なら日付の古い順に "blog1", "blog2"…。
+   - 記事は slug 単位で1リンク。表示言語の記事があればそれ、無ければ en → ja の順で別言語の記事（言語違いを重複して出さない）。
+   - articles（Zenn/Dev.to 等の外部記事）は最後に残す（自前記事へ置き換えたら products.json から消す）。
+   with_articles が真なら articles も出す（カードは出さない）。 #}
+  {%- set_global seen = [] -%}
+  {%- set_global found = [] -%}
+  {%- for l in [lang, "en", "ja"] -%}
+    {%- set sec = get_section(path="posts/_index.md", lang=l) -%}
+    {%- for p in sec.pages -%}
+      {%- if p.extra.app is defined and p.extra.app == app.id and p.slug not in seen -%}
+        {%- set_global seen = [...seen, p.slug] -%}
+        {%- set_global found = [...found, {"date": p.date | default(value=""), "url": p.path}] -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  {%- set blogs = found | sort(attribute="date") -%}
+  {%- if app.demoUrl %}<a class="app-open" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">open</a>{% endif -%}
+  {%- if app.repositoryUrl %}<a href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">repo</a>{% endif -%}
+  {%- for b in blogs %}<a class="app-blog" data-blog-link href="{{ b.url | safe }}">blog{% if blogs | length > 1 %}{{ loop.index }}{% endif %}</a>{% endfor -%}
+  {%- if with_articles and app.articles %}{% for a in app.articles %}<a href="{{ a.url | safe }}" target="_blank" rel="noopener noreferrer">{{ a.label }}</a>{% endfor %}{% endif -%}

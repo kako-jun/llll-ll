@@ -26,3 +26,10 @@ Famicom-era nostalgia meets a dark, cyberpunk mood. The whole thing wears a term
 I'm in Kanazawa, blending nostalgia with modern tech to make games and apps. My motto is "ship it, then polish" rather than "polish it, then ship."
 
 Take a look around — and come back sometime.
+
+## Contact
+
+- X: [@kako_jun_42](https://x.com/kako_jun_42)
+- GitHub: [kako-jun](https://github.com/kako-jun) (for a particular app, an Issue on its repository)
+
+Replies on X and Issues on GitHub are public, so please don't put personal information in them.

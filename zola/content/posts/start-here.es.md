@@ -26,3 +26,10 @@ Nostalgia de la era Famicom con un aire oscuro y cyberpunk. Todo lleva una esté
 Estoy en Kanazawa, mezclando nostalgia con tecnología moderna para crear juegos y apps. Mi lema es "publícalo y luego púlelo", en vez de "púlelo y luego publícalo".
 
 Echa un vistazo — y vuelve cuando quieras.
+
+## Contacto
+
+- X: [@kako_jun_42](https://x.com/kako_jun_42)
+- GitHub: [kako-jun](https://github.com/kako-jun) (para una app concreta, un Issue en su repositorio)
+
+Las respuestas en X y los Issues de GitHub son públicos, así que no incluyas datos personales en ellos.

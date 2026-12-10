@@ -665,6 +665,7 @@
       padding: 1px 6px;
     }
     /* リンクは左揃え（カードの title/desc/tags も詳細ページ/ポップアップの app-links も左。右寄せだけ浮くので統一・#14 kako-jun）。 */
+    .card-links .app-open, .modal-body .app-detail .app-links .app-open { font-weight: bold; }
     .card-links { display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin-top: auto; }
     /* 「再構築コスト」バッジ（#51）。人力で一から作り直す場合の概算額を、緑のメーター（高価なほど濃い緑・
        赤/黄は使わない・kako-jun 指示）＋数値で控えめに示す。濃淡グリフ ░▒▓ はフォント格子化するため使わず
@@ -1174,8 +1175,7 @@
             </div>
             {% endif %}
             <div class="card-links">
-              {% if p.demoUrl %}<a href="{{ p.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">open</a>{% endif %}
-              {% if p.repositoryUrl %}<a href="{{ p.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">repo</a>{% endif %}
+              {% set app = p %}{% set with_articles = false %}{% include "_app_links.html" %}
               {% if p.effort %}<span class="card-effort" style="--lvl: {{ p.effort.level }}" aria-label="{{ p.effort.usdLabel }} — {{ trans(key='effort_help', lang=lang) }}"><span class="effort-gauge" aria-hidden="true"></span><span class="effort-val">{{ p.effort.usdLabel }}</span></span>{% endif %}
           </article>
           {%- endif -%}

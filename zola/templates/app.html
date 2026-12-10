@@ -179,6 +179,7 @@
       padding: 1px 7px;
     }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links .app-open { font-weight: bold; }
     .app-detail .app-meta {
       color: var(--text-muted);
       font-size: var(--fs-sm);
@@ -247,9 +248,7 @@
           {% endif %}
 
           <div class="app-links">
-            {% if app.demoUrl %}<a href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">open</a>{% endif %}
-            {% if app.repositoryUrl %}<a href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">repo</a>{% endif %}
-            {% if app.articles %}{% for a in app.articles %}<a href="{{ a.url | safe }}" target="_blank" rel="noopener noreferrer">{{ a.label }}</a>{% endfor %}{% endif %}
+            {% set with_articles = true %}{% include "_app_links.html" %}
           </div>
 
           <div class="app-meta">

@@ -57,6 +57,8 @@ node scripts/gen-app-pages.mjs   # products.json → content/apps/{id}[.{lang}].
 
 ## Project Structure
 
+To link a blog post from an app (the `blog` / `blog1`… link in the popup, detail page and card), add `[extra] app = "<id from products.json>"` to the post's front matter; the rules (labels, language fallback, ordering) are in [`zola/README.md`](./zola/README.md) ("記事とアプリの紐づけ").
+
 See [`CLAUDE.md`](./CLAUDE.md) for a directory tour, [`zola/README.md`](./zola/README.md) for the detailed Zola architecture, and [`DESIGN.md`](./DESIGN.md) for the design system that any UI change must conform to.
 
 ```

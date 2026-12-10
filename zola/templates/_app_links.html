@@ -1,0 +1,44 @@
+{# _app_links.html — アプリのリンク行（open / repo / blog…）を出す include 部品（Tera 2 に import は無い）。
+   呼び出し側が app（products の1件）・lang・with_articles を set してから include する。app.html（詳細ページ・ポップアップの元）と
+   index.html（カード）で共有する＝並び・表記・target の規則を1か所に持つ（Issue #84）。
+   - open（demoUrl）・repo（repositoryUrl）は外部リンク＝別タブ。open は太字（.app-open）。
+   - blog… は自ブログ記事＝同じタブ（target なし）。記事側の front matter `[extra] app = "<id>"` で自動収集する。
+     紐づく記事が1つなら "blog"、2つ以上なら日付の古い順に "blog1", "blog2"…。
+   - 紐づけは言語に依存しない: どれか1言語のファイルに app があれば、同じ slug（翻訳グループ）は全言語の画面に出る。
+     記事は slug 単位で1リンク。表示言語の記事 → en → ja → zh → es の順で、その slug の記事を選ぶ（言語違いを重複して出さない）。
+   - 並びは日付の古い順、同日は slug の順（決定的）。
+   - articles（Zenn/Dev.to 等の外部記事）は最後に残す（自前記事へ置き換えたら products.json から消す）。
+   with_articles が真なら articles も出す（カードは出さない）。 #}
+  {%- set langs = [lang, "en", "ja", "zh", "es"] -%}
+  {%- set_global secs = [] -%}
+  {%- for l in langs -%}
+    {%- set sec = get_section(path="posts/_index.md", lang=l) -%}
+    {%- set_global secs = [...secs, sec.pages] -%}
+  {%- endfor -%}
+  {%- set_global slugs = [] -%}
+  {%- for pages in secs -%}
+    {%- for p in pages -%}
+      {%- if p.extra.app is defined and p.extra.app == app.id and p.slug not in slugs -%}
+        {%- set_global slugs = [...slugs, p.slug] -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  {%- set_global found = [] -%}
+  {%- for sl in slugs -%}
+    {%- set_global done = false -%}
+    {%- for pages in secs -%}
+      {%- if not done -%}
+        {%- for p in pages -%}
+          {%- if not done and p.slug == sl -%}
+            {%- set_global done = true -%}
+            {%- set_global found = [...found, {"key": (p.date | default(value="")) ~ " " ~ sl, "url": p.path}] -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  {%- set blogs = found | sort(attribute="key") -%}
+  {%- if app.demoUrl %}<a class="app-open" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">open</a>{% endif -%}
+  {%- if app.repositoryUrl %}<a href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">repo</a>{% endif -%}
+  {%- for b in blogs %}<a data-blog-link href="{{ b.url | safe }}">blog{% if blogs | length > 1 %}{{ loop.index }}{% endif %}</a>{% endfor -%}
+  {%- if with_articles and app.articles %}{% for a in app.articles %}<a href="{{ a.url | safe }}" target="_blank" rel="noopener noreferrer">{{ a.label }}</a>{% endfor %}{% endif -%}

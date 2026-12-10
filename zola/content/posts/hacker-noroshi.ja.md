@@ -6,7 +6,6 @@ date = 2026-06-20
 tags = ["hacker-noroshi", "about"]
 
 [extra]
-app = "hacker-noroshi"
 tags = ["hacker-noroshi", "about"]
 +++
 

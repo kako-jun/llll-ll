@@ -72,8 +72,6 @@ lightbox_open_aria = "Enlarge image"
 nf_title = "404"
 nf_message = "The page you are looking for was not found."
 nf_home = "Back to top"
-privacy_link = "Privacy"
-about_link = "About"
 
 [languages.ja]
 title = "llll-ll"
@@ -137,8 +135,6 @@ lightbox_open_aria = "画像を拡大"
 nf_title = "404"
 nf_message = "お探しのページは見つかりませんでした。"
 nf_home = "トップへ戻る"
-privacy_link = "プライバシー"
-about_link = "運営者"
 
 [languages.zh]
 title = "llll-ll"
@@ -202,8 +198,6 @@ lightbox_open_aria = "放大图片"
 nf_title = "404"
 nf_message = "找不到您要访问的页面。"
 nf_home = "返回首页"
-privacy_link = "隐私政策"
-about_link = "关于"
 
 [languages.es]
 title = "llll-ll"
@@ -267,8 +261,6 @@ lightbox_open_aria = "Ampliar imagen"
 nf_title = "404"
 nf_message = "No se encontró la página que buscas."
 nf_home = "Volver al inicio"
-privacy_link = "Privacidad"
-about_link = "Acerca de"
 
 [extra]
 # Nostalgic 訪問カウンタ ID（#8 Phase 2）。visits バーの JS 島がこの ID で increment する。

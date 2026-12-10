@@ -3,9 +3,6 @@
    404 は Zola が1枚だけ既定言語で出すページ。多言語の出し分けはしない（#5 合意）。
    文言は既定言語(en)の翻訳キーを引く（trans に明示で config.default_language を渡す）。 #}
 {% set dl = config.default_language %}
-{# _page_links.html が使う lang / nav_prefix。404 は既定言語の1枚なので接頭辞なし（#76）。 #}
-{% set lang = dl %}
-{% set nav_prefix = "" %}
 <html lang="{{ dl }}">
 <head>
   <meta charset="utf-8" />
@@ -21,8 +18,6 @@
       --border: {{ config.extra.border }};
       --text: {{ config.extra.text }};
       --link: {{ config.extra.link }};
-      --text-muted: {{ config.extra.text_muted }};
-      --fs-sm: 0.72rem;
     }
     html, body {
       margin: 0; height: 100%;
@@ -43,7 +38,6 @@
     <h1>{{ trans(key="nf_title", lang=dl) }}</h1>
     <p>{{ trans(key="nf_message", lang=dl) }}</p>
     <p><a href="/">{{ trans(key="nf_home", lang=dl) }} <span class="tri">▶</span></a></p>
-    {% include "_page_links.html" %}
   </div>
 </body>
 </html>

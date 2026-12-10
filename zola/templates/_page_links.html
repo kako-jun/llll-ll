@@ -1,6 +1,0 @@
-{# プライバシーポリシーと運営者・連絡先への小さなリンク（#76）。include 元が nav_prefix を set しておく。
-   見た目（.page-links）は _theme.html。app.html では .app-detail 断片の外で include する（ポップアップに混ぜない）。 #}
-<nav class="page-links">
-  <a href="{{ nav_prefix | safe }}/privacy/">{{ trans(key="privacy_link", lang=lang) }}</a>
-  <a href="{{ nav_prefix | safe }}/about/">{{ trans(key="about_link", lang=lang) }}</a>
-</nav>

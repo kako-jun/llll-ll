@@ -26,3 +26,10 @@ tags = ["start-here", "about"]
 我在金泽，把怀旧与现代技术融合，制作游戏和应用。我的信条是「先发布，再打磨」，而不是「打磨好了再发布」。
 
 随便逛逛吧——有空再来。
+
+## 联系方式
+
+- X：[@kako_jun_42](https://x.com/kako_jun_42)
+- GitHub：[kako-jun](https://github.com/kako-jun)（关于某个应用，请在其仓库提交 Issue）
+
+X 上的回复和 GitHub 的 Issue 都是公开的，请不要在其中填写个人信息。

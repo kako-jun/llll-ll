@@ -19,8 +19,8 @@
   {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
   {% set og_desc = app_desc | striptags | truncate(length=160) %}
   {% if app.images and app.images | length > 0 %}
-    {% set first_img = app.images.0 %}
-    {% if first_img is starting_with("http") %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
       {% set og_image = first_img %}
     {% else %}
       {% set og_image = get_url(path=first_img) %}
@@ -233,7 +233,7 @@
           </div>
           {% endif %}
 
-          <h1>{%- set tp = og_title | split(pat=":") -%}<span class="title-name">{{ tp.0 }}</span>{%- if tp | length > 1 -%}<span class="title-tagline">:{{ tp | slice(start=1) | join(sep=":") }}</span>{%- endif -%}</h1>
+          <h1>{%- set tp = og_title | split(pat=":") -%}<span class="title-name">{{ tp[0] }}</span>{%- if tp | length > 1 -%}<span class="title-tagline">:{{ tp[1:] | join(sep=":") }}</span>{%- endif -%}</h1>
 
           {% if app_desc %}
           <p class="app-desc">{{ app_desc }}</p>

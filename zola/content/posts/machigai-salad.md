@@ -84,7 +84,7 @@ From **"Create animation"** you can make two kinds of video.
 
 Here's an example of the "did you notice?" video. It morphs slowly from the left image to the right over 30 seconds.
 
-{{ youtube(id="mgYPmp_1pVg") }}
+{{<youtube id="mgYPmp_1pVg" />}}
 
 ## Tips
 

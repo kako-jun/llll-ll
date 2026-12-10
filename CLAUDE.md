@@ -24,7 +24,7 @@ There is no `npm run dev/build/lint`. The production build is `npm run zola:buil
 
 ## Tech Stack
 
-- **[Zola](https://www.getzola.org/)** static site generator (CF Pages builds with `ZOLA_VERSION=0.22.1`)
+- **[Zola](https://www.getzola.org/)** static site generator (CF Pages builds with `ZOLA_VERSION=0.23.6`)
 - **Theme `avel`** — git submodule at `zola/themes/avel` (`github.com/kako-jun/avel`). The portal templates intentionally do **not** inherit avel's base; they are self-contained btop-style panels.
 - **Vanilla JS islands** in `zola/static/js/` (`defer`-loaded, progressive enhancement) — no framework, no bundler
 - **Vitest + jsdom** for unit tests of the pure JS-island logic (`zola/tests/**/*.test.js`)
@@ -105,7 +105,7 @@ The btop portal also embeds a **Nostalgic BBS** web component and a **visits cou
 Built and served by **Cloudflare Pages** (project `llll-ll`, custom domain `llll-ll.com`):
 
 - Production branch: `main`. A push to `main` triggers an automatic deploy.
-- Build command `zola build`, root directory `zola`, output directory `public`, `ZOLA_VERSION=0.22.1`.
+- Build command `zola build`, root directory `zola`, output directory `public`, `ZOLA_VERSION=0.23.6`.
 - There is **no in-repo CI** (no `.github/workflows`); CF Pages drives the build.
 
 ## Conventions

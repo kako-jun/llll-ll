@@ -82,7 +82,7 @@ tags = ["machigai-salad", "about"]
 
 「おわかりいただけただろうか動画」の例がこちら。左画像から右画像へ、30秒かけてじわーっと変化します。
 
-{{ youtube(id="mgYPmp_1pVg") }}
+{{<youtube id="mgYPmp_1pVg" />}}
 
 ## こんなときは（補足）
 

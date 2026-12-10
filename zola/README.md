@@ -5,7 +5,7 @@ React19+Vite SPA から **Zola + 自作テーマ avel** への載せ替え試作
 
 ## スタック
 
-- [Zola](https://www.getzola.org/) 0.22+
+- [Zola](https://www.getzola.org/) 0.23+
 - テーマ: `themes/avel`（git submodule・`github.com/kako-jun/avel`）
 - ポータル top（`templates/index.html`）は avel の base を継承せず自前の **btop 風パネルレイアウト**で完全上書きする試作本体。固まったら avel#18 で panel モードへ昇格する。
 

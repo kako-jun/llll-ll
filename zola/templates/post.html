@@ -374,7 +374,7 @@
       <a class="brand" href="{{ nav_prefix | safe }}/">llll-ll</a>
       <!-- 戻り先は「all posts」一覧（/posts/）。名前を一覧ラベルと一致させ i18n 化（ハードコード"← blog"を是正・#10 kako-jun）。 -->
       {# 記事一覧（posts セクション）に無いページ（Privacy。#76）は、戻り先を一覧でなくトップにし、ラベルをページ名にする。 #}
-      {% if page.relative_path is starting_with("posts/") %}
+      {% if page.relative_path is starting_with(pat="posts/") %}
       <a class="back" href="{{ nav_prefix | safe }}/posts/"><span class="tri">◀</span> {{ trans(key="posts_title", lang=lang) }}</a>
       {% else %}
       <a class="back" href="{{ nav_prefix | safe }}/"><span class="tri">◀</span> {{ trans(key="back_to_top", lang=lang) }}</a>
@@ -382,7 +382,7 @@
     </nav>
 
     <section class="panel">
-      <span class="label">{% if page.relative_path is starting_with("posts/") %}post{% else %}{{ page.title | lower }}{% endif %}</span>
+      <span class="label">{% if page.relative_path is starting_with(pat="posts/") %}post{% else %}{{ page.title | lower }}{% endif %}</span>
       <article>
         <h1 class="post-title">{{ page.title }}</h1>
         <div class="post-meta">
@@ -392,7 +392,7 @@
           {% endif %}
         </div>
 
-        <div class="post-body{% if not page.relative_path is starting_with("posts/") %} post-body-static{% endif %}">
+        <div class="post-body{% if not page.relative_path is starting_with(pat="posts/") %} post-body-static{% endif %}">
           {{ page.content | safe }}
         </div>
 
@@ -446,8 +446,8 @@
               {% if term.name == tag %}
                 {% for p in term.pages %}
                   {% if p.permalink != page.permalink and p.permalink not in rel_links %}
-                    {% set_global rel_links = rel_links | concat(with=p.permalink) %}
-                    {% set_global rel_pages = rel_pages | concat(with=p) %}
+                    {% set_global rel_links = [...rel_links, p.permalink] %}
+                    {% set_global rel_pages = [...rel_pages, p] %}
                   {% endif %}
                 {% endfor %}
               {% endif %}
@@ -457,7 +457,7 @@
           <aside class="related">
             <p class="related-head">{{ trans(key="related_posts", lang=lang) }}</p>
             <ul class="related-list">
-              {% for p in rel_pages | slice(end=5) %}
+              {% for p in rel_pages[:5] %}
               <li>{% if p.date %}<span class="related-date">{{ p.date | date(format="%Y-%m-%d") }}</span>{% endif %}<a href="{{ p.permalink | safe }}">{{ p.title }}</a></li>
               {% endfor %}
             </ul>

@@ -73,7 +73,7 @@ zola/
 
 ## Deployment
 
-Built and served as a static site by **Cloudflare Pages** with the custom domain `llll-ll.com`. The production branch is `main`; a push to `main` triggers an automatic deploy (build `zola build`, root `zola`, output `public`, `ZOLA_VERSION=0.22.1`). There is no in-repo CI.
+Built and served as a static site by **Cloudflare Pages** with the custom domain `llll-ll.com`. The production branch is `main`; a push to `main` triggers an automatic deploy (build `zola build`, root `zola`, output `public`, `ZOLA_VERSION=0.23.6`). There is no in-repo CI.
 
 ## License
 

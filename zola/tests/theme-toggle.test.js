@@ -39,7 +39,7 @@ describe("bbsThemeFor", () => {
 });
 
 describe("STORAGE_KEY", () => {
-  it("localStorage キーは llll-theme（_theme.html の no-flash と一致）", () => {
-    expect(STORAGE_KEY).toBe("llll-theme");
+  it("localStorage キーは llll-ll（_theme.html の no-flash・prefs.js と一致）", () => {
+    expect(STORAGE_KEY).toBe("llll-ll");
   });
 });

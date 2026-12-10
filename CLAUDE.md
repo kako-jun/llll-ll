@@ -78,11 +78,12 @@ Zola's standard multi-language setup with `default_language = "en"`:
 
 ### Language auto-redirect (#41)
 
-`templates/index.html`'s `<head>` has an inline script (paired with `static/js/lang-pref.js`) that fires **only on the English root** (`/`). It prefers the saved language (`localStorage` key `llll-lang`, whitelist `en/ja/zh/es`); if unset/invalid it falls back to `navigator.language`, persists it, and redirects to `/{lang}/`. `en` stays on the root. See the inline comments in `index.html` for the exact logic.
+`templates/index.html`'s `<head>` has an inline script (paired with `static/js/lang-pref.js`) that fires **only on the English root** (`/`). It prefers the saved language (`lang` field of the single `localStorage` key `llll-ll`, JSON `{theme, lang}`, read/written via `static/js/prefs.js`; whitelist `en/ja/zh/es`; broken JSON/unknown values count as unset; no legacy-key migration); if unset/invalid it falls back to `navigator.language`, persists it, and redirects to `/{lang}/`. `en` stays on the root. See the inline comments in `index.html` for the exact logic.
 
 ## JS Islands
 
 `zola/static/js/` (all `defer`, progressive-enhancement; degrade gracefully when JS is off):
+- `prefs.js` — the single `localStorage` key `llll-ll` (JSON `{theme, lang}`): `readPrefs` / `writePref` shared by theme-toggle and lang-pref (#82; the two inline scripts duplicate its read steps because they run before parsing)
 
 - `theme-toggle.js` — light/dark toggle (default is always dark; no OS follow — #60; paired with `_theme.html`'s anti-flash script)
 - `tetris.js` — the header-panel Tetris toy (pure grid logic is exported for tests)

@@ -20,9 +20,9 @@ describe("Privacy 記事", () => {
     expect(fm).not.toMatch(/^\[taxonomies\]/m);
   });
 
-  it.each(LANGS)("%s は localStorage キー・外部サービス・広告のオプトアウトを説明する", (lang) => {
+  it.each(LANGS)("%s は localStorage キー（llll-ll の 1 つ）・外部サービス・広告のオプトアウトを説明する", (lang) => {
     const body = read(`content/privacy${suffix(lang)}.md`);
-    for (const k of ["llll-theme", "llll-lang", "Cloudflare", "Google Fonts", "Nostr", "YouTube", "GitHub", "Nostalgic"]) {
+    for (const k of ["llll-ll", "Cloudflare", "Google Fonts", "Nostr", "YouTube", "GitHub", "Nostalgic"]) {
       expect(body, k).toContain(k);
     }
     expect(body).toContain("](https://adssettings.google.com/");
@@ -34,8 +34,10 @@ describe("Privacy 記事", () => {
   it("使っている localStorage キーが実装に実在する", () => {
     const src = ["static/js/theme-toggle.js", "static/js/lang-pref.js"].filter((f) => existsSync(join(zolaRoot, f))).map(read).join("\n");
     const all = src + read("templates/_theme.html");
-    expect(all).toContain("llll-theme");
-    expect(all + read("templates/index.html")).toContain("llll-lang");
+    expect(all).toContain("llll-ll");
+    expect(all + read("templates/index.html")).toContain("llll-ll");
+    // キーは 1 つだけ（旧キーは実装に残らない・#82）
+    expect(all + read("templates/index.html")).not.toMatch(/llll-theme|llll-lang/);
   });
 });
 

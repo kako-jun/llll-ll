@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 // langbar クリック保存（#41）の配線テスト（jsdom）。
 //
 // static/js/lang-pref.js は import 時に1回だけ走り、`.langbar a.lang[data-lang]` を全部拾って
-// click で data-lang を localStorage('llll-lang') に保存する。これにより英語ルート(/) の自動転送が
+// click で data-lang を localStorage('llll-ll') に保存する。これにより英語ルート(/) の自動転送が
 // 次回その言語を尊重する（例: ja の人が en を押す → en 保存 → 以後ルートは英語のまま留まれる）。
 //
 // daily-art-lightbox.test.js / visits-counter-inject.test.js に倣い、各テストは
@@ -56,6 +56,7 @@ async function setupAndImport(html, storage) {
   store = storage || makeStorage();
   vi.stubGlobal("localStorage", store);
   vi.resetModules();
+  await import("../static/js/prefs.js"); // window.llllPrefs（本番は defer で先に読まれる）
   await import(MODULE_PATH);
 }
 
@@ -87,29 +88,53 @@ afterEach(() => {
 
 describe("langbar クリック保存 (jsdom)", () => {
   describe("言語リンクのクリックで保存", () => {
-    it("ja リンクのクリックで llll-lang=ja を保存", async () => {
+    it("ja リンクのクリックで lang=ja を保存", async () => {
       await setupAndImport(langbarMarkup("en"));
       clickLang("ja");
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "ja");
+      expect(JSON.parse(store._map.get("llll-ll"))).toEqual({ lang: "ja" });
     });
 
-    it("en リンクのクリックで llll-lang=en を保存（英語に居続けられる主経路）", async () => {
+    it("en リンクのクリックで lang=en を保存（英語に居続けられる主経路）", async () => {
       // active を ja にして en をリンク（クリック可能）にする。
       await setupAndImport(langbarMarkup("ja"));
       clickLang("en");
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "en");
+      expect(JSON.parse(store._map.get("llll-ll"))).toEqual({ lang: "en" });
     });
 
-    it("zh リンクのクリックで llll-lang=zh を保存", async () => {
+    it("zh リンクのクリックで lang=zh を保存", async () => {
       await setupAndImport(langbarMarkup("en"));
       clickLang("zh");
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "zh");
+      expect(JSON.parse(store._map.get("llll-ll"))).toEqual({ lang: "zh" });
     });
 
-    it("es リンクのクリックで llll-lang=es を保存", async () => {
+    it("es リンクのクリックで lang=es を保存", async () => {
       await setupAndImport(langbarMarkup("en"));
       clickLang("es");
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "es");
+      expect(JSON.parse(store._map.get("llll-ll"))).toEqual({ lang: "es" });
+    });
+  });
+
+  describe("1 キー JSON（#82）", () => {
+    it("theme が保存済みでも lang を書いて theme を残す", async () => {
+      const st = makeStorage();
+      st._map.set("llll-ll", '{"theme":"light"}');
+      await setupAndImport(langbarMarkup("en"), st);
+      clickLang("zh");
+      expect(JSON.parse(store._map.get("llll-ll"))).toEqual({ theme: "light", lang: "zh" });
+    });
+
+    it("破損 JSON が入っていても書ける（lang のみの有効 JSON に直る）", async () => {
+      const st = makeStorage();
+      st._map.set("llll-ll", "{broken");
+      await setupAndImport(langbarMarkup("en"), st);
+      expect(() => clickLang("es")).not.toThrow();
+      expect(JSON.parse(store._map.get("llll-ll"))).toEqual({ lang: "es" });
+    });
+
+    it("llll-ll 以外のキーは書かない", async () => {
+      await setupAndImport(langbarMarkup("en"));
+      clickLang("ja");
+      expect([...store._map.keys()]).toEqual(["llll-ll"]);
     });
   });
 
@@ -130,7 +155,7 @@ describe("langbar クリック保存 (jsdom)", () => {
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
       await setupAndImport(langbarMarkup("en"), makeStorage({ throwOnSet: true }));
       expect(() => clickLang("ja")).not.toThrow();
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "ja");
+      expect(store.setItem).toHaveBeenCalledWith("llll-ll", JSON.stringify({ lang: "ja" }));
       expect(errSpy).not.toHaveBeenCalled();
       expect(warnSpy).not.toHaveBeenCalled();
     });

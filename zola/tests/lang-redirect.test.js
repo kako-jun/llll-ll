@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 // 言語自動転送の判定ロジック（#41）の振る舞いテスト（jsdom）。
 //
 // 対象は zola/templates/index.html の <head> 冒頭インライン script の IIFE。
-// 英語ルート(/) でのみ発火し、保存言語(localStorage 'llll-lang')を優先、未設定/未対応値のときは
+// 英語ルート(/) でのみ発火し、保存言語(localStorage 'llll-ll' の JSON.lang)を優先、未設定/未対応値のときは
 // navigator.language で判定して保存し、en 以外なら location.replace('/<lang>/') で転送する。
 // 保存値はホワイトリスト(en/ja/zh/es)で検証し、破損・改変値で /fr/ 等の404へ飛ぶのを防ぐ（ハードニングの肝）。
 //
@@ -35,7 +35,8 @@ const runScript = new Function("location", "localStorage", "navigator", SCRIPT_B
 // Map ベースのフェイク localStorage。setItem を throw 化できるようにフックを持つ。
 function makeStorage(initial, opts = {}) {
   const map = new Map();
-  if (initial !== undefined && initial !== null) map.set("llll-lang", initial);
+  // initial: 文字列=保存言語（{"lang":…} に包む）/ { raw } = 生の保存文字列（破損 JSON 用）
+  if (initial !== undefined && initial !== null) map.set("llll-ll", typeof initial === "string" ? JSON.stringify({ lang: initial }) : initial.raw);
   const setItem = opts.throwOnSet
     ? vi.fn(() => {
         throw new Error("quota exceeded");
@@ -73,7 +74,7 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       const loc = makeLocation("/");
       const store = makeStorage(null);
       runScript(loc, store, { language: "ja-JP" });
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "ja");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("ja");
       expect(loc.replace).toHaveBeenCalledWith("/ja/");
     });
 
@@ -81,7 +82,7 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       const loc = makeLocation("/");
       const store = makeStorage(null);
       runScript(loc, store, { language: "zh-CN" });
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "zh");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("zh");
       expect(loc.replace).toHaveBeenCalledWith("/zh/");
     });
 
@@ -89,7 +90,7 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       const loc = makeLocation("/");
       const store = makeStorage(null);
       runScript(loc, store, { language: "zh-TW" });
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "zh");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("zh");
       expect(loc.replace).toHaveBeenCalledWith("/zh/");
     });
 
@@ -97,7 +98,7 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       const loc = makeLocation("/");
       const store = makeStorage(null);
       runScript(loc, store, { language: "es-ES" });
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "es");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("es");
       expect(loc.replace).toHaveBeenCalledWith("/es/");
     });
 
@@ -105,7 +106,7 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       const loc = makeLocation("/");
       const store = makeStorage(null);
       runScript(loc, store, { language: "en-US" });
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "en");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("en");
       expect(loc.replace).not.toHaveBeenCalled();
     });
 
@@ -113,7 +114,7 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       const loc = makeLocation("/");
       const store = makeStorage(null);
       runScript(loc, store, { language: "fr" });
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "en");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("en");
       expect(loc.replace).not.toHaveBeenCalled();
     });
 
@@ -121,7 +122,7 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       const loc = makeLocation("/");
       const store = makeStorage(null);
       runScript(loc, store, { language: undefined });
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "en");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("en");
       expect(loc.replace).not.toHaveBeenCalled();
     });
 
@@ -129,7 +130,7 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       const loc = makeLocation("/");
       const store = makeStorage(null);
       runScript(loc, store, { language: "" });
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "en");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("en");
       expect(loc.replace).not.toHaveBeenCalled();
     });
 
@@ -137,7 +138,7 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       const loc = makeLocation("/");
       const store = makeStorage(null);
       runScript(loc, store, { language: "ZH-TW" });
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "zh");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("zh");
       expect(loc.replace).toHaveBeenCalledWith("/zh/");
     });
   });
@@ -184,14 +185,14 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       // 肝: 不正な saved=fr を信用して replace('/fr/') してはいけない。
       expect(loc.replace).not.toHaveBeenCalledWith("/fr/");
       expect(loc.replace).toHaveBeenCalledWith("/ja/");
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "ja");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("ja");
     });
 
     it("saved=xx（任意ゴミ）+ navigator=en-US → 再判定で en を保存・留まる", () => {
       const loc = makeLocation("/");
       const store = makeStorage("xx");
       runScript(loc, store, { language: "en-US" });
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "en");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("en");
       expect(loc.replace).not.toHaveBeenCalled();
     });
 
@@ -201,7 +202,67 @@ describe("言語自動転送 判定ロジック (jsdom)", () => {
       runScript(loc, store, { language: "ja-JP" });
       expect(loc.replace).not.toHaveBeenCalledWith("/fr/");
       expect(loc.replace).toHaveBeenCalledWith("/ja/");
-      expect(store.setItem).toHaveBeenCalledWith("llll-lang", "ja");
+      expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("ja");
+    });
+  });
+
+  describe("1 キー JSON の読み取り（#82）", () => {
+    it("破損 JSON → 未設定扱い・navigator で判定して保存し直す（例外なし）", () => {
+      const loc = makeLocation("/");
+      const store = makeStorage({ raw: "{not json" });
+      expect(() => runScript(loc, store, { language: "ja-JP" })).not.toThrow();
+      expect(loc.replace).toHaveBeenCalledWith("/ja/");
+      expect(JSON.parse(store._map.get("llll-ll"))).toEqual({ lang: "ja" });
+    });
+
+    it.each([["配列", "[1]"], ["数値", "5"], ["null", "null"], ["lang が数値", '{"lang":5}'], ["lang が配列", '{"lang":["ja"]}'], ["lang が未知値", '{"lang":"fr"}']])(
+      "型違い・未知の値（%s）→ 未設定扱いで navigator 判定",
+      (_n, raw) => {
+        const loc = makeLocation("/");
+        const store = makeStorage({ raw });
+        runScript(loc, store, { language: "zh-TW" });
+        expect(loc.replace).toHaveBeenCalledWith("/zh/");
+        expect(JSON.parse(store._map.get("llll-ll")).lang).toBe("zh");
+      }
+    );
+
+    it("theme だけ保存（lang 無し）→ lang は未設定扱い。保存し直しても theme は残る", () => {
+      const loc = makeLocation("/");
+      const store = makeStorage({ raw: '{"theme":"light"}' });
+      runScript(loc, store, { language: "es-ES" });
+      expect(loc.replace).toHaveBeenCalledWith("/es/");
+      expect(JSON.parse(store._map.get("llll-ll"))).toEqual({ theme: "light", lang: "es" });
+    });
+
+    it("theme が未知値のとき、保存し直しでは書かない（lang だけ）", () => {
+      const loc = makeLocation("/");
+      const store = makeStorage({ raw: '{"theme":"sepia"}' });
+      runScript(loc, store, { language: "en-US" });
+      expect(JSON.parse(store._map.get("llll-ll"))).toEqual({ lang: "en" });
+    });
+
+    it("lang 保存済みなら theme の有無に関わらず転送し、書き込まない", () => {
+      const loc = makeLocation("/");
+      const store = makeStorage({ raw: '{"theme":"dark","lang":"ja"}' });
+      runScript(loc, store, { language: "en-US" });
+      expect(loc.replace).toHaveBeenCalledWith("/ja/");
+      expect(store.setItem).not.toHaveBeenCalled();
+    });
+
+    it("localStorage.getItem が throw → 例外なし・転送なし", () => {
+      const loc = makeLocation("/");
+      const store = { getItem: vi.fn(() => { throw new Error("denied"); }), setItem: vi.fn() };
+      expect(() => runScript(loc, store, { language: "ja-JP" })).not.toThrow();
+      expect(loc.replace).not.toHaveBeenCalled();
+    });
+
+    it("旧キー（llll-lang）は読まない", () => {
+      const loc = makeLocation("/");
+      const store = makeStorage(null);
+      store._map.set("llll-lang", "zh");
+      runScript(loc, store, { language: "ja-JP" });
+      expect(loc.replace).toHaveBeenCalledWith("/ja/");
+      expect(store._map.get("llll-lang")).toBe("zh"); // 消さない
     });
   });
 

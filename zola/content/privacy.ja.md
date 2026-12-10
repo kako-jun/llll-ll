@@ -7,7 +7,7 @@ path = "ja/posts/privacy"
 
 ## このサイトが保存するもの
 
-- ブラウザ（`localStorage`）: `llll-theme`（ライト / ダーク）と `llll-lang`（表示言語）。サーバーには送りません。
+- ブラウザ（`localStorage`）: `llll-ll`（テーマと表示言語）。サーバーには送りません。
 - 訪問カウンターと掲示板には、同じく kako-jun が運営する [Nostalgic](https://nostalgic.llll-ll.com/) を使っています。IP アドレス・User-Agent・日付から作ったハッシュ値を保存します。掲示板への投稿は公開されるので、個人情報は書かないでください。
 
 ## 読み込む外部サービス

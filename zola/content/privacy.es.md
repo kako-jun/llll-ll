@@ -13,7 +13,7 @@ path = "es/posts/privacy"
 ## Servicios externos que carga este sitio
 
 - Cloudflare: entrega el sitio y mide el tráfico (Web Analytics).
-- Google Fonts: una fuente que cargan el tablón de mensajes y el contador de visitas.
+- Google Fonts: una fuente que carga el tablón de mensajes.
 - Relés de Nostr: las últimas publicaciones de mypace en la página de inicio.
 - YouTube: vídeos incrustados en algunos artículos.
 - GitHub y Google: imágenes de las apps.

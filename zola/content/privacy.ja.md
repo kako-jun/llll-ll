@@ -13,7 +13,7 @@ path = "ja/posts/privacy"
 ## 読み込む外部サービス
 
 - Cloudflare: サイトの配信とアクセス計測（Web Analytics）。
-- Google Fonts: 掲示板と訪問カウンターが読み込むフォント。
+- Google Fonts: 掲示板が読み込むフォント。
 - Nostr リレー: トップページの mypace の最新のつぶやき。
 - YouTube: 一部の記事に埋め込んだ動画。
 - GitHub・Google: アプリの画像。

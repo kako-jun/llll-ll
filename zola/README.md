@@ -65,7 +65,6 @@ zola/
 
 - **Privacy** は記事（`post.html`）。`content/privacy[.{lang}].md` に置き、front matter の `path`（en は `posts/privacy`、ほかは `{lang}/posts/privacy`。`path` は言語接頭辞が付かないので各言語で書く）で URL を `/[{lang}/]posts/privacy/` にしている。`content/posts/` の外（ルート直下）に置くので、`posts` セクションの一覧（トップのブログパネル・archive・`/posts/`）・Atom フィード・前後ナビ・タグには出ない。コメント欄（Nostalgic）は `sync-nostalgic-bbs.mjs` が `content/posts/` だけを見るため付かない。sitemap には出る。日付・タグは付けない。
 - **About** は新規ページを持たず、入口記事 `content/posts/start-here*.md` の末尾「Contact」節が担う。連絡手段は X と GitHub だけ。メールアドレス・本名・住所・電話番号は載せない。
-- 旧 URL（`/privacy/`・`/about/`、各言語）は `static/_redirects`（Cloudflare Pages 形式・301）で新 URL へ送る。
 - footer は SNS 行 `.social` の末尾に `Privacy`（`/posts/privacy/`）と `About`（`/posts/start-here/`）を、他のリンクと同じ `<a>` で並べる（`target=_blank` なし）。表記は全言語で英語固定で、翻訳キーは持たない。
 - 本文は短く保つ（3見出し: 保存するもの / 読み込む外部サービス（1項目1行・ドメインは書かない）/ 広告）。
 - **ポリシーは実装の事実だけを書く。** 次を足す・変えるときは4言語の本文と最終更新日を直す。

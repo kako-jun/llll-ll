@@ -430,6 +430,8 @@
 
     /* ── フッタの SNS 並び ── */
     .social { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3em 1.2em; margin-bottom: 5px; }
+    /* 320px 以下は Privacy / About を足した9リンクが3段になるので、横の間隔だけ詰めて2段に収める（#76）。 */
+    @media (max-width: 340px) { .social { column-gap: 0.7em; } }
 
     /* ── 最上段の言語切替バー（全幅・緑帯）── 実切替は Phase 1 (#5) */
     .langbar {

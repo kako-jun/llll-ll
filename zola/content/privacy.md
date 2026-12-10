@@ -13,7 +13,7 @@ path = "posts/privacy"
 ## External services this site loads
 
 - Cloudflare: delivers the site and measures traffic (Web Analytics).
-- Google Fonts: a font for the message board.
+- Google Fonts: a font loaded by the message board and the visit counter.
 - Nostr relays: the latest mypace posts on the home page.
 - YouTube: videos embedded in some articles.
 - GitHub and Google: app images.

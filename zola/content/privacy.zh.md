@@ -13,7 +13,7 @@ path = "zh/posts/privacy"
 ## 本站加载的外部服务
 
 - Cloudflare：提供网站分发和访问统计（Web Analytics）。
-- Google Fonts：留言板使用的字体。
+- Google Fonts：留言板和访问计数器加载的字体。
 - Nostr 中继：首页上 mypace 的最新动态。
 - YouTube：部分文章中嵌入的视频。
 - GitHub 和 Google：应用图片。

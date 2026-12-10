@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -59,6 +59,21 @@ describe("footer の Privacy / About", () => {
       const url = social.match(new RegExp(`href="(https://${host.replace(".", "\\.")}/[^"]+)"`))?.[1];
       expect(url).toBeDefined();
       expect(body).toContain(`](${url})`);
+    }
+  });
+});
+
+describe("記事一覧への混入と旧 URL", () => {
+  it("content/posts/ 配下に privacy 記事を置かない（一覧・フィード・コメント同期に混ぜない）", () => {
+    expect(readdirSync(join(zolaRoot, "content/posts")).filter((f) => /^privacy/.test(f))).toEqual([]);
+  });
+
+  it("_redirects が旧 /privacy/・/about/ を4言語分、新 URL へ 301 で送る", () => {
+    const lines = read("static/_redirects").split("\n").filter(Boolean);
+    for (const lang of LANGS) {
+      const p = lang === "en" ? "" : `/${lang}`;
+      expect(lines).toContain(`${p}/privacy/ ${p}/posts/privacy/ 301`);
+      expect(lines).toContain(`${p}/about/ ${p}/posts/start-here/ 301`);
     }
   });
 });

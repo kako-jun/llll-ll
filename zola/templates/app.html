@@ -12,6 +12,9 @@
 {# page.extra.app_id に一致するアプリを線形に探す。 #}
 {% set_global app = false %}
 {% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{# ランディング共通化（#78）: landingWith があれば統合先アプリも同じ線形探索で引く（無ければ false のまま）。 #}
+{% set_global landing_target = false %}
+{% if app and app.landingWith %}{% for p in products %}{% if p.id == app.landingWith %}{% set_global landing_target = p %}{% endif %}{% endfor %}{% endif %}
 
 {# OGP 用の素材を組み立てる。表示言語の title/description（欠けたら en）を使い、~160字で truncate、画像は絶対URL化。 #}
 {% if app %}
@@ -240,6 +243,8 @@
     .app-landing .landing-faq { display: flex; flex-direction: column; gap: 10px; }
     .app-landing .landing-faq-q { color: var(--text); font-weight: bold; }
     .app-landing .landing-faq-a { color: var(--text-muted); }
+    /* ランディング共通化のポインタ節（#78）。landingWith の統合先へ誘導するだけの小さなパネル。 */
+    .app-landing-ref p { margin: 0; line-height: 1.7; }
     /* 最下部の起動 CTA（プライマリ＝緑背景に bg 色文字・フラット）。 */
     .landing-cta {
       display: block;
@@ -374,6 +379,17 @@
     {% if app.demoUrl %}
     <a class="landing-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">{{ trans(key="landing_launch", lang=lang) }} <span class="tri">▶</span></a>
     {% endif %}
+    {% endif %}
+
+    {# ランディング共通化のポインタ節（#78）: landingWith の統合先が表示言語のランディングを持つ場合だけ出す。
+       統合先が無い／その言語のランディングが無い場合は何も出さない（他言語に死にリンクを出さない）。
+       公開 URL は gen-app-pages.mjs が path に使う生の id のまま（例: /ja/apps/chillout.nvim/）。
+       .app-detail の外に置き、ポップアップは中の a[href] を拾って導線ボタンの飛び先にする。 #}
+    {% if app and app.landingWith and landing_target and landing_target.landing and landing_target.landing[lang] %}
+    <section class="panel app-landing-ref">
+      <span class="label">{{ trans(key="landing_ref_label", lang=lang) }}</span>
+      <p>{{ trans(key="landing_ref_prefix", lang=lang) }}{{ app.landingWith }}{{ trans(key="landing_ref_suffix", lang=lang) }}<a href="{{ nav_prefix | safe }}/apps/{{ app.landingWith }}/">{{ trans(key="landing_ref_link_prefix", lang=lang) }}{{ app.landingWith }}{{ trans(key="landing_ref_link_suffix", lang=lang) }}</a></p>
+    </section>
     {% endif %}
   </div>
 </body>

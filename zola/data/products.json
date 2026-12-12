@@ -1024,7 +1024,11 @@
           "title": "はじめかた",
           "steps": [
             {
-              "text": "lazy.nvim のプラグイン定義に追加する（config = true でデフォルトの setup() が呼ばれる）",
+              "text": "両方入れる場合は lazy.nvim のプラグイン定義に chunkundo を追加する（依存する chillout.nvim も一緒に導入される）",
+              "code": "{ \"kako-jun/chunkundo.nvim\", dependencies = { \"kako-jun/chillout.nvim\" } }"
+            },
+            {
+              "text": "chillout.nvim だけを使う場合は単体の定義でよい（config = true でデフォルトの setup() が呼ばれる）",
               "code": "{ \"kako-jun/chillout.nvim\", config = true }"
             },
             {
@@ -1033,8 +1037,17 @@
             },
             "包んだ関数は普通の関数のように呼ぶだけ。保留中の実行は .cancel() で取り消し、.flush() で即時実行できる",
             {
+              "text": "chunkundo を使う場合は setup() を呼ぶ",
+              "code": "require(\"chunkundo\").setup()"
+            },
+            "あとは普通に編集するだけ。挿入セッションが時間と単語の区切りで、自動的に細かい undo チャンクへ分かれる",
+            {
+              "text": "chunkundo の状態の確認や一時的なオン／オフはコマンドで行う（変更はセッション限り。恒常的な変更は setup() の引数で）",
+              "code": ":ChunkUndo status"
+            },
+            {
               "text": "導入できているかはヘルスチェックで確認できる",
-              "code": ":checkhealth chillout"
+              "code": ":checkhealth chillout\n:checkhealth chunkundo"
             }
           ]
         },
@@ -1054,20 +1067,48 @@
           {
             "title": "vim.uv ベースで外部依存ゼロ",
             "body": "Neovim ネイティブの vim.uv（libuv）で実装され、外部依存はない。自動保存、検索候補、スクロール追従、ログ送信などの実例が README にある。"
+          },
+          {
+            "title": "時間ベースのチャンク化（chunkundo）",
+            "body": "タイピングの停止（既定 300ms）で undo ブロックを区切る。長く打ち続けても、強制的に区切る上限（既定 10000ms）がある。"
+          },
+          {
+            "title": "単語ベースのチャンク化（chunkundo）",
+            "body": "スペース・タブ・改行・全角スペースや、句読点（.,?!;: と 。、，？！）の入力でも区切る。"
+          },
+          {
+            "title": "タイピングの癖を学ぶ auto-adjust（chunkundo）",
+            "body": "入力の間隔を指数移動平均（EMA）で学習し、考える間合いに合わせて区切り間隔を自動調整する。使うほど自分の打ち方に合ってくる。"
+          },
+          {
+            "title": "ステータスライン連携（chunkundo）",
+            "body": "現在のチャンクの育ち具合（u+5 など）をステータスラインに表示できる。lualine 用のコンポーネントも用意されている。"
+          },
+          {
+            "title": "chillout.nvim の実用例",
+            "body": "chunkundo は停止検知に debounce、ステータスライン更新の間引きに throttle、学習用の間隔収集に batch と、chillout.nvim の3機能をすべて使っている。"
           }
         ],
         "faq": [
           {
             "q": "対応する Neovim のバージョンは？",
-            "a": "Neovim 0.10 以上が必要です。"
+            "a": "どちらも Neovim 0.10 以上が必要です。"
+          },
+          {
+            "q": "なぜ chunkundo が必要ですか？",
+            "a": "Neovim は既定では挿入セッション全体を1つの undo 単位にまとめるため、Esc のあとに u を1回押すだけで、そのセッションの編集が全部消えてしまいます。chunkundo はそれを細かく区切ります。"
+          },
+          {
+            "q": "chunkundo には chillout.nvim が必要ですか？",
+            "a": "はい。chunkundo は chillout.nvim に依存します。lazy.nvim の定義で dependencies に指定すれば一緒に導入されます。導入の確認は :checkhealth chunkundo でできます。"
           },
           {
             "q": "設定は必要ですか？",
-            "a": "不要です。setup() はプラグインマネージャ互換のために用意された任意のもので、設定なしで使えます。"
+            "a": "chillout.nvim は設定なしで使えます（setup() はプラグインマネージャ互換のために用意された任意のもの）。chunkundo は require(\"chunkundo\").setup() を呼んで有効化します。"
           },
           {
             "q": "ライセンスは？",
-            "a": "MIT ライセンスです。"
+            "a": "どちらも MIT ライセンスです。"
           }
         ]
       }
@@ -1109,64 +1150,7 @@
       "usdLabel": "$5.1k",
       "level": 0.03
     },
-    "landing": {
-      "ja": {
-        "start": {
-          "title": "はじめかた",
-          "steps": [
-            {
-              "text": "lazy.nvim のプラグイン定義に追加する（依存する chillout.nvim も一緒に導入される）",
-              "code": "{ \"kako-jun/chunkundo.nvim\", dependencies = { \"kako-jun/chillout.nvim\" } }"
-            },
-            {
-              "text": "setup() を呼ぶ",
-              "code": "require(\"chunkundo\").setup()"
-            },
-            "あとは普通に編集するだけ。挿入セッションが時間と単語の区切りで、自動的に細かい undo チャンクへ分かれる",
-            {
-              "text": "状態の確認や一時的なオン／オフはコマンドで行う（変更はセッション限り。恒常的な変更は setup() の引数で）",
-              "code": ":ChunkUndo status"
-            }
-          ]
-        },
-        "features": [
-          {
-            "title": "時間ベースのチャンク化",
-            "body": "タイピングの停止（既定 300ms）で undo ブロックを区切る。長く打ち続けても、強制的に区切る上限（既定 10000ms）がある。"
-          },
-          {
-            "title": "単語ベースのチャンク化",
-            "body": "スペース・タブ・改行・全角スペースや、句読点（.,?!;: と 。、，？！）の入力でも区切る。"
-          },
-          {
-            "title": "タイピングの癖を学ぶ auto-adjust",
-            "body": "入力の間隔を指数移動平均（EMA）で学習し、考える間合いに合わせて区切り間隔を自動調整する。使うほど自分の打ち方に合ってくる。"
-          },
-          {
-            "title": "ステータスライン連携",
-            "body": "現在のチャンクの育ち具合（u+5 など）をステータスラインに表示できる。lualine 用のコンポーネントも用意されている。"
-          },
-          {
-            "title": "chillout.nvim の実用例",
-            "body": "停止検知に debounce、ステータスライン更新の間引きに throttle、学習用の間隔収集に batch と、chillout.nvim の3機能をすべて使っている。"
-          }
-        ],
-        "faq": [
-          {
-            "q": "なぜ必要ですか？",
-            "a": "Neovim は既定では挿入セッション全体を1つの undo 単位にまとめるため、Esc のあとに u を1回押すだけで、そのセッションの編集が全部消えてしまいます。chunkundo はそれを細かく区切ります。"
-          },
-          {
-            "q": "要件は？",
-            "a": "Neovim 0.10 以上と、依存プラグインの chillout.nvim が必要です。導入の確認は :checkhealth chunkundo でできます。"
-          },
-          {
-            "q": "ライセンスは？",
-            "a": "MIT ライセンスです。"
-          }
-        ]
-      }
-    }
+    "landingWith": "chillout.nvim"
   },
   {
     "id": "3min",

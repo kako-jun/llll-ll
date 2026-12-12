@@ -76,6 +76,30 @@ describe("index.html のモーダル導線アンカー（#78・ソース）", ()
   });
 });
 
+describe("ランディング共通化の汎用性（#78・ソース）", () => {
+  // app.html / app-popup.js は特定アプリ名をロジックに埋め込まない（landingWith は汎用フィールド）。
+  // 両ファイルともコメントにはアプリ名が出るので、コメントを除いたコード側だけを見る。
+  const stripTeraComments = (s) => s.replace(/\{#[\s\S]*?#\}/g, "");
+  const stripJsComments = (s) =>
+    s
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .split("\n")
+      .filter((line) => !line.trimStart().startsWith("//"))
+      .join("\n");
+
+  it("app.html のロジック（コメント除く）に chunkundo / chillout の直書きは無い", () => {
+    const code = stripTeraComments(appHtml);
+    expect(code).not.toContain("chunkundo");
+    expect(code).not.toContain("chillout");
+  });
+
+  it("app-popup.js のロジック（コメント除く）に chunkundo / chillout の直書きは無い", () => {
+    const code = stripJsComments(src("static/js/app-popup.js"));
+    expect(code).not.toContain("chunkundo");
+    expect(code).not.toContain("chillout");
+  });
+});
+
 describe("app.html のランディング節（#78・ソース）", () => {
   const guardIdx = appHtml.indexOf("app.landing[lang]");
   const firstSectionIdx = appHtml.indexOf('<section class="panel app-landing">');
@@ -90,6 +114,24 @@ describe("app.html のランディング節（#78・ソース）", () => {
     const mainCloseIdx = appHtml.indexOf("</main>");
     expect(mainCloseIdx).toBeGreaterThanOrEqual(0);
     expect(firstSectionIdx).toBeGreaterThan(mainCloseIdx);
+  });
+
+  it("landingWith の統合先は p.id == app.landingWith で線形探索される", () => {
+    expect(appHtml).toMatch(/p\.id == app\.landingWith/);
+  });
+
+  it(".app-landing-ref ポインタ節はちょうど1つで、</main> の後ろにあり、完全な条件でガードされ、href は nav_prefix + 統合先 id で組む", () => {
+    const refIdx = appHtml.indexOf('<section class="panel app-landing-ref">');
+    expect(appHtml.match(/<section class="panel app-landing-ref">/g) || []).toHaveLength(1);
+    expect(refIdx).toBeGreaterThanOrEqual(0);
+    // .app-detail の <main> を閉じた後ろ（ネストしない）。
+    expect(refIdx).toBeGreaterThan(appHtml.indexOf("</main>"));
+    // ガードは landingWith・統合先・統合先の表示言語 landing の全部が揃ったときだけ。
+    expect(appHtml).toMatch(
+      /\{%\s*if app and app\.landingWith and landing_target and landing_target\.landing and landing_target\.landing\[lang\]\s*%\}/
+    );
+    expect(appHtml.indexOf("app.landingWith and landing_target")).toBeLessThan(refIdx);
+    expect(appHtml).toContain('href="{{ nav_prefix | safe }}/apps/{{ app.landingWith }}/"');
   });
 
   it("デモ節と最下部 CTA はガードの中でそれぞれ {% if app.demoUrl %} に包まれている", () => {
@@ -133,14 +175,13 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     if (work) rmSync(work, { recursive: true, force: true });
   });
 
-  it("ja: ランディング19アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
+  it("ja: ランディング18アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
     expect(landingApps.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
       "anomaly2-corona-road",
       "avel",
       "chillout.nvim",
-      "chunkundo",
       "diffai",
       "diffx",
       "ear-sky",
@@ -228,8 +269,13 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     const spotChecks = {
       "anomaly2-corona-road": ["8分間の監視サバイバル", "1プレイはどのくらいかかりますか？"],
       avel: ["JavaScript ゼロで瞬時に表示"],
-      "chillout.nvim": ["debounce / throttle / batch の3点セット"],
-      chunkundo: ["時間ベースのチャンク化"],
+      "chillout.nvim": [
+        "debounce / throttle / batch の3点セット",
+        // 統合ランディング（#78）: chunkundo の特徴・FAQ も chillout.nvim のページに出る。
+        "時間ベースのチャンク化（chunkundo）",
+        "なぜ chunkundo が必要ですか？",
+        "chunkundo には chillout.nvim が必要ですか？",
+      ],
       diffai: ["「Binary files differ」で終わらない"],
     };
     for (const [id, needles] of Object.entries(spotChecks)) {
@@ -294,14 +340,12 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
         'theme = "avel"',
       ],
       "chillout.nvim": [
+        '{ "kako-jun/chunkundo.nvim", dependencies = { "kako-jun/chillout.nvim" } }',
         '{ "kako-jun/chillout.nvim", config = true }',
         'local chillout = require("chillout")\nlocal debounced = chillout.debounce(function(text) print("Input finished: " .. text) end, 300)',
-        ":checkhealth chillout",
-      ],
-      chunkundo: [
-        '{ "kako-jun/chunkundo.nvim", dependencies = { "kako-jun/chillout.nvim" } }',
         'require("chunkundo").setup()',
         ":ChunkUndo status",
+        ":checkhealth chillout\n:checkhealth chunkundo",
       ],
       diffai: [
         "cargo install diffai",
@@ -386,7 +430,66 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     expect(steps.querySelectorAll("nostalgic-counter").length).toBe(0);
   });
 
-  it("en/zh/es: ランディング19アプリでも .app-landing は出ない（landing は ja だけ）", () => {
+  it("ja: chillout.nvim の統合ランディングは demoUrl が無いので3節のみで CTA は出ない", () => {
+    const chillout = products.find((p) => p.id === "chillout.nvim");
+    expect(chillout.demoUrl).toBeUndefined();
+    const doc = page("ja", "chillout.nvim");
+    expect(doc.querySelectorAll(".app-landing")).toHaveLength(3);
+    expect(doc.querySelector(".landing-cta")).toBeNull();
+  });
+
+  it("ja: chillout.nvim ページには .app-landing があり .app-landing-ref は無い（統合する側）", () => {
+    const doc = page("ja", "chillout.nvim");
+    expect(doc.querySelectorAll(".app-landing").length).toBeGreaterThan(0);
+    expect(doc.querySelectorAll(".app-landing-ref")).toHaveLength(0);
+  });
+
+  it("ja: chunkundo ページは自前ランディングを持たず、chillout.nvim へのポインタ節が1つだけ出る", () => {
+    const doc = page("ja", "chunkundo");
+    expect(doc.querySelectorAll(".app-landing")).toHaveLength(0);
+    expect(doc.querySelector(".landing-cta")).toBeNull();
+    const refs = doc.querySelectorAll(".app-landing-ref");
+    expect(refs).toHaveLength(1);
+    const anchor = refs[0].querySelector("a[href]");
+    expect(anchor).not.toBeNull();
+    expect(anchor.getAttribute("href")).toBe("/ja/apps/chillout.nvim/");
+    // ポインタ節は .app-detail の外・後ろ（ポップアップに混ざらない）。
+    expect(doc.querySelector(".app-detail .app-landing-ref")).toBeNull();
+    const detail = doc.querySelector(".app-detail");
+    expect(detail).not.toBeNull();
+    // DOCUMENT_POSITION_FOLLOWING = 4
+    expect(detail.compareDocumentPosition(refs[0]) & 4).toBeTruthy();
+  });
+
+  it("en/zh/es: chunkundo ページには .app-landing も .app-landing-ref も出ない（統合先の landing が ja だけのため）", () => {
+    for (const lang of ["en", "zh", "es"]) {
+      const doc = page(lang, "chunkundo");
+      expect(doc.querySelectorAll(".app-landing").length, lang).toBe(0);
+      expect(doc.querySelectorAll(".app-landing-ref").length, lang).toBe(0);
+    }
+  });
+
+  it("その他のアプリ・言語では .app-landing / .app-landing-ref のどちらも出ない", () => {
+    const others = products.filter(
+      (p) => !p.draft && !p.landing && p.id !== "chunkundo"
+    );
+    expect(others.length).toBeGreaterThan(0);
+    for (const lang of ["en", "ja", "zh", "es"]) {
+      for (const app of others) {
+        const doc = page(lang, app.id);
+        expect(doc.querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);
+        expect(doc.querySelectorAll(".app-landing-ref").length, `${lang}/${app.id}`).toBe(0);
+      }
+      // ランディング保持者も ja 以外ではどちらのマーカーも出ない。
+      for (const app of landingApps) {
+        if (lang === "ja") continue;
+        const doc = page(lang, app.id);
+        expect(doc.querySelectorAll(".app-landing-ref").length, `${lang}/${app.id}`).toBe(0);
+      }
+    }
+  });
+
+  it("en/zh/es: ランディング18アプリでも .app-landing は出ない（landing は ja だけ）", () => {
     for (const lang of ["en", "zh", "es"]) {
       for (const app of landingApps) {
         expect(page(lang, app.id).querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);

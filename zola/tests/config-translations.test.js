@@ -56,6 +56,11 @@ describe("config.toml translation key coverage", () => {
     "landing_features",
     "landing_faq",
     "landing_launch",
+    "landing_ref_label",
+    "landing_ref_prefix",
+    "landing_ref_suffix",
+    "landing_ref_link_prefix",
+    "landing_ref_link_suffix",
   ];
 
   it("ランディング用キー（#78）が en の [translations] に全てある", () => {

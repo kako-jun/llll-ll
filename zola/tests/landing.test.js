@@ -175,7 +175,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     if (work) rmSync(work, { recursive: true, force: true });
   });
 
-  it("ja: ランディング18アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
+  it("ja: ランディング25アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
     expect(landingApps.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
@@ -194,7 +194,14 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       "mypace",
       "nostalgic",
       "noun-gender",
+      "orber",
+      "osaka-kenpo",
+      "riscfetch",
       "sasso",
+      "sid-note",
+      "sync-stone",
+      "tail-match",
+      "theo-hayami",
     ]);
     for (const app of landingApps) {
       const doc = page("ja", app.id);
@@ -312,6 +319,22 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
+  it("ja: 第5弾アプリの代表文言がスポットチェックどおり出ている", () => {
+    const spotChecks = {
+      orber: ["写真の色から生まれる光の玉", "写真はアップロードされますか？"],
+      "osaka-kenpo": ["5分類の法律をカバー", "なぜ大阪弁なのですか？"],
+      riscfetch: ["151の拡張をカテゴリ別に表示", "x86 や ARM のマシンでも動きますか？"],
+      "sid-note": ["TAB より具体的に見える指板表示", "ギターでも使えますか？"],
+      "sync-stone": ["日記を Markdown と ZIP でまるごと保存", "Chrome ウェブストアからインストールできますか？"],
+      "tail-match": ["全国の自治体情報をひとつに集約", "猫だけですか？"],
+      "theo-hayami": ["哲学が人格化した住人たちに業を訊く", "ゲームですか？"],
+    };
+    for (const [id, needles] of Object.entries(spotChecks)) {
+      const text = page("ja", id).body.textContent;
+      for (const needle of needles) expect(text, `${id}: ${needle}`).toContain(needle);
+    }
+  });
+
   it("ja: {text, code} ステップは はじめかた節の中で <code> として描かれ、コード列は products.json と一致する（全アプリ）", () => {
     for (const app of landingApps) {
       const doc = page("ja", app.id);
@@ -381,6 +404,8 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
         "https://api.nostalgic.llll-ll.com/visit?action=create&url=https://yoursite.com&token=YOUR_TOKEN",
         '<script src="https://nostalgic.llll-ll.com/components/visit.js"></script>\n<nostalgic-counter id="yoursite-a7b9c3d4" type="total" theme="dark"></nostalgic-counter>',
       ],
+      orber: ["cargo install orber"],
+      riscfetch: ["cargo install riscfetch", "riscfetch", "riscfetch -a -e", "riscfetch -j"],
       // 全ステップが素の文字列なので <code> は1つも出ない。
       "anomaly2-corona-road": [],
       "ear-sky": [],
@@ -388,6 +413,11 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       "machigai-salad": [],
       mypace: [],
       "noun-gender": [],
+      "osaka-kenpo": [],
+      "sid-note": [],
+      "sync-stone": [],
+      "tail-match": [],
+      "theo-hayami": [],
     };
     for (const [id, codes] of Object.entries(expectedCodes)) {
       const startPanel = page("ja", id).querySelector(".app-landing");
@@ -416,6 +446,16 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     );
     expect(page("ja", "machigai-salad").body.textContent).toContain(
       "OpenCV.js でブラウザ内だけで完結"
+    );
+    // 第5弾の literal pin: コード列以外の本文断片も具体値で固定する。
+    expect(page("ja", "sync-stone").body.textContent).toContain(
+      "GitHub Releases から最新の sync-stone-chrome-extension.zip をダウンロードし"
+    );
+    expect(page("ja", "sync-stone").body.textContent).toContain(
+      "配布は GitHub Releases からです"
+    );
+    expect(page("ja", "riscfetch").body.textContent).toContain(
+      "Z 拡張103と S 拡張48、あわせて151の ISA 拡張に対応し"
     );
   });
 
@@ -473,7 +513,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     const others = products.filter(
       (p) => !p.draft && !p.landing && p.id !== "chunkundo"
     );
-    expect(others.length).toBeGreaterThan(0);
+    expect(others).toEqual([]);
     for (const lang of ["en", "ja", "zh", "es"]) {
       for (const app of others) {
         const doc = page(lang, app.id);
@@ -489,7 +529,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
-  it("en/zh/es: ランディング18アプリでも .app-landing は出ない（landing は ja だけ）", () => {
+  it("en/zh/es: ランディング25アプリでも .app-landing は出ない（landing は ja だけ）", () => {
     for (const lang of ["en", "zh", "es"]) {
       for (const app of landingApps) {
         expect(page(lang, app.id).querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);
@@ -497,13 +537,17 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
-  it("ja: demoUrl はあるが landing の無いアプリ（theo-hayami）には節も CTA も出ない", () => {
+  // theo-hayami は以前「demoUrl はあるが landing の無いアプリ」の例だったが、
+  // #78 の完走で landing を持つようになり、このテストは正の回帰ピンに反転した。
+  it("ja: theo-hayami は landing を持ち、4節と demoUrl への CTA が出る", () => {
     const theo = products.find((p) => p.id === "theo-hayami");
-    expect(theo.demoUrl).toBeTruthy();
-    expect(theo.landing).toBeUndefined();
+    expect(theo.demoUrl).toBe("https://theo-hayami.llll-ll.com");
+    expect(theo.landing).toBeTruthy();
     const doc = page("ja", "theo-hayami");
-    expect(doc.querySelectorAll(".app-landing").length).toBe(0);
-    expect(doc.querySelector("a.landing-cta")).toBeNull();
+    expect(doc.querySelectorAll(".app-landing")).toHaveLength(4);
+    const cta = doc.querySelector("a.landing-cta");
+    expect(cta).not.toBeNull();
+    expect(cta.getAttribute("href")).toBe("https://theo-hayami.llll-ll.com");
   });
 
   it("ja: diffx はヒーロー画像と記事リンクを保持したまま、ランディング3節が追加で出る", () => {
@@ -528,21 +572,60 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     expect(doc.querySelector("a.landing-cta")).toBeNull();
   });
 
-  it("ja: 公開済みの非保持者7アプリには節も CTA も出ない", () => {
-    const nonHolders = [
-      "theo-hayami",
-      "orber",
-      "osaka-kenpo",
-      "riscfetch",
-      "sync-stone",
-      "tail-match",
-      "sid-note",
-    ];
-    for (const id of nonHolders) {
-      const doc = page("ja", id);
-      expect(doc.querySelectorAll(".app-landing").length, id).toBe(0);
-      expect(doc.querySelector("a.landing-cta"), id).toBeNull();
+  it("ja: 公開済み全アプリは自前ランディングかポインタ節のどちらか一方だけを持つ（XOR）", () => {
+    const releasedApps = products.filter((p) => !p.draft);
+    expect(releasedApps.length).toBeGreaterThan(0);
+    for (const app of releasedApps) {
+      const doc = page("ja", app.id);
+      const hasLanding = doc.querySelectorAll(".app-landing").length > 0;
+      const hasRef = doc.querySelectorAll(".app-landing-ref").length === 1;
+      expect(hasLanding !== hasRef, app.id).toBe(true);
     }
+  });
+
+  it("ja: riscfetch はヒーロー画像を保持したまま、ランディング3節が追加で出る", () => {
+    const riscfetch = products.find((p) => p.id === "riscfetch");
+    const doc = page("ja", "riscfetch");
+    const heroImgs = [...doc.querySelectorAll(".app-detail .hero img")].map((img) =>
+      img.getAttribute("src")
+    );
+    expect(heroImgs).toContain(riscfetch.images[0]);
+    expect(doc.querySelectorAll(".app-landing")).toHaveLength(3);
+    expect(doc.querySelector("a.landing-cta")).toBeNull();
+  });
+
+  it("ja: sid-note はヒーロー画像2件と記事リンクを保持したまま、ランディング4節が追加で出る", () => {
+    const sidNote = products.find((p) => p.id === "sid-note");
+    const doc = page("ja", "sid-note");
+    const heroImgs = [...doc.querySelectorAll(".app-detail .hero img")].map((img) =>
+      img.getAttribute("src")
+    );
+    expect(heroImgs).toContain(sidNote.images[0]);
+    expect(heroImgs).toContain(sidNote.images[1]);
+    const linkByHref = new Map(
+      [...doc.querySelectorAll(".app-links a")].map((a) => [a.getAttribute("href"), a])
+    );
+    for (const article of sidNote.articles) {
+      const link = linkByHref.get(article.url);
+      expect(link, article.label).toBeTruthy();
+      expect(link.textContent.trim()).toBe(article.label);
+    }
+    expect(doc.querySelectorAll(".app-landing")).toHaveLength(4);
+  });
+
+  it("ja: sync-stone は記事リンクを保持したまま、ランディング3節が追加で出て CTA は出ない", () => {
+    const syncStone = products.find((p) => p.id === "sync-stone");
+    const doc = page("ja", "sync-stone");
+    const linkByHref = new Map(
+      [...doc.querySelectorAll(".app-links a")].map((a) => [a.getAttribute("href"), a])
+    );
+    for (const article of syncStone.articles) {
+      const link = linkByHref.get(article.url);
+      expect(link, article.label).toBeTruthy();
+      expect(link.textContent.trim()).toBe(article.label);
+    }
+    expect(doc.querySelectorAll(".app-landing")).toHaveLength(3);
+    expect(doc.querySelector("a.landing-cta")).toBeNull();
   });
 
   it("ビルド済みランディングページで .app-landing は .app-detail の外・後ろにある", () => {

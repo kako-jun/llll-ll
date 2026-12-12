@@ -88,7 +88,7 @@ describe("products.json landing (#78)", () => {
   const landingEntries = products.filter((p) => p.landing);
   const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 
-  it("自前の landing を持つのは18件だけ（第1弾4件＋第2弾5件＋第3弾5件＋第4弾5件の19件から chunkundo が landingWith で共通化され外れた）", () => {
+  it("自前の landing を持つのは25件だけ（第1弾4件＋第2弾5件＋第3弾5件＋第4弾5件＋第5弾7件の26件から chunkundo が landingWith で共通化され外れた）", () => {
     expect(landingEntries.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
@@ -107,7 +107,14 @@ describe("products.json landing (#78)", () => {
       "mypace",
       "nostalgic",
       "noun-gender",
+      "orber",
+      "osaka-kenpo",
+      "riscfetch",
       "sasso",
+      "sid-note",
+      "sync-stone",
+      "tail-match",
+      "theo-hayami",
     ]);
   });
 
@@ -182,7 +189,7 @@ describe("products.json landing (#78)", () => {
 
   it("landing 保持者の demoUrl 有無は固定（有り=デモ節と CTA の飛び先、無し=節も CTA も出ない）", () => {
     // demoUrl が有るアプリだけデモ節と最下部 CTA が出る（app.html の {% if app.demoUrl %}）。
-    // CLI / プラグイン系（chillout.nvim / diffai / diffx / gitpp / lawkit）は飛び先が無いので demoUrl を持たない。
+    // CLI / プラグイン系（chillout.nvim / diffai / diffx / gitpp / lawkit / riscfetch / sync-stone）は飛び先が無いので demoUrl を持たない。
     const withDemo = landingEntries
       .filter((p) => isNonEmptyString(p.demoUrl))
       .map((p) => p.id)
@@ -204,7 +211,12 @@ describe("products.json landing (#78)", () => {
       "mypace",
       "nostalgic",
       "noun-gender",
+      "orber",
+      "osaka-kenpo",
       "sasso",
+      "sid-note",
+      "tail-match",
+      "theo-hayami",
     ]);
     expect(withoutDemo).toEqual([
       "chillout.nvim",
@@ -212,6 +224,8 @@ describe("products.json landing (#78)", () => {
       "diffx",
       "gitpp",
       "lawkit",
+      "riscfetch",
+      "sync-stone",
     ]);
   });
 
@@ -242,6 +256,49 @@ describe("products.json landing (#78)", () => {
       // 統合先自身は landingWith を持たない（参照は1段だけ・チェーン禁止）。
       expect(target.landingWith, `${p.id} の統合先に landingWith は無い`).toBeUndefined();
     }
+  });
+
+  it("公開済み26件は全件 landing か landingWith のどちらかで到達できる", () => {
+    expect(released).toHaveLength(26);
+    expect(released.every((p) => p.landing || p.landingWith)).toBe(true);
+    const reachable = released
+      .filter((p) => p.landing || p.landingWith)
+      .map((p) => p.id)
+      .sort();
+    expect(reachable).toEqual([
+      "3min",
+      "agasteer",
+      "anomaly2-corona-road",
+      "avel",
+      "chillout.nvim",
+      "chunkundo",
+      "diffai",
+      "diffx",
+      "ear-sky",
+      "gitpp",
+      "hacker-noroshi",
+      "hanoba",
+      "jiwa",
+      "lawkit",
+      "machigai-salad",
+      "mypace",
+      "nostalgic",
+      "noun-gender",
+      "orber",
+      "osaka-kenpo",
+      "riscfetch",
+      "sasso",
+      "sid-note",
+      "sync-stone",
+      "tail-match",
+      "theo-hayami",
+    ]);
+  });
+
+  it("demoUrl だけを持って landing の無いアプリはもう無い（#78 完走状態）", () => {
+    expect(
+      products.filter((p) => p.demoUrl && !p.landing && !p.landingWith)
+    ).toEqual([]);
   });
 
   it("chillout.nvim の landing.ja start コード列は統合版の6件を順序どおり固定する", () => {
@@ -295,6 +352,17 @@ describe("products.json landing (#78)", () => {
     expect(byId("lawkit").demoUrl).toBeUndefined();
   });
 
+  it("第5弾アプリの demoUrl は具体値どおり（riscfetch / sync-stone は持たない）", () => {
+    const byId = (id) => products.find((p) => p.id === id);
+    expect(byId("orber").demoUrl).toBe("https://orber.llll-ll.com");
+    expect(byId("osaka-kenpo").demoUrl).toBe("https://osaka-kenpo.llll-ll.com");
+    expect(byId("sid-note").demoUrl).toBe("https://sid-note.llll-ll.com");
+    expect(byId("tail-match").demoUrl).toBe("https://tail-match.llll-ll.com");
+    expect(byId("theo-hayami").demoUrl).toBe("https://theo-hayami.llll-ll.com");
+    expect(byId("riscfetch").demoUrl).toBeUndefined();
+    expect(byId("sync-stone").demoUrl).toBeUndefined();
+  });
+
   it("diffx は landing を持ちながらも images / articles の素材を保持し、demoUrl は持たない", () => {
     const diffx = products.find((p) => p.id === "diffx");
     expect(diffx).toBeTruthy();
@@ -309,6 +377,68 @@ describe("products.json landing (#78)", () => {
     for (const a of diffx.articles) {
       expect(isNonEmptyString(a.url), a.label).toBe(true);
     }
+  });
+
+  it("riscfetch は landing を持ちながらも images の素材を保持し、demoUrl は持たない", () => {
+    const riscfetch = products.find((p) => p.id === "riscfetch");
+    expect(riscfetch).toBeTruthy();
+    expect(riscfetch.landing).toBeTruthy();
+    expect(riscfetch.demoUrl).toBeUndefined();
+    expect(riscfetch.images).toHaveLength(1);
+    expect(riscfetch.images).toEqual([
+      "https://raw.githubusercontent.com/kako-jun/riscfetch/main/assets/screenshot.webp",
+    ]);
+  });
+
+  it("sid-note は landing を持ちながらも images / articles / videos の素材を保持する", () => {
+    const sidNote = products.find((p) => p.id === "sid-note");
+    expect(sidNote).toBeTruthy();
+    expect(sidNote.landing).toBeTruthy();
+    expect(sidNote.images).toHaveLength(2);
+    expect(sidNote.images).toEqual([
+      "https://storage.googleapis.com/zenn-user-upload/5f02c372318d-20250622.png",
+      "https://storage.googleapis.com/zenn-user-upload/10b0af181da2-20250622.png",
+    ]);
+    expect(sidNote.articles).toHaveLength(1);
+    expect(sidNote.articles).toEqual([
+      { label: "Zenn", url: "https://zenn.dev/kako_jun/articles/00dde8f9a28524" },
+    ]);
+    // videos はテンプレートが参照していないため、データレベルでのみ保持を固定する。
+    expect(sidNote.videos).toHaveLength(2);
+    expect(sidNote.videos).toEqual([
+      "https://youtu.be/bE_fR3AcX78",
+      "https://youtu.be/MatsIe3Pgoc",
+    ]);
+  });
+
+  it("sync-stone は landing を持ちながらも articles の素材を保持し、images は空で demoUrl は持たない", () => {
+    const syncStone = products.find((p) => p.id === "sync-stone");
+    expect(syncStone).toBeTruthy();
+    expect(syncStone.landing).toBeTruthy();
+    expect(syncStone.demoUrl).toBeUndefined();
+    expect(syncStone.images).toHaveLength(0);
+    expect(syncStone.articles).toHaveLength(1);
+    expect(syncStone.articles).toEqual([
+      { label: "Zenn", url: "https://zenn.dev/kako_jun/scraps/38ef9ae285ed5b" },
+    ]);
+  });
+
+  it("riscfetch の拡張数は全言語で 151 に固定する（147 ではない）", () => {
+    const riscfetch = products.find((p) => p.id === "riscfetch");
+    expect(riscfetch).toBeTruthy();
+    const phrasings = {
+      ja: "151の拡張をカテゴリ別にそろえる",
+      en: "ships 151 extensions",
+      zh: "收录 151 项扩展",
+      es: "trae 151 extensiones",
+    };
+    for (const [lang, phrase] of Object.entries(phrasings)) {
+      expect(riscfetch.description[lang], lang).toContain(phrase);
+      expect(riscfetch.description[lang], lang).not.toContain("147");
+    }
+    expect(riscfetch.landing.ja.features[0].title).toBe(
+      "151の拡張をカテゴリ別に表示"
+    );
   });
 
   it("landing を持つエントリに draft は無い", () => {

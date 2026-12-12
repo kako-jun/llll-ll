@@ -133,7 +133,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     if (work) rmSync(work, { recursive: true, force: true });
   });
 
-  it("ja: ランディング9アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
+  it("ja: ランディング14アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
     expect(landingApps.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
@@ -142,7 +142,12 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       "chillout.nvim",
       "chunkundo",
       "diffai",
+      "diffx",
+      "ear-sky",
+      "gitpp",
+      "hacker-noroshi",
       "hanoba",
+      "jiwa",
       "sasso",
     ]);
     for (const app of landingApps) {
@@ -228,6 +233,20 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
+  it("ja: 第3弾アプリの代表文言がスポットチェックどおり出ている", () => {
+    const spotChecks = {
+      diffx: ["構造を理解する意味的 diff", "通常の diff と何が違いますか？"],
+      "ear-sky": ["カラオケ字幕で再生", "登録は必要ですか？"],
+      gitpp: ["10コマンドを並列実行", "push が勝手に走ることはありますか？"],
+      "hacker-noroshi": ["本家 Hacker News の体験をそのままに", "閲覧にアカウントは必要ですか？"],
+      jiwa: ["パイプにそのまま挟める", "出力をファイルにリダイレクトするとどうなりますか？"],
+    };
+    for (const [id, needles] of Object.entries(spotChecks)) {
+      const text = page("ja", id).body.textContent;
+      for (const needle of needles) expect(text, `${id}: ${needle}`).toContain(needle);
+    }
+  });
+
   it("ja: {text, code} ステップは はじめかた節の中で <code> として描かれ、コード列は products.json と一致する（全アプリ）", () => {
     for (const app of landingApps) {
       const doc = page("ja", app.id);
@@ -271,8 +290,28 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
         "diffai model1.safetensors model2.safetensors --output json",
         "diffai weights1.npy weights2.npy --epsilon 0.001",
       ],
+      diffx: [
+        "cargo install diffx",
+        "diffx file1.json file2.json",
+        "diffx file1.json file2.json --output json",
+        "diffx dir1 dir2 -r",
+      ],
+      gitpp: [
+        "cargo install gitpp",
+        'config:\n  user.name: your-name\n  user.email: your-email@example.com\nrepos:\n  - enabled: true\n    remote: git@github.com:user/repo-a.git\n    branch: main\n    group: "projects"',
+        "gitpp pull",
+        "gitpp pull -q",
+      ],
+      jiwa: [
+        "cargo install jiwa",
+        'echo "Hello" | jiwa --fade 200ms',
+        'echo "Hello" | jiwa --fade 200ms --stagger 50ms --from "#444" --to "#fff"',
+        "cat novel.txt | jiwa --read --by paragraph",
+      ],
       // 全ステップが素の文字列なので <code> は1つも出ない。
       "anomaly2-corona-road": [],
+      "ear-sky": [],
+      "hacker-noroshi": [],
     };
     for (const [id, codes] of Object.entries(expectedCodes)) {
       const startPanel = page("ja", id).querySelector(".app-landing");
@@ -288,7 +327,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     );
   });
 
-  it("en/zh/es: ランディング9アプリでも .app-landing は出ない（landing は ja だけ）", () => {
+  it("en/zh/es: ランディング14アプリでも .app-landing は出ない（landing は ja だけ）", () => {
     for (const lang of ["en", "zh", "es"]) {
       for (const app of landingApps) {
         expect(page(lang, app.id).querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);
@@ -303,6 +342,50 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     const doc = page("ja", "mypace");
     expect(doc.querySelectorAll(".app-landing").length).toBe(0);
     expect(doc.querySelector(".landing-cta")).toBeNull();
+  });
+
+  it("ja: diffx はヒーロー画像と記事リンクを保持したまま、ランディング3節が追加で出る", () => {
+    const diffx = products.find((p) => p.id === "diffx");
+    const doc = page("ja", "diffx");
+    // ヒーローに products.json の画像がそのまま出ている。
+    const heroImgs = [...doc.querySelectorAll(".app-detail .hero img")].map((img) =>
+      img.getAttribute("src")
+    );
+    expect(heroImgs).toContain(diffx.images[0]);
+    // 記事リンク（Dev.to / Zenn）がラベル付きで出ている。
+    const linkByHref = new Map(
+      [...doc.querySelectorAll(".app-links a")].map((a) => [a.getAttribute("href"), a])
+    );
+    for (const article of diffx.articles) {
+      const link = linkByHref.get(article.url);
+      expect(link, article.label).toBeTruthy();
+      expect(link.textContent.trim()).toBe(article.label);
+    }
+    // demoUrl が無いのでランディングは はじめかた / 特徴 / FAQ の3節だけ。
+    expect(doc.querySelectorAll(".app-landing").length).toBe(3);
+    expect(doc.querySelector("a.landing-cta")).toBeNull();
+  });
+
+  it("ja: 公開済みの非保持者12アプリには節も CTA も出ない", () => {
+    const nonHolders = [
+      "theo-hayami",
+      "orber",
+      "machigai-salad",
+      "osaka-kenpo",
+      "mypace",
+      "riscfetch",
+      "sync-stone",
+      "lawkit",
+      "nostalgic",
+      "tail-match",
+      "noun-gender",
+      "sid-note",
+    ];
+    for (const id of nonHolders) {
+      const doc = page("ja", id);
+      expect(doc.querySelectorAll(".app-landing").length, id).toBe(0);
+      expect(doc.querySelector("a.landing-cta"), id).toBeNull();
+    }
   });
 
   it("ビルド済みランディングページで .app-landing は .app-detail の外・後ろにある", () => {

@@ -36,6 +36,52 @@
       "usd": 130000,
       "usdLabel": "$130k",
       "level": 0.99
+    },
+    "landing": {
+      "ja": {
+        "start": {
+          "title": "はじめかた",
+          "steps": [
+            "サイトを開く。インストール不要で、ブラウザですぐ遊べる",
+            "番号ボタン・画面の枠タップ・キー（← → / A D）でカメラを切り替え、8台の監視映像を見回る",
+            "異変を見つけたら REPORT ボタンを押す",
+            "正しいカテゴリ（Camera / Object / Environment / Person / Surreal）を選んで報告する",
+            "午前06:00まで生き残る（ゲーム内時間 22:00〜06:00 の8分間）"
+          ]
+        },
+        "features": [
+          {
+            "title": "8分間の監視サバイバル",
+            "body": "昭和の地下街「コロナロード」の監視カメラ8台を見守る8分間。異変のカテゴリは Camera / Object / Environment / Person / Surreal の5種類。"
+          },
+          {
+            "title": "後半でルールが崩れるメタホラー",
+            "body": "前半は普通の異変ゲームの作法で進むが、後半になると異変を見つけるルールそのものが崩れはじめる。"
+          },
+          {
+            "title": "スマホ縦画面＋レトロな監視映像",
+            "body": "スマホの縦画面に最適化され、映像はレトロな監視カメラ風。UI は監視システム風の英語で、捜査メモとタイトルの説明は日本語／英語（ブラウザの言語から自動判定）。"
+          },
+          {
+            "title": "PWA とアクセシビリティ",
+            "body": "PWA としてインストールでき、オフラインでも起動する。色覚サポートなどアクセシビリティにも対応し、操作はシンプルに保たれている。"
+          }
+        ],
+        "faq": [
+          {
+            "q": "1プレイはどのくらいかかりますか？",
+            "a": "8分です（ゲーム内時間 22:00〜06:00）。"
+          },
+          {
+            "q": "勝ち負けの条件は？",
+            "a": "06:00まで生き残り、4つ以上の異変を正しく報告すれば勝利。誤報3回、または検知不足で敗北です。"
+          },
+          {
+            "q": "料金はかかりますか？",
+            "a": "かかりません。ブラウザで無料で遊べて、ライセンスは MIT です。"
+          }
+        ]
+      }
     }
   },
   {
@@ -273,6 +319,61 @@
       "usd": 6300,
       "usdLabel": "$6.3k",
       "level": 0.09
+    },
+    "landing": {
+      "ja": {
+        "start": {
+          "title": "はじめかた",
+          "steps": [
+            {
+              "text": "自分の Zola サイトのフォルダで、テーマを submodule として追加する",
+              "code": "git submodule add https://github.com/kako-jun/avel themes/avel"
+            },
+            {
+              "text": "config.toml でテーマを指定する",
+              "code": "theme = \"avel\""
+            },
+            "記事を書いて zola build（または zola serve）するだけ。どんな見た目かはデモサイトで確認できる",
+            "見た目の調整は config.toml の [extra] だけで行う。HTML や CSS を編集する必要はない"
+          ]
+        },
+        "features": [
+          {
+            "title": "JavaScript ゼロで瞬時に表示",
+            "body": "実行される JavaScript はゼロ、外部リソースもなし。純粋な HTML を上から流すので最初の文字が即座に描かれ、クリティカル CSS はインラインで外部スタイルシートの読み込みも待たない。"
+          },
+          {
+            "title": "遷移もほぼ 0ms",
+            "body": "内部リンクはホバーで Speculation Rules によりプリレンダーされ、クリックした瞬間に表示される感覚に近づける。"
+          },
+          {
+            "title": "SEO は標準装備",
+            "body": "canonical URL、Open Graph、Twitter Card、JSON-LD 構造化データ、sitemap とフィードの自動検出を、設定なしでデフォルトで出力する。"
+          },
+          {
+            "title": "config.toml だけで全カスタマイズ",
+            "body": "デフォルトは阿部寛のホームページ風の見た目を再現し、プロフィール、背景、色、フォント、ナビ幅などすべてのつまみを [extra] から上書きできる。"
+          },
+          {
+            "title": "ダークモードとレスポンシブ",
+            "body": "ダークモードは CSS のみで prefers-color-scheme に追従（dark_mode = false で常時ライトにもできる）。レスポンシブ対応も CSS のメディア クエリ1つだけで行う。"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Zola のバージョン要件は？",
+            "a": "テーマのテンプレートは Zola 0.22.1 と 0.23.x（0.23.6まで確認）でビルドできます。同梱デモサイト自体のビルドには 0.23 以降が必要ですが、自分のサイトで使う分には不要です。"
+          },
+          {
+            "q": "コメント欄は付けられますか？",
+            "a": "付けられます。Nostalgic BBS の画像コメント欄を記事ごとに表示でき、記事ページに JavaScript は増えません（クリックで投稿ページへ移動）。"
+          },
+          {
+            "q": "ライセンスは？",
+            "a": "MIT ライセンスで、無料で使えます。"
+          }
+        ]
+      }
     }
   },
   {
@@ -622,6 +723,60 @@
       "usd": 4600,
       "usdLabel": "$4.6k",
       "level": 0
+    },
+    "landing": {
+      "ja": {
+        "start": {
+          "title": "はじめかた",
+          "steps": [
+            {
+              "text": "lazy.nvim のプラグイン定義に追加する（config = true でデフォルトの setup() が呼ばれる）",
+              "code": "{ \"kako-jun/chillout.nvim\", config = true }"
+            },
+            {
+              "text": "require して、間引きたい関数を debounce / throttle / batch のいずれかで包む",
+              "code": "local debounced = chillout.debounce(fn, 300)"
+            },
+            "包んだ関数は普通の関数のように呼ぶだけ。保留中の実行は .cancel() で取り消し、.flush() で即時実行できる",
+            {
+              "text": "導入できているかはヘルスチェックで確認できる",
+              "code": ":checkhealth chillout"
+            }
+          ]
+        },
+        "features": [
+          {
+            "title": "debounce / throttle / batch の3点セット",
+            "body": "入力が止まってから実行する debounce、一定間隔に1回へ間引く throttle、呼び出しを集めてまとめて処理する batch。Neovim 専用のこうしたライブラリは他になかった。"
+          },
+          {
+            "title": "実用オプションを搭載",
+            "body": "debounce の maxWait（強制実行までの上限）、throttle の leading / trailing（先頭・末尾での実行）、batch の maxSize（強制実行する件数）に対応する。"
+          },
+          {
+            "title": "cancel() / flush() を全関数に",
+            "body": "debounce() / throttle() / batch() が返す関数はすべて .cancel()（保留の取り消し）と .flush()（即時実行）を持つ。"
+          },
+          {
+            "title": "vim.uv ベースで外部依存ゼロ",
+            "body": "Neovim ネイティブの vim.uv（libuv）で実装され、外部依存はない。自動保存、検索候補、スクロール追従、ログ送信などの実例が README にある。"
+          }
+        ],
+        "faq": [
+          {
+            "q": "対応する Neovim のバージョンは？",
+            "a": "Neovim 0.10 以上が必要です。"
+          },
+          {
+            "q": "設定は必要ですか？",
+            "a": "不要です。setup() はプラグインマネージャ互換のために用意された任意のもので、設定なしで使えます。"
+          },
+          {
+            "q": "ライセンスは？",
+            "a": "MIT ライセンスです。"
+          }
+        ]
+      }
     }
   },
   {
@@ -659,6 +814,64 @@
       "usd": 5100,
       "usdLabel": "$5.1k",
       "level": 0.03
+    },
+    "landing": {
+      "ja": {
+        "start": {
+          "title": "はじめかた",
+          "steps": [
+            {
+              "text": "lazy.nvim のプラグイン定義に追加する（依存する chillout.nvim も一緒に導入される）",
+              "code": "{ \"kako-jun/chunkundo.nvim\", dependencies = { \"kako-jun/chillout.nvim\" } }"
+            },
+            {
+              "text": "setup() を呼ぶ",
+              "code": "require(\"chunkundo\").setup()"
+            },
+            "あとは普通に編集するだけ。挿入セッションが時間と単語の区切りで、自動的に細かい undo チャンクへ分かれる",
+            {
+              "text": "状態の確認や一時的なオン／オフはコマンドで行う（変更はセッション限り。恒常的な変更は setup() の引数で）",
+              "code": ":ChunkUndo status"
+            }
+          ]
+        },
+        "features": [
+          {
+            "title": "時間ベースのチャンク化",
+            "body": "タイピングの停止（既定 300ms）で undo ブロックを区切る。長く打ち続けても、強制的に区切る上限（既定 10000ms）がある。"
+          },
+          {
+            "title": "単語ベースのチャンク化",
+            "body": "スペース・タブ・改行・全角スペースや、句読点（.,?!;: と 。、，？！）の入力でも区切る。"
+          },
+          {
+            "title": "タイピングの癖を学ぶ auto-adjust",
+            "body": "入力の間隔を指数移動平均（EMA）で学習し、考える間合いに合わせて区切り間隔を自動調整する。使うほど自分の打ち方に合ってくる。"
+          },
+          {
+            "title": "ステータスライン連携",
+            "body": "現在のチャンクの育ち具合（u+5 など）をステータスラインに表示できる。lualine 用のコンポーネントも用意されている。"
+          },
+          {
+            "title": "chillout.nvim の実用例",
+            "body": "停止検知に debounce、ステータスライン更新の間引きに throttle、学習用の間隔収集に batch と、chillout.nvim の3機能をすべて使っている。"
+          }
+        ],
+        "faq": [
+          {
+            "q": "なぜ必要ですか？",
+            "a": "Neovim は既定では挿入セッション全体を1つの undo 単位にまとめるため、Esc のあとに u を1回押すだけで、そのセッションの編集が全部消えてしまいます。chunkundo はそれを細かく区切ります。"
+          },
+          {
+            "q": "要件は？",
+            "a": "Neovim 0.10 以上と、依存プラグインの chillout.nvim が必要です。導入の確認は :checkhealth chunkundo でできます。"
+          },
+          {
+            "q": "ライセンスは？",
+            "a": "MIT ライセンスです。"
+          }
+        ]
+      }
     }
   },
   {
@@ -957,6 +1170,59 @@
       "usd": 21000,
       "usdLabel": "$21k",
       "level": 0.44
+    },
+    "landing": {
+      "ja": {
+        "start": {
+          "title": "はじめかた",
+          "steps": [
+            {
+              "text": "cargo でインストールする",
+              "code": "cargo install diffai"
+            },
+            {
+              "text": "比べたい2つのモデルファイルを渡して実行する",
+              "code": "diffai model1.pt model2.pt"
+            },
+            {
+              "text": "数値の許容誤差を指定したり、CI 向けに JSON で出したりもできる",
+              "code": "diffai model1.safetensors model2.safetensors --output json"
+            }
+          ]
+        },
+        "features": [
+          {
+            "title": "「Binary files differ」で終わらない",
+            "body": "通常の diff が一行で済ませる ML モデルファイルについて、テンソルごとの統計（mean / std の変化）を +/-/~ の記号付きで表示する。"
+          },
+          {
+            "title": "11種の自動 ML 分析",
+            "body": "PyTorch / Safetensors の比較では、学習率、オプティマイザ、損失、精度、モデルバージョン、勾配、量子化、収束、活性化、アテンション、アンサンブルの11種の分析を自動で実行する。"
+          },
+          {
+            "title": "4形式に対応",
+            "body": "PyTorch（.pt / .pth）と Safetensors は ML 分析＋テンソル統計、NumPy（.npy / .npz）と MATLAB（.mat）はテンソル統計の比較ができる。"
+          },
+          {
+            "title": "CI/CD に組み込める",
+            "body": "--output で json / yaml / text を選べ、--quiet では終了コードだけを返す（0: 同一、1: 差分あり）。--epsilon の許容誤差や --ignore-keys-regex のキー除外も指定できる。"
+          }
+        ],
+        "faq": [
+          {
+            "q": "ライブラリとして使えますか？",
+            "a": "使えます。Cargo.toml に diffai-core = \"0.5\" を追加すると Rust ライブラリとして利用できます。"
+          },
+          {
+            "q": "モデルの変更検知を CI で行えますか？",
+            "a": "行えます。--quiet の終了コードで分岐し、差分があったときだけ --output json で内容を保存する、といった使い方ができます。"
+          },
+          {
+            "q": "ライセンスは？",
+            "a": "MIT ライセンスです。"
+          }
+        ]
+      }
     }
   },
   {

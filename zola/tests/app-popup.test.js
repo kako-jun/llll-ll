@@ -298,6 +298,15 @@ describe("app-popup landing button (jsdom)", () => {
   const landingHtml = (marker) =>
     `<main class="app-detail"><h1>${marker}</h1></main>` +
     `<section class="panel app-landing"><h2>landing ${marker}</h2></section>`;
+  // ランディング共通化（#78）のフィクスチャ: 自前 landing は無く、.app-detail の外に
+  // 統合先への .app-landing-ref ポインタ節（実テンプレ app.html と同じ構造）を持つページ。
+  const refHtml = (marker, targetHref) =>
+    `<main class="app-detail"><h1>${marker}</h1></main>` +
+    `<section class="panel app-landing-ref"><p><a href="${targetHref}">landing target</a></p></section>`;
+  // 自前 landing と ref の両方を持つページ（優先順位の検証用）。
+  const bothHtml = (marker, targetHref) =>
+    landingHtml(marker) +
+    `<section class="panel app-landing-ref"><p><a href="${targetHref}">landing target</a></p></section>`;
 
   // [href, ランディング有無]。カードリンクとして DOM に並べる。
   const CARDS = [
@@ -308,6 +317,8 @@ describe("app-popup landing button (jsdom)", () => {
     ["/ja/apps/hanoba/", true],
     ["/ja/apps/3min/", true],
     ["/ja/apps/chillout.nvim/", true],
+    ["/ja/apps/chunkundo/", false],
+    ["/zh/apps/chunkundo/", false],
     ["/apps/sasso/", true],
     ["/apps/mypace/", false],
     ["/apps/agasteer/", true],
@@ -320,6 +331,15 @@ describe("app-popup landing button (jsdom)", () => {
       href,
       hasLanding ? landingHtml(href) : detailHtml(href),
     ])
+  );
+  // chunkundo のカードは ref フィクスチャで上書きする（href は suite 内で一意に保つ）。
+  FIXTURES["/ja/apps/chunkundo/"] = refHtml(
+    "/ja/apps/chunkundo/",
+    "/ja/apps/chillout.nvim/"
+  );
+  FIXTURES["/zh/apps/chunkundo/"] = bothHtml(
+    "/zh/apps/chunkundo/",
+    "/zh/apps/chillout.nvim/"
   );
 
   function okResponse(html) {
@@ -556,6 +576,53 @@ describe("app-popup landing button (jsdom)", () => {
     const btn = landingBtn();
     expect(btn.hidden).toBe(false);
     expect(btn.getAttribute("href")).toBe("/ja/apps/chillout.nvim/");
+  });
+
+  it("B13: ref のみのアプリ（chunkundo）を開くとボタンの href は統合先ページで、自ページ href ではなく、ref 節は modal-body に混ざらない", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/chunkundo/");
+    await flush();
+    const btn = landingBtn();
+    expect(modalBody().querySelector(".app-detail")).not.toBeNull();
+    expect(modalBody().querySelector(".app-landing-ref")).toBeNull();
+    expect(btn.hidden).toBe(false);
+    expect(btn.getAttribute("href")).toBe("/ja/apps/chillout.nvim/");
+    expect(btn.getAttribute("href")).not.toBe("/ja/apps/chunkundo/");
+  });
+
+  it("B14: .app-landing と .app-landing-ref の両方があるページでは自前 landing が優先され、href は自ページになる", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/zh/apps/chunkundo/");
+    await flush();
+    const btn = landingBtn();
+    expect(btn.hidden).toBe(false);
+    expect(btn.getAttribute("href")).toBe("/zh/apps/chunkundo/");
+  });
+
+  it("B15: ref アプリ → ランディング無しアプリへ切り替えるとボタンが隠れて href が外れる", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/chunkundo/");
+    await flush();
+    expect(landingBtn().hidden).toBe(false);
+    expect(landingBtn().getAttribute("href")).toBe("/ja/apps/chillout.nvim/");
+
+    clickCard("/ja/apps/orber/");
+    await flush();
+    expect(landingBtn().hidden).toBe(true);
+    expect(landingBtn().getAttribute("href")).toBeNull();
+  });
+
+  it("B16: ランディング無しアプリ → ref アプリへ切り替えるとボタンが出て、href は統合先になる", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/orber/");
+    await flush();
+    expect(landingBtn().hidden).toBe(true);
+    expect(landingBtn().getAttribute("href")).toBeNull();
+
+    clickCard("/ja/apps/chunkundo/");
+    await flush();
+    expect(landingBtn().hidden).toBe(false);
+    expect(landingBtn().getAttribute("href")).toBe("/ja/apps/chillout.nvim/");
   });
 
   // B9 は .modal-landing を DOM から外すため、この describe の最後に置く

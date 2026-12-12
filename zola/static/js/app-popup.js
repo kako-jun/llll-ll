@@ -162,10 +162,17 @@ if (typeof module !== "undefined" && module.exports) {
 
   // 同じ取得済み文書に .app-landing があれば、そのアプリにはランディングがある（#78）。
   // ボタンの飛び先は今開いている詳細ページ自身（フルページ版）で、押せば通常遷移になる。
+  // ランディング共通化（#78）: 自前が無くても .app-landing-ref のリンクがあれば、統合先ページを飛び先にする。
   function updateLandingButton(doc, href) {
     if (!landingBtn) return;
     if (doc.querySelector(".app-landing")) {
       landingBtn.setAttribute("href", href);
+      landingBtn.hidden = false;
+      return;
+    }
+    const refLink = doc.querySelector(".app-landing-ref a[href]");
+    if (refLink) {
+      landingBtn.setAttribute("href", refLink.getAttribute("href"));
       landingBtn.hidden = false;
     } else {
       hideLandingButton();

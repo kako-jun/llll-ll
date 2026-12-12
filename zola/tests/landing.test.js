@@ -187,7 +187,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     // コードはそのステップの <li> の中にある（テキストと一緒に出る）。
     expect(code.closest("li")).not.toBeNull();
     expect(code.closest("li").textContent).toContain(
-      "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して Pull で接続を確認する"
+      "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して「テスト接続」で接続を確認する"
     );
   });
 

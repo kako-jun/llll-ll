@@ -794,7 +794,7 @@
             "GitHub で、ノート保存用のリポジトリを Private で作る",
             "GitHub で fine-grained Personal Access Token を発行する（対象はそのリポジトリのみ、Permissions の Contents を Read and write にする。ファイル添付を使わない場合の手順で、添付を使うときは -media リポジトリを事前に作る等の別手順が必要）",
             {
-              "text": "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して Pull で接続を確認する",
+              "text": "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して「テスト接続」で接続を確認する",
               "code": "https://github.com/ユーザー名/リポジトリ名"
             },
             "「+folder」でノート、「+file」でリーフを作って書き始める"

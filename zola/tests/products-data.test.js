@@ -88,7 +88,7 @@ describe("products.json landing (#78)", () => {
   const landingEntries = products.filter((p) => p.landing);
   const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 
-  it("自前の landing を持つのは8件だけ（chunkundo は landingWith で共通化され外れた）", () => {
+  it("自前の landing を持つのは13件だけ（chunkundo は landingWith で共通化され外れた）", () => {
     expect(landingEntries.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
@@ -96,7 +96,12 @@ describe("products.json landing (#78)", () => {
       "avel",
       "chillout.nvim",
       "diffai",
+      "diffx",
+      "ear-sky",
+      "gitpp",
+      "hacker-noroshi",
       "hanoba",
+      "jiwa",
       "sasso",
     ]);
   });
@@ -172,7 +177,7 @@ describe("products.json landing (#78)", () => {
 
   it("landing 保持者の demoUrl 有無は固定（有り=デモ節と CTA の飛び先、無し=節も CTA も出ない）", () => {
     // demoUrl が有るアプリだけデモ節と最下部 CTA が出る（app.html の {% if app.demoUrl %}）。
-    // CLI / プラグイン系（chillout.nvim / diffai）は飛び先が無いので demoUrl を持たない。
+    // CLI / プラグイン系（chillout.nvim / diffai / diffx / gitpp）は飛び先が無いので demoUrl を持たない。
     const withDemo = landingEntries
       .filter((p) => isNonEmptyString(p.demoUrl))
       .map((p) => p.id)
@@ -186,10 +191,18 @@ describe("products.json landing (#78)", () => {
       "agasteer",
       "anomaly2-corona-road",
       "avel",
+      "ear-sky",
+      "hacker-noroshi",
       "hanoba",
+      "jiwa",
       "sasso",
     ]);
-    expect(withoutDemo).toEqual(["chillout.nvim", "diffai"]);
+    expect(withoutDemo).toEqual([
+      "chillout.nvim",
+      "diffai",
+      "diffx",
+      "gitpp",
+    ]);
   });
 
   // ランディング共通化（#78）: chunkundo は自前の landing を持たず、landingWith で
@@ -251,6 +264,31 @@ describe("products.json landing (#78)", () => {
     const faqQuestions = ja.faq.map((item) => item.q);
     expect(faqQuestions).toContain("なぜ chunkundo が必要ですか？");
     expect(faqQuestions).toContain("chunkundo には chillout.nvim が必要ですか？");
+  });
+
+  it("第3弾アプリの demoUrl は具体値どおり（diffx / gitpp は持たない）", () => {
+    const byId = (id) => products.find((p) => p.id === id);
+    expect(byId("ear-sky").demoUrl).toBe("https://ear-sky.llll-ll.com");
+    expect(byId("hacker-noroshi").demoUrl).toBe("https://hn.llll-ll.com");
+    expect(byId("jiwa").demoUrl).toBe("https://crates.io/crates/jiwa");
+    expect(byId("diffx").demoUrl).toBeUndefined();
+    expect(byId("gitpp").demoUrl).toBeUndefined();
+  });
+
+  it("diffx は landing を持ちながらも images / articles の素材を保持し、demoUrl は持たない", () => {
+    const diffx = products.find((p) => p.id === "diffx");
+    expect(diffx).toBeTruthy();
+    expect(diffx.landing).toBeTruthy();
+    expect(diffx.demoUrl).toBeUndefined();
+    // ヒーロー画像は1件だけ残る。
+    expect(diffx.images).toHaveLength(1);
+    expect(isNonEmptyString(diffx.images[0])).toBe(true);
+    // 外部記事リンクは Dev.to / Zenn の2件で、各々に URL がある。
+    expect(diffx.articles).toHaveLength(2);
+    expect(diffx.articles.map((a) => a.label)).toEqual(["Dev.to", "Zenn"]);
+    for (const a of diffx.articles) {
+      expect(isNonEmptyString(a.url), a.label).toBe(true);
+    }
   });
 
   it("landing を持つエントリに draft は無い", () => {

@@ -79,3 +79,100 @@ describe("products.json", () => {
     });
   }
 });
+
+// landing（#78）: 詳細ページのランディング節のデータ契約。
+// app.html は landing[lang] があるアプリ・言語だけ節を描き、ポップアップの導線ボタンも
+// 描画済みページに .app-landing があるかで判定する。形が崩れると節が無言で欠けるため、
+// ここで「どのアプリが持つか」「中身の形」を固定する。
+describe("products.json landing (#78)", () => {
+  const landingEntries = products.filter((p) => p.landing);
+  const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
+
+  it("landing を持つのは 3min / agasteer / hanoba / sasso の4件だけ", () => {
+    expect(landingEntries.map((p) => p.id).sort()).toEqual([
+      "3min",
+      "agasteer",
+      "hanoba",
+      "sasso",
+    ]);
+  });
+
+  it("landing の言語キーは ja だけ（他言語は節を出さない）", () => {
+    for (const p of landingEntries) {
+      expect(Object.keys(p.landing), p.id).toEqual(["ja"]);
+    }
+  });
+
+  it("landing.ja のキーは start / features / faq の3つだけ", () => {
+    for (const p of landingEntries) {
+      expect(Object.keys(p.landing.ja).sort(), p.id).toEqual([
+        "faq",
+        "features",
+        "start",
+      ]);
+    }
+  });
+
+  it("start は非空の title と steps を持ち、step は文字列か {text, code?} だけ", () => {
+    for (const p of landingEntries) {
+      const start = p.landing.ja.start;
+      expect(isNonEmptyString(start.title), `${p.id} start.title`).toBe(true);
+      expect(Array.isArray(start.steps), `${p.id} start.steps`).toBe(true);
+      expect(start.steps.length, `${p.id} start.steps`).toBeGreaterThan(0);
+      for (const step of start.steps) {
+        if (typeof step === "string") {
+          expect(step.trim().length, `${p.id} step`).toBeGreaterThan(0);
+        } else {
+          // オブジェクト形式は text 必須・code 任意・それ以外のキー禁止。
+          expect(
+            Object.keys(step).sort(),
+            `${p.id} step keys`
+          ).toEqual(step.code === undefined ? ["text"] : ["code", "text"]);
+          expect(isNonEmptyString(step.text), `${p.id} step.text`).toBe(true);
+          if (step.code !== undefined) {
+            expect(isNonEmptyString(step.code), `${p.id} step.code`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("features は {title, body} 非空文字列の組が1件以上", () => {
+    for (const p of landingEntries) {
+      const features = p.landing.ja.features;
+      expect(Array.isArray(features), p.id).toBe(true);
+      expect(features.length, p.id).toBeGreaterThan(0);
+      for (const f of features) {
+        expect(Object.keys(f).sort(), `${p.id} feature keys`).toEqual([
+          "body",
+          "title",
+        ]);
+        expect(isNonEmptyString(f.title), `${p.id} feature.title`).toBe(true);
+        expect(isNonEmptyString(f.body), `${p.id} feature.body`).toBe(true);
+      }
+    }
+  });
+
+  it("faq は {q, a} 非空文字列の組が1件以上", () => {
+    for (const p of landingEntries) {
+      const faq = p.landing.ja.faq;
+      expect(Array.isArray(faq), p.id).toBe(true);
+      expect(faq.length, p.id).toBeGreaterThan(0);
+      for (const item of faq) {
+        expect(Object.keys(item).sort(), `${p.id} faq keys`).toEqual(["a", "q"]);
+        expect(isNonEmptyString(item.q), `${p.id} faq.q`).toBe(true);
+        expect(isNonEmptyString(item.a), `${p.id} faq.a`).toBe(true);
+      }
+    }
+  });
+
+  it("landing を持つエントリは demoUrl を非空文字列で持つ（デモ節と CTA の飛び先）", () => {
+    for (const p of landingEntries) {
+      expect(isNonEmptyString(p.demoUrl), p.id).toBe(true);
+    }
+  });
+
+  it("landing を持つエントリに draft は無い", () => {
+    expect(landingEntries.filter((p) => p.draft).map((p) => p.id)).toEqual([]);
+  });
+});

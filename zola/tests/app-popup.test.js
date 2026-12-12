@@ -307,6 +307,7 @@ describe("app-popup landing button (jsdom)", () => {
     ["/ja/apps/orber/", false],
     ["/ja/apps/hanoba/", true],
     ["/ja/apps/3min/", true],
+    ["/ja/apps/chillout.nvim/", true],
     ["/apps/sasso/", true],
     ["/apps/mypace/", false],
     ["/apps/agasteer/", true],
@@ -546,6 +547,15 @@ describe("app-popup landing button (jsdom)", () => {
     expect(replace).toHaveBeenCalledTimes(1);
     expect(landingBtn().hidden).toBe(true);
     expect(landingBtn().getAttribute("href")).toBeNull();
+  });
+
+  it("B12: ドット入り id のランディング有りアプリ（chillout.nvim）でもボタンが出て、href は正規化した詳細 href", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/chillout.nvim/");
+    await flush();
+    const btn = landingBtn();
+    expect(btn.hidden).toBe(false);
+    expect(btn.getAttribute("href")).toBe("/ja/apps/chillout.nvim/");
   });
 
   // B9 は .modal-landing を DOM から外すため、この describe の最後に置く

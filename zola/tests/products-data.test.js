@@ -88,10 +88,15 @@ describe("products.json landing (#78)", () => {
   const landingEntries = products.filter((p) => p.landing);
   const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 
-  it("landing を持つのは 3min / agasteer / hanoba / sasso の4件だけ", () => {
+  it("landing を持つのは第1弾4件＋第2弾5件の9件だけ", () => {
     expect(landingEntries.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
+      "anomaly2-corona-road",
+      "avel",
+      "chillout.nvim",
+      "chunkundo",
+      "diffai",
       "hanoba",
       "sasso",
     ]);
@@ -166,10 +171,26 @@ describe("products.json landing (#78)", () => {
     }
   });
 
-  it("landing を持つエントリは demoUrl を非空文字列で持つ（デモ節と CTA の飛び先）", () => {
-    for (const p of landingEntries) {
-      expect(isNonEmptyString(p.demoUrl), p.id).toBe(true);
-    }
+  it("landing 保持者の demoUrl 有無は固定（有り=デモ節と CTA の飛び先、無し=節も CTA も出ない）", () => {
+    // demoUrl が有るアプリだけデモ節と最下部 CTA が出る（app.html の {% if app.demoUrl %}）。
+    // CLI / プラグイン系（chillout.nvim / chunkundo / diffai）は飛び先が無いので demoUrl を持たない。
+    const withDemo = landingEntries
+      .filter((p) => isNonEmptyString(p.demoUrl))
+      .map((p) => p.id)
+      .sort();
+    const withoutDemo = landingEntries
+      .filter((p) => !isNonEmptyString(p.demoUrl))
+      .map((p) => p.id)
+      .sort();
+    expect(withDemo).toEqual([
+      "3min",
+      "agasteer",
+      "anomaly2-corona-road",
+      "avel",
+      "hanoba",
+      "sasso",
+    ]);
+    expect(withoutDemo).toEqual(["chillout.nvim", "chunkundo", "diffai"]);
   });
 
   it("landing を持つエントリに draft は無い", () => {

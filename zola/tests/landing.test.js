@@ -133,20 +133,53 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     if (work) rmSync(work, { recursive: true, force: true });
   });
 
-  it("ja: ランディング4アプリに節が はじめかた → デモ → 特徴 → FAQ → CTA の順で出て、中身が products.json の verbatim", () => {
-    expect(landingApps.map((p) => p.id).sort()).toEqual(["3min", "agasteer", "hanoba", "sasso"]);
+  it("ja: ランディング9アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
+    expect(landingApps.map((p) => p.id).sort()).toEqual([
+      "3min",
+      "agasteer",
+      "anomaly2-corona-road",
+      "avel",
+      "chillout.nvim",
+      "chunkundo",
+      "diffai",
+      "hanoba",
+      "sasso",
+    ]);
     for (const app of landingApps) {
       const doc = page("ja", app.id);
       const panels = [...doc.querySelectorAll(".app-landing")];
+      const hasDemo = typeof app.demoUrl === "string" && app.demoUrl.length > 0;
+
+      // 節の並び: demoUrl が有れば はじめかた → デモ → 特徴 → FAQ、無ければデモ節が抜けて3節。
       expect(
         panels.map((p) => p.querySelector(".label")?.textContent.trim()),
         app.id
-      ).toEqual([
-        trans("ja", "landing_start"),
-        trans("ja", "landing_demo"),
-        trans("ja", "landing_features"),
-        trans("ja", "landing_faq"),
-      ]);
+      ).toEqual(
+        hasDemo
+          ? [
+              trans("ja", "landing_start"),
+              trans("ja", "landing_demo"),
+              trans("ja", "landing_features"),
+              trans("ja", "landing_faq"),
+            ]
+          : [
+              trans("ja", "landing_start"),
+              trans("ja", "landing_features"),
+              trans("ja", "landing_faq"),
+            ]
+      );
+      // 最初の節の見出しは start.title（全アプリ共通で「はじめかた」）。
+      expect(panels[0].querySelector("h2")?.textContent.trim(), app.id).toBe("はじめかた");
+
+      // デモ節: demoUrl への別タブリンクで、リンク文字列そのものが URL。
+      if (hasDemo) {
+        const demoLink = panels[1].querySelector("a");
+        expect(demoLink, app.id).not.toBeNull();
+        expect(demoLink.getAttribute("href"), app.id).toBe(app.demoUrl);
+        expect(demoLink.textContent.trim(), app.id).toBe(app.demoUrl);
+        expect(demoLink.getAttribute("target"), app.id).toBe("_blank");
+        expect(demoLink.getAttribute("rel"), app.id).toContain("noopener");
+      }
 
       // products.json の文言がそのまま出ている（ステップ・特徴・FAQ）。
       const ja = app.landing.ja;
@@ -165,33 +198,91 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
         expect(text, `${app.id} faq.a`).toContain(item.a);
       }
 
-      // 最下部 CTA: demoUrl への別タブリンクで、ラベルは landing_launch。節の後ろにある。
+      // 最下部 CTA: demoUrl が有るアプリだけ。demoUrl への別タブリンクで、ラベルは landing_launch。節の後ろにある。
       const cta = doc.querySelector("a.landing-cta");
-      expect(cta, app.id).not.toBeNull();
-      expect(cta.getAttribute("href")).toBe(app.demoUrl);
-      expect(cta.getAttribute("target")).toBe("_blank");
-      expect(cta.getAttribute("rel")).toContain("noopener");
-      expect(cta.textContent).toContain(trans("ja", "landing_launch"));
-      // DOCUMENT_POSITION_FOLLOWING = 4
-      expect(panels[panels.length - 1].compareDocumentPosition(cta) & 4, app.id).toBeTruthy();
+      if (hasDemo) {
+        expect(cta, app.id).not.toBeNull();
+        expect(cta.getAttribute("href")).toBe(app.demoUrl);
+        expect(cta.getAttribute("target")).toBe("_blank");
+        expect(cta.getAttribute("rel")).toContain("noopener");
+        expect(cta.textContent).toContain(trans("ja", "landing_launch"));
+        // DOCUMENT_POSITION_FOLLOWING = 4
+        expect(panels[panels.length - 1].compareDocumentPosition(cta) & 4, app.id).toBeTruthy();
+      } else {
+        expect(cta, app.id).toBeNull();
+      }
     }
   });
 
-  it("ja: agasteer の {text, code} ステップは はじめかた節の中で <code> として描かれる", () => {
-    const doc = page("ja", "agasteer");
-    const startPanel = doc.querySelector(".app-landing");
-    expect(startPanel).not.toBeNull();
-    const code = startPanel.querySelector(".landing-steps code");
-    expect(code).not.toBeNull();
-    expect(code.textContent).toBe("https://github.com/ユーザー名/リポジトリ名");
-    // コードはそのステップの <li> の中にある（テキストと一緒に出る）。
-    expect(code.closest("li")).not.toBeNull();
-    expect(code.closest("li").textContent).toContain(
-      "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して「テスト接続」で接続を確認する"
-    );
+  it("ja: 第2弾アプリの代表文言がスポットチェックどおり出ている", () => {
+    const spotChecks = {
+      "anomaly2-corona-road": ["8分間の監視サバイバル", "1プレイはどのくらいかかりますか？"],
+      avel: ["JavaScript ゼロで瞬時に表示"],
+      "chillout.nvim": ["debounce / throttle / batch の3点セット"],
+      chunkundo: ["時間ベースのチャンク化"],
+      diffai: ["「Binary files differ」で終わらない"],
+    };
+    for (const [id, needles] of Object.entries(spotChecks)) {
+      const text = page("ja", id).body.textContent;
+      for (const needle of needles) expect(text, `${id}: ${needle}`).toContain(needle);
+    }
   });
 
-  it("en/zh/es: ランディング4アプリでも .app-landing は出ない（landing は ja だけ）", () => {
+  it("ja: {text, code} ステップは はじめかた節の中で <code> として描かれ、コード列は products.json と一致する（全アプリ）", () => {
+    for (const app of landingApps) {
+      const doc = page("ja", app.id);
+      const startPanel = doc.querySelector(".app-landing");
+      expect(startPanel, app.id).not.toBeNull();
+      const codeSteps = app.landing.ja.start.steps.filter(
+        (s) => typeof s === "object" && s.code !== undefined
+      );
+      const codes = [...startPanel.querySelectorAll(".landing-steps code")];
+      // コードはデータの出現順どおりに全部出る（文字列だけのステップには <code> が付かない）。
+      expect(codes.map((c) => c.textContent), app.id).toEqual(codeSteps.map((s) => s.code));
+      // 各コードは、そのステップのテキストと同じ <li> の中にある。
+      codes.forEach((code, i) => {
+        const li = code.closest("li");
+        expect(li, `${app.id} code[${i}] li`).not.toBeNull();
+        expect(li.textContent, `${app.id} code[${i}]`).toContain(codeSteps[i].text);
+      });
+    }
+  });
+
+  it("ja: 第2弾アプリのコード列は具体値どおり（anomaly2-corona-road はコード無し）", () => {
+    const expectedCodes = {
+      avel: [
+        "git submodule add https://github.com/kako-jun/avel themes/avel",
+        'theme = "avel"',
+      ],
+      "chillout.nvim": [
+        '{ "kako-jun/chillout.nvim", config = true }',
+        "local debounced = chillout.debounce(fn, 300)",
+        ":checkhealth chillout",
+      ],
+      chunkundo: [
+        '{ "kako-jun/chunkundo.nvim", dependencies = { "kako-jun/chillout.nvim" } }',
+        'require("chunkundo").setup()',
+        ":ChunkUndo status",
+      ],
+      diffai: [
+        "cargo install diffai",
+        "diffai model1.pt model2.pt",
+        "diffai model1.safetensors model2.safetensors --output json",
+      ],
+      // 全ステップが素の文字列なので <code> は1つも出ない。
+      "anomaly2-corona-road": [],
+    };
+    for (const [id, codes] of Object.entries(expectedCodes)) {
+      const startPanel = page("ja", id).querySelector(".app-landing");
+      expect(startPanel, id).not.toBeNull();
+      expect(
+        [...startPanel.querySelectorAll(".landing-steps code")].map((c) => c.textContent),
+        id
+      ).toEqual(codes);
+    }
+  });
+
+  it("en/zh/es: ランディング9アプリでも .app-landing は出ない（landing は ja だけ）", () => {
     for (const lang of ["en", "zh", "es"]) {
       for (const app of landingApps) {
         expect(page(lang, app.id).querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);

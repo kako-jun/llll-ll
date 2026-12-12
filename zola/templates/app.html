@@ -387,8 +387,8 @@
        .app-detail の外に置き、ポップアップは中の a[href] を拾って導線ボタンの飛び先にする。 #}
     {% if app and app.landingWith and landing_target and landing_target.landing and landing_target.landing[lang] %}
     <section class="panel app-landing-ref">
-      <span class="label">landing</span>
-      <p>このアプリのランディングは {{ app.landingWith }} と共通です。<a href="{{ nav_prefix | safe }}/apps/{{ app.landingWith }}/">{{ app.landingWith }} のランディングページへ</a></p>
+      <span class="label">{{ trans(key="landing_ref_label", lang=lang) }}</span>
+      <p>{{ trans(key="landing_ref_prefix", lang=lang) }}{{ app.landingWith }}{{ trans(key="landing_ref_suffix", lang=lang) }}<a href="{{ nav_prefix | safe }}/apps/{{ app.landingWith }}/">{{ trans(key="landing_ref_link_prefix", lang=lang) }}{{ app.landingWith }}{{ trans(key="landing_ref_link_suffix", lang=lang) }}</a></p>
     </section>
     {% endif %}
   </div>

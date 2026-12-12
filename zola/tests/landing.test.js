@@ -294,11 +294,13 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
         "cargo install diffx",
         "diffx file1.json file2.json",
         "diffx file1.json file2.json --output json",
+        "diffx dir1 dir2 -r",
       ],
       gitpp: [
         "cargo install gitpp",
         'config:\n  user.name: your-name\n  user.email: your-email@example.com\nrepos:\n  - enabled: true\n    remote: git@github.com:user/repo-a.git\n    branch: main\n    group: "projects"',
         "gitpp pull",
+        "gitpp pull -q",
       ],
       jiwa: [
         "cargo install jiwa",

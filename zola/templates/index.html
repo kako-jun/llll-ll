@@ -901,6 +901,20 @@
     .modal-body .app-detail .app-effort-head { color: var(--text); }
     .modal-body .app-detail .app-effort-head strong { color: var(--border); }
     .modal-body .app-detail .app-effort-link { color: var(--link); }
+    /* ランディング導線ボタン（#78）。モーダル下部に置く枠付きリンク。landing の無いアプリでは hidden のまま。
+       .modal-landing は display を持たない素の <a> だが、将来 flex 等を持たせても hidden が効くよう
+       [hidden] の明示上書きを置く（.card[hidden] と同じ cascade 対策）。 */
+    .modal-landing {
+      display: block;
+      margin-top: 1em;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      color: var(--border);
+      font-weight: bold;
+      text-align: center;
+    }
+    .modal-landing:hover { text-decoration: none; opacity: 0.85; }
+    .modal-landing[hidden] { display: none; }
 
     /* ── 日替わりトップ絵のライトボックス（#24）── アプリ詳細モーダルと同じ緑枠の見た目だが、
        overlay は別系統（.lightbox-overlay）。各画像 island が src を渡し、lightbox-core.js が hidden を外す。
@@ -1229,6 +1243,9 @@
     <div class="modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="{{ trans(key='modal_aria', lang=lang) }}">
       <button type="button" class="modal-close" aria-label="{{ trans(key='modal_close_aria', lang=lang) }}">×</button>
       <div class="modal-body"></div>
+      <!-- ランディング導線（#78）。landing があるアプリのときだけ app-popup.js が href を入れて hidden を外す。
+           通常のリンク遷移＝フルページのランディングへ行くのが狙いなので、島のクリック委譲はモーダル内リンクを素通しする。 -->
+      <a class="modal-landing" href="#" hidden>{{ trans(key="modal_landing", lang=lang) }}</a>
     </div>
   </div>
 

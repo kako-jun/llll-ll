@@ -303,6 +303,11 @@ describe("app-popup landing button (jsdom)", () => {
   const refHtml = (marker, targetHref) =>
     `<main class="app-detail"><h1>${marker}</h1></main>` +
     `<section class="panel app-landing-ref"><p><a href="${targetHref}">landing target</a></p></section>`;
+  // 統合先がスタンドアロン・テンプレの場合のフィクスチャ: 参照アンカーに
+  // data-standalone-target が付く（実テンプレ app.html と同じ構造）。
+  const refStandaloneHtml = (marker, targetHref) =>
+    `<main class="app-detail"><h1>${marker}</h1></main>` +
+    `<section class="panel app-landing-ref"><p><a href="${targetHref}" data-standalone-target="1">landing target</a></p></section>`;
   // 自前 landing と ref の両方を持つページ（優先順位の検証用）。
   const bothHtml = (marker, targetHref) =>
     landingHtml(marker) +
@@ -333,6 +338,8 @@ describe("app-popup landing button (jsdom)", () => {
     ["/zh/apps/agasteer/", true],
     ["/es/apps/agasteer/", true],
     ["/es/apps/mypace/", false],
+    ["/ja/apps/refsa/", false],
+    ["/ja/apps/refplain/", false],
   ];
   const FIXTURES = Object.fromEntries(
     CARDS.map(([href, hasLanding]) => [
@@ -352,6 +359,15 @@ describe("app-popup landing button (jsdom)", () => {
   // スタンドアロン2件はマーカー付きフィクスチャで上書きする。
   FIXTURES["/ja/apps/machigai-salad/"] = standaloneHtml("/ja/apps/machigai-salad/");
   FIXTURES["/ja/apps/diffx/"] = standaloneHtml("/ja/apps/diffx/");
+  // 参照系の追加フィクスチャ: 統合先がスタンドアロン（印あり）と通常ページ（印なし）。
+  FIXTURES["/ja/apps/refsa/"] = refStandaloneHtml(
+    "/ja/apps/refsa/",
+    "/ja/apps/chillout.nvim/"
+  );
+  FIXTURES["/ja/apps/refplain/"] = refHtml(
+    "/ja/apps/refplain/",
+    "/ja/apps/chillout.nvim/"
+  );
 
   function okResponse(html) {
     return { ok: true, text: () => Promise.resolve(html) };
@@ -684,6 +700,32 @@ describe("app-popup landing button (jsdom)", () => {
     expect(btn.hidden).toBe(true);
     expect(btn.getAttribute("href")).toBeNull();
     expect(btn.getAttribute("target")).toBeNull();
+  });
+
+  it("B21: 統合先がスタンドアロンの参照（data-standalone-target）ではボタンが別タブで開く", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/refsa/");
+    await flush();
+    const btn = landingBtn();
+    expect(btn.hidden).toBe(false);
+    expect(btn.getAttribute("href")).toBe("/ja/apps/chillout.nvim/");
+    expect(btn.getAttribute("target")).toBe("_blank");
+    expect(btn.getAttribute("rel")).toBe("noopener");
+  });
+
+  it("B22: スタンドアロン参照 → 通常参照へ切り替えると target / rel が外れる（持ち越さない）", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/refsa/");
+    await flush();
+    expect(landingBtn().getAttribute("target")).toBe("_blank");
+
+    clickCard("/ja/apps/refplain/");
+    await flush();
+    const btn = landingBtn();
+    expect(btn.hidden).toBe(false);
+    expect(btn.getAttribute("href")).toBe("/ja/apps/chillout.nvim/");
+    expect(btn.getAttribute("target")).toBeNull();
+    expect(btn.getAttribute("rel")).toBeNull();
   });
 
   // B9 は .modal-landing を DOM から外すため、この describe の最後に置く

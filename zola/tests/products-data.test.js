@@ -88,14 +88,13 @@ describe("products.json landing (#78)", () => {
   const landingEntries = products.filter((p) => p.landing);
   const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 
-  it("landing を持つのは第1弾4件＋第2弾5件の9件だけ", () => {
+  it("自前の landing を持つのは8件だけ（chunkundo は landingWith で共通化され外れた）", () => {
     expect(landingEntries.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
       "anomaly2-corona-road",
       "avel",
       "chillout.nvim",
-      "chunkundo",
       "diffai",
       "hanoba",
       "sasso",
@@ -173,7 +172,7 @@ describe("products.json landing (#78)", () => {
 
   it("landing 保持者の demoUrl 有無は固定（有り=デモ節と CTA の飛び先、無し=節も CTA も出ない）", () => {
     // demoUrl が有るアプリだけデモ節と最下部 CTA が出る（app.html の {% if app.demoUrl %}）。
-    // CLI / プラグイン系（chillout.nvim / chunkundo / diffai）は飛び先が無いので demoUrl を持たない。
+    // CLI / プラグイン系（chillout.nvim / diffai）は飛び先が無いので demoUrl を持たない。
     const withDemo = landingEntries
       .filter((p) => isNonEmptyString(p.demoUrl))
       .map((p) => p.id)
@@ -190,7 +189,68 @@ describe("products.json landing (#78)", () => {
       "hanoba",
       "sasso",
     ]);
-    expect(withoutDemo).toEqual(["chillout.nvim", "chunkundo", "diffai"]);
+    expect(withoutDemo).toEqual(["chillout.nvim", "diffai"]);
+  });
+
+  // ランディング共通化（#78）: chunkundo は自前の landing を持たず、landingWith で
+  // chillout.nvim の統合ランディングを指す。app.html はこの参照を辿ってポインタ節を出す。
+  it("landingWith を持つのは chunkundo → chillout.nvim の1件だけで、chunkundo に landing キーは無い", () => {
+    const withRef = Object.fromEntries(
+      products
+        .filter((p) => p.landingWith !== undefined)
+        .map((p) => [p.id, p.landingWith])
+    );
+    expect(withRef).toEqual({ chunkundo: "chillout.nvim" });
+    const chunkundo = products.find((p) => p.id === "chunkundo");
+    expect(chunkundo).toBeTruthy();
+    expect("landing" in chunkundo).toBe(false);
+  });
+
+  it("landingWith の参照整合性: 実在する landing 保持者を指し、チェーンも landing との併記も無い", () => {
+    const byId = new Map(products.map((p) => [p.id, p]));
+    for (const p of products) {
+      // landing と landingWith の併記はどのエントリにも無い。
+      expect(p.landing && p.landingWith, `${p.id} landing/landingWith 併記`).toBeFalsy();
+      if (p.landingWith === undefined) continue;
+      expect(isNonEmptyString(p.landingWith), `${p.id} landingWith`).toBe(true);
+      const target = byId.get(p.landingWith);
+      expect(target, `${p.id} -> ${p.landingWith} が実在する`).toBeTruthy();
+      expect(target.landing, `${p.id} の統合先が landing を持つ`).toBeTruthy();
+      // 統合先自身は landingWith を持たない（参照は1段だけ・チェーン禁止）。
+      expect(target.landingWith, `${p.id} の統合先に landingWith は無い`).toBeUndefined();
+    }
+  });
+
+  it("chillout.nvim の landing.ja start コード列は統合版の6件を順序どおり固定する", () => {
+    const chillout = products.find((p) => p.id === "chillout.nvim");
+    const codes = chillout.landing.ja.start.steps
+      .filter((s) => typeof s === "object" && s.code !== undefined)
+      .map((s) => s.code);
+    expect(codes).toEqual([
+      '{ "kako-jun/chunkundo.nvim", dependencies = { "kako-jun/chillout.nvim" } }',
+      '{ "kako-jun/chillout.nvim", config = true }',
+      'local chillout = require("chillout")\nlocal debounced = chillout.debounce(function(text) print("Input finished: " .. text) end, 300)',
+      'require("chunkundo").setup()',
+      ":ChunkUndo status",
+      ":checkhealth chillout\n:checkhealth chunkundo",
+    ]);
+  });
+
+  it("chillout.nvim の landing.ja は chunkundo の特徴・FAQ を統合している", () => {
+    const ja = products.find((p) => p.id === "chillout.nvim").landing.ja;
+    const featureTitles = ja.features.map((f) => f.title);
+    for (const title of [
+      "時間ベースのチャンク化（chunkundo）",
+      "単語ベースのチャンク化（chunkundo）",
+      "タイピングの癖を学ぶ auto-adjust（chunkundo）",
+      "ステータスライン連携（chunkundo）",
+      "chillout.nvim の実用例",
+    ]) {
+      expect(featureTitles, title).toContain(title);
+    }
+    const faqQuestions = ja.faq.map((item) => item.q);
+    expect(faqQuestions).toContain("なぜ chunkundo が必要ですか？");
+    expect(faqQuestions).toContain("chunkundo には chillout.nvim が必要ですか？");
   });
 
   it("landing を持つエントリに draft は無い", () => {

@@ -365,7 +365,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       "HIGH で終了コード 10、CRITICAL で 11 を返す"
     );
     expect(page("ja", "mypace").body.textContent).toContain(
-      "relay.damus.io と nos.lol"
+      "relay.damus.io や nos.lol など複数"
     );
     expect(page("ja", "noun-gender").body.textContent).toContain(
       "GET /api/search?q=house&lang=de"

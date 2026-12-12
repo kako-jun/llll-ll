@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+{# landing-tail-match.html — ているまっち！のスタンドアロン・ランディング（#78）。
+   - ティザー寄り: 明るい窓辺で待つ猫と犬の大きな絵を全面に敷き、特大見出しで
+     「出会い」を売る。枠（カード）は使わず、クリームの地と大きな文字だけで構成する。
+   - llll-ll の btop 様式とは無関係に、アプリ自身の三毛猫トーン（クリーム地＋コーラル）で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "ているまっち！: 全国の保護猫・犬を里親とつなぐ" %}
+  {% set og_desc = "全国の自治体が保護している猫・犬の情報を集約し、新しい家族とのマッチングを支援するサイト。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>ているまっち！ — 新しい家族を、待っている。</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* ているまっち！自身の色（アプリの DESIGN.md: 三毛猫トーン）。
+       クリーム地に暖かい近黒、差し色はコーラルと三毛の茶。枠は持たず、地と大きな文字で構成する。 */
+    :root {
+      --tm-bg: #fdfbf7;
+      --tm-section: #f6f1e9;
+      --tm-ink: #2b2622;
+      --tm-muted: #7a7268;
+      --tm-coral: #ff7a7a;
+      --tm-coral-deep: #e85555;
+      --tm-coral-pale: #ffeded;
+      --tm-brown: #a9794f;
+      --tm-brown-deep: #8a6238;
+      --tm-paw: #e7aea8;
+      --tm-urgent-bg: #ffeef0;
+      --tm-urgent-text: #c81e2b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--tm-bg);
+      color: var(--tm-ink);
+      font-family: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "M PLUS Rounded 1c",
+        "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      line-height: 1.75;
+    }
+
+    /* ── ヒーロー: 窓辺の絵を全面に敷いて、見出しは左の余白へ ── */
+    .tm-hero {
+      position: relative;
+      min-height: 94vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: #f6f1e9 url("/images/tail-match/hero-window.webp") center / cover no-repeat;
+    }
+    .tm-hero-inner {
+      position: relative;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 72px 24px;
+    }
+    .tm-hero-copy { max-width: 620px; }
+    .tm-appname {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: var(--tm-brown-deep);
+      text-shadow: 0 2px 0 rgba(253, 251, 247, 0.9), 0 0 14px rgba(253, 251, 247, 0.9);
+    }
+    .tm-headline {
+      margin: 14px 0 20px;
+      font-size: clamp(2.8rem, 8.4vw, 5.8rem);
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: 0.01em;
+      text-shadow: 0 3px 0 rgba(253, 251, 247, 0.9), 0 10px 30px rgba(253, 251, 247, 0.7);
+    }
+    .tm-headline .hl { color: var(--tm-coral-deep); }
+    .tm-sub {
+      margin: 0 0 32px;
+      max-width: 30em;
+      font-size: clamp(1.02rem, 2.4vw, 1.28rem);
+      font-weight: 700;
+      background: rgba(253, 251, 247, 0.85);
+      padding: 12px 16px;
+      border-radius: 14px;
+    }
+    .tm-cta {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--tm-ink);
+      color: #fff;
+      font-weight: 900;
+      font-size: clamp(1.15rem, 3vw, 1.45rem);
+      border-radius: 999px;
+      padding: 18px 44px;
+      box-shadow: 0 6px 0 rgba(43, 38, 34, 0.28);
+    }
+    .tm-cta:active { box-shadow: 0 1px 0 rgba(43, 38, 34, 0.28); transform: translateY(5px); }
+    .tm-hero-note {
+      margin: 18px 0 0;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--tm-ink);
+      text-shadow: 0 1px 0 rgba(253, 251, 247, 0.95), 0 0 10px rgba(253, 251, 247, 0.9);
+    }
+
+    /* ── はじめかた: 巨大な数字が流れるだけ。箱には入れない ── */
+    .tm-wrap { max-width: 880px; margin: 0 auto; padding: 84px 24px 12px; }
+    .tm-h-big {
+      margin: 0 0 30px;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900; line-height: 1.25;
+    }
+    .tm-h-big .hl { color: var(--tm-coral-deep); }
+    .tm-steps { list-style: none; margin: 0; padding: 0; }
+    .tm-steps li {
+      display: flex; gap: clamp(16px, 4vw, 36px); align-items: flex-start;
+      padding: 28px 0;
+      border-top: 3px dotted rgba(169, 121, 79, 0.4);
+    }
+    .tm-steps li:first-child { border-top: none; padding-top: 6px; }
+    .tm-step-num {
+      flex-shrink: 0;
+      font-size: clamp(3.4rem, 10vw, 5.4rem);
+      font-weight: 900; line-height: 0.95;
+    }
+    .tm-step-num.n1 { color: var(--tm-coral); }
+    .tm-step-num.n2 { color: var(--tm-brown); }
+    .tm-step-num.n3 { color: var(--tm-paw); }
+    .tm-steps h3 { margin: 8px 0 6px; font-size: clamp(1.3rem, 3.4vw, 1.8rem); font-weight: 900; }
+    .tm-steps p { margin: 0; font-size: 1.05rem; max-width: 34em; }
+
+    /* ── 2つの約束: フル幅の色帯を交互に。大きな一言＋短い補足 ── */
+    .tm-band { padding: 72px 24px; margin-top: 64px; }
+    .tm-band .band-inner { max-width: 960px; margin: 0 auto; }
+    .tm-band h3 {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 5.6vw, 3.1rem);
+      font-weight: 900; line-height: 1.3;
+    }
+    .tm-band p { margin: 0; font-size: clamp(1rem, 2.4vw, 1.18rem); font-weight: 700; max-width: 38em; }
+    .tm-band.section { background: var(--tm-section); }
+    .tm-band.coral-pale { background: var(--tm-coral-pale); margin-top: 0; }
+    .tm-band.coral-pale h3 { color: var(--tm-urgent-text); }
+
+    /* ── 締めの CTA 帯 ── */
+    .tm-band-cta { text-align: center; padding: 84px 24px 92px; }
+    .tm-band-cta .cta-big {
+      margin: 0 0 28px;
+      font-size: clamp(2.1rem, 6.6vw, 4rem);
+      font-weight: 900; line-height: 1.3;
+    }
+    .tm-band-cta .cta-big .hl { color: var(--tm-coral-deep); }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしのコロフォンとして置く）。 */
+    .app-detail { max-width: 880px; margin: 0 auto; padding: 54px 24px 60px; border-top: 3px dotted rgba(169, 121, 79, 0.4); }
+    .app-detail .hero img { max-width: 120px; max-height: 120px; object-fit: contain; border-radius: 20px; }
+    .app-detail h1 { font-size: 1.4rem; font-weight: 900; line-height: 1.4; margin: 8px 0; }
+    .app-detail .app-desc { margin: 0 0 12px; white-space: pre-wrap; color: var(--tm-ink); }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+    .app-detail .app-tag { font-size: 0.85rem; font-weight: 800; color: var(--tm-brown-deep); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 800; }
+    .app-detail .app-links a { color: var(--tm-coral-deep); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--tm-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .tm-foot { text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--tm-muted); padding: 0 24px 40px; }
+
+    @media (max-width: 640px) {
+      .tm-hero { min-height: 92vh; align-items: flex-start; }
+      .tm-hero-inner { padding: 44px 18px; }
+      .tm-sub { background: rgba(253, 251, 247, 0.93); }
+    }
+  </style>
+</head>
+<body>
+  <header class="tm-hero">
+    <div class="tm-hero-inner">
+      <div class="tm-hero-copy">
+        <p class="tm-appname">ているまっち！</p>
+        <h2 class="tm-headline">新しい家族を、<br /><span class="hl">待っている。</span></h2>
+        <p class="tm-sub">全国の自治体で保護されている猫と犬たち。窓の向こうを眺めるその子たちに、あなたの暮らしの隣の席を。</p>
+        {% if app and app.demoUrl %}
+        <a class="tm-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">子たちに会いに行く</a>
+        {% endif %}
+        <p class="tm-hero-note">無料 ・ 登録なし ・ 猫も犬も、全国から</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="tm-wrap">
+    <h2 class="tm-h-big">会いに行くのは、<span class="hl">3つだけ。</span></h2>
+    <ol class="tm-steps">
+      <li>
+        <span class="tm-step-num n1">1</span>
+        <div>
+          <h3>開く</h3>
+          <p>下のボタンから「ているまっち！」を開くだけ。登録もインストールもいりません。</p>
+        </div>
+      </li>
+      <li>
+        <span class="tm-step-num n2">2</span>
+        <div>
+          <h3>気になる子を探す</h3>
+          <p>保護を待つ猫と犬の一覧から、目が合った子を。地域や条件で絞り込むこともできます。</p>
+        </div>
+      </li>
+      <li>
+        <span class="tm-step-num n3">3</span>
+        <div>
+          <h3>詳細を見る</h3>
+          <p>その子のこと、保護されている場所のこと。ゆっくり読んで、家族に迎える一歩を考えてみてください。</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="tm-band section">
+    <div class="band-inner">
+      <h3>全国の自治体情報を、ひとつに。</h3>
+      <p>保護猫・犬の情報は、これまで自治体ごとにバラバラでした。ているまっち！は全国の自治体が公開する情報を毎日集めて、ひとつの場所で探せるようにしています。猫だけでなく、犬も。</p>
+    </div>
+  </section>
+
+  <section class="tm-band coral-pale">
+    <div class="band-inner">
+      <h3>期限が近い子は、目立つ場所に。</h3>
+      <p>掲載には期限があります。だから、期限が近い子ほど先に目に入るように並べています。急かすためではなく、出会いの順番を、その子たちに譲るために。</p>
+    </div>
+  </section>
+
+  <section class="tm-band-cta">
+    <p class="cta-big">今日もどこかで、<br /><span class="hl">待っている子</span>がいます。</p>
+    {% if app and app.demoUrl %}
+    <a class="tm-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">子たちに会いに行く</a>
+    {% endif %}
+  </section>
+
+  {% if app %}
+  <main class="app-detail">
+    {% if app.icon or (app.images and app.images | length > 0) %}
+    <div class="hero">
+      {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+      {% for img in app.images %}
+      <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+      {% endfor %}
+    </div>
+    {% endif %}
+    <h1>{{ og_title }}</h1>
+    {% if app_desc %}
+    <p class="app-desc">{{ app_desc }}</p>
+    {% endif %}
+    {% if app.tags and app.tags | length > 0 %}
+    <div class="app-tags">
+      {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+      {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="app-links">
+      {% set with_articles = true %}{% include "_app_links.html" %}
+    </div>
+    <div class="app-meta">
+      {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+      {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+    </div>
+  </main>
+  {% endif %}
+  <p class="tm-foot">ているまっち！ — 待っている子と、迎える家族のあいだに。</p>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+{# landing-sync-stone.html — sync-stone のスタンドアロン・ランディング（#78 ロールアウト）。
+   - ティザー寄り: 深い夜色に星屑を散らし、セリフ体で「消える前に、紡いでおく」を叩きつける。
+     ゲーム素材は一切使わず、文字と星と本／記録のモチーフだけで FF14 ロドストの日記を想わせる。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "SyncStone - 星紡のメモワール: FF14ロドストの日記をまるごと保存" %}
+  {% set og_desc = "エクスポート機能のない FF14 ロドストの日記を、Markdown と ZIP で丸ごと保存する Chrome 拡張。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>SyncStone 星紡のメモワール — 消える前に、紡いでおく。</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* sync-stone 自身の空気: 星屑の夜、手帳の罫線、紡がれた糸。枠やカードは置かない。 */
+    :root {
+      --ss-bg: #0a1128;
+      --ss-bg2: #101c3f;
+      --ss-text: #eef0e6;
+      --ss-muted: #a9b4cc;
+      --ss-faint: #6d7a99;
+      --ss-star: #f4d98c;
+      --ss-thread: #c9a86a;
+      --ss-line: #26355c;
+      --ss-code: #0d1730;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(1.5px 1.5px at 12% 8%, rgba(244, 217, 140, .9), transparent 60%),
+        radial-gradient(1px 1px at 78% 5%, rgba(238, 240, 230, .8), transparent 60%),
+        radial-gradient(1px 1px at 34% 22%, rgba(238, 240, 230, .55), transparent 60%),
+        radial-gradient(1.5px 1.5px at 91% 30%, rgba(244, 217, 140, .7), transparent 60%),
+        radial-gradient(1px 1px at 55% 14%, rgba(238, 240, 230, .6), transparent 60%),
+        radial-gradient(1px 1px at 6% 46%, rgba(238, 240, 230, .45), transparent 60%),
+        radial-gradient(1.5px 1.5px at 66% 52%, rgba(244, 217, 140, .5), transparent 60%),
+        radial-gradient(1px 1px at 24% 68%, rgba(238, 240, 230, .5), transparent 60%),
+        radial-gradient(1px 1px at 86% 74%, rgba(238, 240, 230, .55), transparent 60%),
+        radial-gradient(1.5px 1.5px at 44% 88%, rgba(244, 217, 140, .55), transparent 60%),
+        linear-gradient(180deg, var(--ss-bg) 0%, var(--ss-bg2) 55%, var(--ss-bg) 100%);
+      background-color: var(--ss-bg);
+      color: var(--ss-text);
+      font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+      line-height: 1.9;
+      font-size: 16px;
+    }
+    .ss-inner { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── ヒーロー: 星屑の下の、一行 ── */
+    .ss-hero { padding: 13vh 0 5vh; text-align: center; }
+    .ss-stars { color: var(--ss-star); letter-spacing: .9em; font-size: .8rem; margin: 0 0 30px; }
+    .ss-name { margin: 0; font-size: 1rem; letter-spacing: .42em; color: var(--ss-muted); font-weight: 400; }
+    .ss-name b { color: var(--ss-text); font-weight: 600; }
+    .ss-sub { margin: 6px 0 0; font-size: .95rem; letter-spacing: .3em; color: var(--ss-thread); }
+    .ss-tagline {
+      margin: 44px 0 0;
+      font-size: clamp(2.4rem, 8.4vw, 4.6rem);
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: .06em;
+    }
+    .ss-lead {
+      color: var(--ss-muted);
+      margin: 30px auto 0;
+      max-width: 36em;
+      font-size: clamp(.98rem, 2vw, 1.1rem);
+    }
+    .ss-lead b { color: var(--ss-text); font-weight: 600; }
+
+    /* ── はじめかた: 3つの拍 ── */
+    .ss-how { padding: 4vh 0 6vh; text-align: center; }
+    .ss-how-title { font-size: .9rem; letter-spacing: .4em; color: var(--ss-faint); margin: 0 0 22px; font-weight: 400; }
+    .ss-steps {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
+      gap: 10px 18px; margin: 0;
+      font-size: clamp(1.15rem, 3.4vw, 1.7rem); font-weight: 600; line-height: 1.6;
+    }
+    .ss-steps .arrow { color: var(--ss-thread); font-size: .8em; }
+    .ss-how-note { color: var(--ss-muted); font-size: .92rem; margin: 16px auto 0; max-width: 38em; }
+
+    /* ── 対比: 散らかったページが、1つの .md に ── */
+    .ss-weave { padding: 6vh 0; border-top: 1px solid var(--ss-line); }
+    .ss-scatter {
+      margin: 0;
+      color: var(--ss-faint);
+      font-size: clamp(.9rem, 2.2vw, 1.05rem);
+      line-height: 2.3;
+    }
+    .ss-scatter .tilt1 { display: inline-block; transform: rotate(-1.6deg) translateY(3px); }
+    .ss-scatter .tilt2 { display: inline-block; transform: rotate(1.2deg) translateY(-4px); margin-left: 3.2em; }
+    .ss-scatter .tilt3 { display: inline-block; transform: rotate(-.8deg); margin-left: 1.4em; opacity: .75; }
+    .ss-scatter .gone { text-decoration: line-through; text-decoration-thickness: 1px; opacity: .6; }
+    .ss-thread-line {
+      border: none; border-top: 1px solid var(--ss-thread);
+      width: min(420px, 70%); margin: 40px auto 10px; opacity: .8;
+    }
+    .ss-weave-note { text-align: center; color: var(--ss-thread); font-size: .92rem; letter-spacing: .18em; margin: 0 0 30px; }
+    .ss-md {
+      margin: 0 auto; max-width: 640px;
+      background: var(--ss-code);
+      padding: 26px 28px;
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+      font-size: clamp(.82rem, 1.9vw, .95rem);
+      line-height: 1.85;
+      white-space: pre-wrap; word-break: break-all;
+      color: var(--ss-text);
+    }
+    .ss-md .fm { color: var(--ss-faint); }
+    .ss-md .h { color: var(--ss-star); font-weight: 700; }
+    .ss-zip { text-align: center; margin: 20px 0 0; color: var(--ss-muted); font-size: .95rem; }
+    .ss-zip b { color: var(--ss-text); font-family: ui-monospace, Consolas, Menlo, monospace; font-weight: 600; }
+
+    /* ── 残せるもの: 罫線の上の散文 ── */
+    .ss-keep { padding: 6vh 0; border-top: 1px solid var(--ss-line); }
+    .ss-keep .big {
+      font-size: clamp(1.45rem, 4vw, 2.2rem);
+      font-weight: 600; line-height: 1.75; margin: 0 0 16px;
+    }
+    .ss-keep .big .star { color: var(--ss-star); }
+    .ss-keep p { color: var(--ss-muted); margin: 0; max-width: 40em; }
+
+    /* ── CTA ── */
+    .ss-ctas { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; justify-content: center; padding: 2vh 0 9vh; }
+    .ss-cta {
+      display: inline-block; text-decoration: none;
+      background: var(--ss-star); color: #1a1405;
+      padding: 15px 34px; font-weight: 700; font-size: 1.05rem; letter-spacing: .08em;
+    }
+    .ss-cta:hover { background: #ffe3a1; }
+    .ss-cta-link { color: var(--ss-thread); text-decoration: none; font-size: 1rem; }
+    .ss-cta-link:hover { text-decoration: underline; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid var(--ss-line); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.6; }
+    .app-detail .app-desc { color: var(--ss-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: .8rem; color: var(--ss-muted); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--ss-thread); }
+    .app-detail .app-meta { margin-top: 10px; font-size: .8rem; color: var(--ss-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .ss-foot { color: var(--ss-faint); font-size: .85rem; text-align: center; padding: 18px 0 44px; margin: 0; letter-spacing: .14em; }
+  </style>
+</head>
+<body>
+  <div class="ss-inner">
+    <header class="ss-hero">
+      <p class="ss-stars" aria-hidden="true">✦ ✧ ✦</p>
+      <h2 class="ss-name"><b>SyncStone</b></h2>
+      <p class="ss-sub">星紡のメモワール</p>
+      <p class="ss-tagline">消える前に、<br />紡いでおく。</p>
+      <p class="ss-lead">何年も書きためたロドストの日記。けれど、そこには<b>エクスポートのボタンがない</b>。SyncStone は、その日記をまるごと手元に残すための Chrome 拡張です。</p>
+    </header>
+
+    <section class="ss-how" aria-label="はじめかた">
+      <h3 class="ss-how-title">はじめかた</h3>
+      <p class="ss-steps"><span>Releases から入れる</span><span class="arrow" aria-hidden="true">→</span><span>ロドストで開く</span><span class="arrow" aria-hidden="true">→</span><span>書き出す</span></p>
+      <p class="ss-how-note">記事ページでは「現在の記事」、日記一覧ページでは「全記事」。押せば、あとは紡ぐだけ。</p>
+    </section>
+
+    <section class="ss-weave" aria-label="散らかったウェブページが、整った Markdown になる対比">
+      <p class="ss-scatter"><span class="tilt1">ブラウザの中だけにある日記、</span><br /><span class="tilt2">貼られた画像、寄せられたコメント、</span><br /><span class="tilt3 gone">いつか開けなくなるページ。</span></p>
+      <hr class="ss-thread-line" />
+      <p class="ss-weave-note">— 星の糸で、紡ぎなおす —</p>
+      <pre class="ss-md"><span class="fm">---
+title: あの日の冒険
+date: 公開日
+likes: いいね数
+comments: コメント数
+tags: [...]
+---</span>
+<span class="h"># あの日の冒険</span>
+本文も、画像も、コメントも。
+手元のファイルとして、静かに残る。</pre>
+      <p class="ss-zip">書き出しは <b>diary.md + images/ → .zip</b>。全件のときは、記事へのリンク集 <b>index.md</b> も一緒に。</p>
+    </section>
+
+    <section class="ss-keep">
+      <p class="big">本文・画像・コメント・いいねまで、<br />1件でも、全件でも。<span class="star">✦</span></p>
+      <p>画像はローカルに同梱され、リンクは相対パスに書き換わります。JP / NA / EU / FR / DE の全リージョン対応で、フレンドの日記も同じ手順で残せます——退会で失われてしまう前に。</p>
+    </section>
+
+    <div class="ss-ctas">
+      <a class="ss-cta" href="https://github.com/kako-jun/sync-stone/releases" target="_blank" rel="noopener noreferrer">GitHub Releases へ</a>
+      {% if app and app.repositoryUrl %}
+      <a class="ss-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">リポジトリを見る →</a>
+      {% endif %}
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="ss-foot">SyncStone — 星紡のメモワール。日記は、残した人のものになる。</p>
+  </div>
+</body>
+</html>

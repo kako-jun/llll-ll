@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+{# landing-hacker-noroshi.html — ハッカーのろし のスタンドアロン・ランディング（#78）。
+   - 本体は Hacker News そのもの: オレンジの帯、ベージュの地、番号付きの投稿行。
+     「本家HNが日本のフロントページを持った」姿をそのままヒーローにする。
+   - llll-ll の btop 様式とは無関係に、のろし自身の空気で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "ハッカーのろし: 日本特化のHacker Newsクローン" %}
+  {% set og_desc = "本家 Hacker News の体験そのままに、日本の作り手のためのリンク集約と議論の場所。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>ハッカーのろし — 本家HNの体験そのままに、日本の作り手の場所</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* のろし自身の空気: 本家HNのオレンジとベージュ、Verdana の行。枠は使わず、地と行だけで組む。 */
+    :root {
+      --hn-orange: #ff6600;
+      --hn-bg: #f6f6ef;
+      --hn-text: #000000;
+      --hn-sub: #828282;
+      --hn-line: #e3e3d8;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--hn-bg);
+      color: var(--hn-text);
+      font-family: Verdana, Geneva, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .hn-inner { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+
+    /* ── 本家の帯 ── */
+    .hn-topbar {
+      background: var(--hn-orange);
+      margin-top: 10px;
+      padding: 3px 8px;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+    .hn-mark {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; flex-shrink: 0;
+      border: 1px solid #ffffff; color: #ffffff;
+      font-size: 0.72rem; font-weight: 700; line-height: 1;
+    }
+    .hn-topbar .hn-sitename { font-weight: 700; color: #000000; }
+    .hn-topbar .hn-nav { color: #000000; }
+    .hn-topbar .hn-nav span { margin: 0 2px; }
+
+    /* ── ヒーロー: 一行の売り文句 ── */
+    .hn-hero { padding: 7vh 0 3vh; }
+    .hn-pitch {
+      margin: 0;
+      font-size: clamp(1.7rem, 5.4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .hn-pitch .hn-accent { color: var(--hn-orange); }
+    .hn-lead {
+      margin: 16px 0 0;
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      max-width: 38em;
+    }
+
+    /* ── はじめかた: 3手だけ ── */
+    .hn-howto { padding: 10px 0 4vh; font-size: clamp(0.95rem, 2.2vw, 1.1rem); }
+    .hn-howto p { margin: 0; }
+    .hn-howto .hn-step b { color: var(--hn-orange); font-weight: 700; }
+    .hn-howto .hn-arrow { color: var(--hn-sub); margin: 0 0.4em; }
+    .hn-howto .hn-free { color: var(--hn-sub); font-size: 0.85em; }
+
+    /* ── フロントページそのもの: 番号付きの投稿行 ── */
+    .hn-front { padding: 2vh 0 6vh; }
+    .hn-story { display: flex; gap: 8px; padding: 7px 0; align-items: baseline; }
+    .hn-story .hn-rank { color: var(--hn-sub); font-size: 0.95rem; min-width: 1.8em; text-align: right; flex-shrink: 0; }
+    .hn-story .hn-vote { color: var(--hn-sub); font-size: 0.7rem; flex-shrink: 0; }
+    .hn-story .hn-titleline { font-size: clamp(0.95rem, 2.4vw, 1.08rem); }
+    .hn-story .hn-titleline .hn-sitebit { color: var(--hn-sub); font-size: 0.8em; }
+    .hn-story .hn-subtext { color: var(--hn-sub); font-size: 0.78rem; margin-top: 1px; }
+    .hn-story .hn-show { color: var(--hn-orange); font-weight: 700; }
+    .hn-more { color: var(--hn-text); font-size: 0.95rem; margin: 12px 0 0 2.6em; }
+
+    /* ── 短いビート2つ ── */
+    .hn-beats { padding: 2vh 0 5vh; }
+    .hn-beat { padding: 26px 0; border-top: 2px solid var(--hn-orange); }
+    .hn-beat h3 {
+      margin: 0 0 6px;
+      font-size: clamp(1.3rem, 3.6vw, 1.9rem);
+      font-weight: 700; line-height: 1.4;
+    }
+    .hn-beat p { margin: 0; max-width: 40em; font-size: clamp(0.95rem, 2vw, 1.02rem); }
+
+    /* ── CTA ── */
+    .hn-ctas { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; padding: 1vh 0 8vh; }
+    .hn-cta {
+      display: inline-block; text-decoration: none;
+      background: var(--hn-orange); color: #ffffff;
+      padding: 13px 34px; font-weight: 700; font-size: 1.05rem;
+    }
+    .hn-cta:hover { background: #e65c00; }
+    .hn-cta-note { color: var(--hn-sub); font-size: 0.9rem; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に置く）。 */
+    .app-detail { border-top: 2px solid var(--hn-orange); padding: 36px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    .app-detail .app-desc { color: var(--hn-sub); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--hn-sub); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--hn-orange); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--hn-sub); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .hn-foot { color: var(--hn-sub); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; border-top: 1px solid var(--hn-line); }
+  </style>
+</head>
+<body>
+  <div class="hn-inner">
+    <div class="hn-topbar" aria-hidden="true">
+      <span class="hn-mark">の</span>
+      <span class="hn-sitename">ハッカーのろし</span>
+      <span class="hn-nav">new <span>|</span> past <span>|</span> comments <span>|</span> ask <span>|</span> show <span>|</span> submit</span>
+    </div>
+
+    <header class="hn-hero">
+      <h2 class="hn-pitch">本家HNの体験<span class="hn-accent">そのまま</span>に、<br />日本の作り手のための場所。</h2>
+      <p class="hn-lead">見た目も、並び順も、読み心地も Hacker News の流儀のまま。集まるのは日本の個人開発者とスタートアップの話題です。</p>
+    </header>
+
+    <section class="hn-howto" aria-label="はじめかた">
+      <p>
+        <span class="hn-step"><b>1.</b> 開く</span><span class="hn-arrow">→</span><span class="hn-step"><b>2.</b> 読む</span><span class="hn-arrow">→</span><span class="hn-step"><b>3.</b> 投稿したくなったら登録</span>
+        <span class="hn-free">（読むだけならアカウントはいりません）</span>
+      </p>
+    </section>
+
+    <section class="hn-front" aria-label="フロントページの見た目">
+      <div class="hn-story">
+        <span class="hn-rank">1.</span><span class="hn-vote" aria-hidden="true">▲</span>
+        <div>
+          <div class="hn-titleline">個人開発の決済まわり、結局どうしてる？ 手数料と手間を比べた <span class="hn-sitebit">(blog.example.jp)</span></div>
+          <div class="hn-subtext">128 points | 3時間前 | 42 comments</div>
+        </div>
+      </div>
+      <div class="hn-story">
+        <span class="hn-rank">2.</span><span class="hn-vote" aria-hidden="true">▲</span>
+        <div>
+          <div class="hn-titleline"><span class="hn-show">Show:</span> 週末だけで作った、Markdownをそのまま公開できるメモ帳</div>
+          <div class="hn-subtext">96 points | 5時間前 | 27 comments</div>
+        </div>
+      </div>
+      <div class="hn-story">
+        <span class="hn-rank">3.</span><span class="hn-vote" aria-hidden="true">▲</span>
+        <div>
+          <div class="hn-titleline">ローカルLLMを古いノートPCで動かすためのメモ</div>
+          <div class="hn-subtext">84 points | 6時間前 | 19 comments</div>
+        </div>
+      </div>
+      <div class="hn-story">
+        <span class="hn-rank">4.</span><span class="hn-vote" aria-hidden="true">▲</span>
+        <div>
+          <div class="hn-titleline">Ask: 副業で作ったサービス、最初の10ユーザーはどこから来ましたか？</div>
+          <div class="hn-subtext">71 points | 8時間前 | 63 comments</div>
+        </div>
+      </div>
+      <div class="hn-story">
+        <span class="hn-rank">5.</span><span class="hn-vote" aria-hidden="true">▲</span>
+        <div>
+          <div class="hn-titleline">日本語の形態素解析をブラウザだけで完結させる実験 <span class="hn-sitebit">(zenn.dev)</span></div>
+          <div class="hn-subtext">58 points | 11時間前 | 12 comments</div>
+        </div>
+      </div>
+      <div class="hn-story">
+        <span class="hn-rank">6.</span><span class="hn-vote" aria-hidden="true">▲</span>
+        <div>
+          <div class="hn-titleline"><span class="hn-show">Show:</span> 家計簿をコマンドラインでつける小さなツール</div>
+          <div class="hn-subtext">45 points | 14時間前 | 8 comments</div>
+        </div>
+      </div>
+      <p class="hn-more">More</p>
+    </section>
+
+    <section class="hn-beats">
+      <div class="hn-beat">
+        <h3>並び順まで、本家の流儀。</h3>
+        <p>フロントページの順位は本家HNのランキングの考え方そのまま。だからここで読む習慣は、そのまま本番のHNを読む練習にもなります。</p>
+      </div>
+      <div class="hn-beat">
+        <h3>作ったものは、堂々と見せていい。</h3>
+        <p>Show の投稿で自分のサービスやツールを紹介できます。日本の作り手同士で、作ったものを見せ合い、議論する場所です。</p>
+      </div>
+    </section>
+
+    <div class="hn-ctas">
+      <a class="hn-cta" href="https://hn.llll-ll.com" target="_blank" rel="noopener noreferrer">フロントページを開く</a>
+      <span class="hn-cta-note">登録なしで、そのまま読めます。</span>
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="hn-foot">のろしが上がれば、作り手が集まる。</p>
+  </div>
+</body>
+</html>

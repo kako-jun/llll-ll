@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+{# landing-jiwa.html — jiwa のスタンドアロン・ランディング（#78 ロールアウト）。
+   - ティザー寄り: ページ自身が jiwa の仕事をする。静かな暗いターミナルの地に、
+     ヒーローの見出しが1文字ずつ、じわっと浮かび上がる。それ以外は止めておく。
+   - llll-ll の btop 様式とは無関係に、jiwa 自身の空気で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "jiwa: ターミナル文字をじわじわ浮かび上がらせる" %}
+  {% set og_desc = "ターミナルの文字をじわじわ浮かび上がらせる reveal アニメーションの Rust 製ライブラリ兼 CLI。依存ゼロでパイプにつないで使える。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>jiwa — じわっと、文字が浮かぶ</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* jiwa 自身の空気: 静かな暗いターミナル。主役は「浮かび上がる」ことだけ。 */
+    :root {
+      --jw-bg: #07090c;
+      --jw-text: #e8ecef;
+      --jw-muted: #8a939c;
+      --jw-faint: #454e57;
+      --jw-glow: #ffd9a0;
+      --jw-accent: #e8b34b;
+      --jw-line: #1a2027;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--jw-bg);
+      color: var(--jw-text);
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", Consolas, Menlo, monospace;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+    .jw-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── ヒーロー: 見出しそのものが、じわっと浮かぶ ── */
+    .jw-hero { padding: 14vh 0 5vh; }
+    .jw-prompt { color: var(--jw-faint); font-size: 0.95rem; margin: 0 0 22px; }
+    .jw-prompt b { color: var(--jw-accent); font-weight: normal; }
+    .jw-name {
+      margin: 0 0 30px;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--jw-muted);
+    }
+    .jw-headline {
+      margin: 0;
+      font-size: clamp(2.6rem, 8.5vw, 5.6rem);
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.04em;
+    }
+    /* 1文字ずつ、遅れて、ゆっくり現れる。最後は静かに留まる。 */
+    .jw-headline .ch {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(0.12em);
+      animation: jw-emerge 2.4s ease-out both;
+      animation-delay: calc(var(--i) * 0.28s + 0.4s);
+    }
+    .jw-headline .ch.glow { color: var(--jw-glow); }
+    @keyframes jw-emerge {
+      to { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+    .jw-lead {
+      color: var(--jw-muted);
+      margin: 30px 0 0;
+      max-width: 38em;
+      font-size: clamp(0.98rem, 2vw, 1.1rem);
+      opacity: 0;
+      animation: jw-emerge 2.4s ease-out both;
+      animation-delay: 4.4s;
+    }
+
+    /* ── パイプの一行: ヒーローのすぐ下に ── */
+    .jw-pipe { padding: 4vh 0 6vh; }
+    .jw-cmd {
+      margin: 0;
+      font-size: clamp(1.2rem, 3.8vw, 2rem);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    .jw-cmd::before { content: "$ "; color: var(--jw-faint); }
+    .jw-cmd .flag { color: var(--jw-accent); }
+    .jw-pipe-note { color: var(--jw-muted); font-size: 0.95rem; margin: 14px 0 0; max-width: 40em; }
+
+    /* ── 短いビート2つ ── */
+    .jw-beat { padding: 5vh 0; border-top: 1px solid var(--jw-line); }
+    .jw-beat .big {
+      font-size: clamp(1.4rem, 3.8vw, 2.2rem);
+      font-weight: 700; line-height: 1.6; margin: 0 0 12px;
+    }
+    .jw-beat .big .accent { color: var(--jw-accent); }
+    .jw-beat p { color: var(--jw-muted); margin: 0; max-width: 42em; }
+    .jw-beat .sub-cmd {
+      margin: 16px 0 0;
+      font-size: clamp(0.88rem, 2vw, 1.02rem);
+      color: var(--jw-text);
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    .jw-beat .sub-cmd::before { content: "$ "; color: var(--jw-faint); }
+
+    /* ── CTA ── */
+    .jw-ctas { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; padding: 2vh 0 8vh; }
+    .jw-cta {
+      display: inline-block; text-decoration: none;
+      background: var(--jw-accent); color: #171106;
+      padding: 14px 30px; font-weight: 700; font-size: 1.05rem;
+    }
+    .jw-cta:hover { background: #f2c66d; }
+    .jw-cta-link { color: var(--jw-glow); text-decoration: none; font-size: 1.05rem; }
+    .jw-cta-link:hover { text-decoration: underline; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid var(--jw-line); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    .app-detail .app-desc { color: var(--jw-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--jw-muted); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--jw-glow); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--jw-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .jw-foot { color: var(--jw-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .jw-headline .ch, .jw-lead { animation: none; opacity: 1; filter: none; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="jw-inner">
+    <header class="jw-hero">
+      <p class="jw-prompt"><b>~</b> $ jiwa</p>
+      <p class="jw-name">jiwa</p>
+      <h2 class="jw-headline" aria-label="じわっと、文字が浮かぶ。"><span class="ch" style="--i:0" aria-hidden="true">じ</span><span class="ch" style="--i:1" aria-hidden="true">わ</span><span class="ch" style="--i:2" aria-hidden="true">っ</span><span class="ch" style="--i:3" aria-hidden="true">と</span><span class="ch" style="--i:4" aria-hidden="true">、</span><br /><span class="ch glow" style="--i:5" aria-hidden="true">文</span><span class="ch glow" style="--i:6" aria-hidden="true">字</span><span class="ch" style="--i:7" aria-hidden="true">が</span><span class="ch glow" style="--i:8" aria-hidden="true">浮</span><span class="ch glow" style="--i:9" aria-hidden="true">か</span><span class="ch glow" style="--i:10" aria-hidden="true">ぶ</span><span class="ch" style="--i:11" aria-hidden="true">。</span></h2>
+      <p class="jw-lead">ターミナルの文字が、一気に出てこない。パイプにつなぐだけで、テキストがゆっくりと姿を現す——それだけの、小さな道具です。</p>
+    </header>
+
+    <section class="jw-pipe" aria-label="使い方">
+      <p class="jw-cmd">echo "Hello" | jiwa <span class="flag">--fade 200ms</span></p>
+      <p class="jw-pipe-note">インストールは <b>cargo install jiwa</b>。あとは、いつものコマンドの後ろにつなぐだけ。</p>
+    </section>
+
+    <section class="jw-beat">
+      <p class="big">1文字ずつ、<span class="accent">色を変えながら</span>でも。</p>
+      <p>出す間隔も、始まりと終わりの色も、組み合わせられる。長い文章なら、リーダーモードで一節ずつ読み進めることも。</p>
+      <p class="sub-cmd">echo "Hello" | jiwa --fade 200ms --stagger 50ms --from "#444" --to "#fff"</p>
+    </section>
+
+    <section class="jw-beat">
+      <p class="big">ターミナルじゃない所では、<span class="accent">何もしない</span>。</p>
+      <p>出力先がファイルやパイプなら、アニメーションせず入力をそのまま通す。依存ゼロ、単一バイナリ。パイプの途中に入れても、壊れない。</p>
+    </section>
+
+    <div class="jw-ctas">
+      <a class="jw-cta" href="https://crates.io/crates/jiwa" target="_blank" rel="noopener noreferrer">crates.io で手に入れる</a>
+      {% if app and app.repositoryUrl %}
+      <a class="jw-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub →</a>
+      {% endif %}
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="jw-foot">jiwa — text, emerging slowly.</p>
+  </div>
+</body>
+</html>

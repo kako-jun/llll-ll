@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+{# landing-sid-note.html — Sid Note のスタンドアロン・ランディング（#78 ロールアウト）。
+   - ティザー寄り: ヒーローそのものがベース指板。暗いステージの上に指板を大きく敷き、
+     ルート／3度／5度だけを役割の色で点灯させ、「音楽が見える」感覚を叩きつける。
+   - llll-ll の様式とは無関係に、Sid Note 自身の空気で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "Sid Note: ベース指板で音の役割を可視化" %}
+  {% set og_desc = "ベースの指板を表示して練習に使う Web アプリ。いま弾く音が曲やコードの中でどんな役割かが分かる。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>Sid Note — その音の役割が、指板で見える</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* Sid Note 自身の空気: 暗いステージに木の指板、役割の色だけが光る。枠は敷かない。 */
+    :root {
+      --sn-bg: #0d0a08;
+      --sn-stage: #171008;
+      --sn-text: #f3ead9;
+      --sn-muted: #b3a58c;
+      --sn-faint: #6f6350;
+      --sn-root: #ff5a3c;
+      --sn-third: #ffc53d;
+      --sn-fifth: #3ec6b8;
+      --sn-line: #2b2115;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(120% 60% at 50% 0%, var(--sn-stage) 0%, var(--sn-bg) 62%);
+      color: var(--sn-text);
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+    .sn-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── ヒーロー: 見出しと、指板そのもの ── */
+    .sn-hero { padding: 10vh 0 0; text-align: center; }
+    .sn-kicker {
+      margin: 0 0 20px;
+      color: var(--sn-muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.42em;
+    }
+    .sn-kicker b { color: var(--sn-text); font-weight: 700; }
+    .sn-headline {
+      margin: 0;
+      font-size: clamp(2rem, 6.4vw, 4.3rem);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+    }
+    .sn-headline .sn-root-word { color: var(--sn-root); }
+    .sn-lead {
+      margin: 22px auto 0;
+      max-width: 38em;
+      color: var(--sn-muted);
+      font-size: clamp(0.98rem, 2vw, 1.1rem);
+    }
+
+    /* ── 指板ステージ: 枠なし、ページ幅いっぱいに敷く ── */
+    .sn-board-wrap { padding: 6vh 0 0; }
+    .sn-board { display: block; width: 100%; height: auto; }
+    .sn-board .sn-note-root { filter: drop-shadow(0 0 14px rgba(255, 90, 60, 0.85)); }
+    .sn-board .sn-note-third { filter: drop-shadow(0 0 14px rgba(255, 197, 61, 0.8)); }
+    .sn-board .sn-note-fifth { filter: drop-shadow(0 0 14px rgba(62, 198, 184, 0.8)); }
+    .sn-board text {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      font-weight: 800;
+    }
+
+    /* ── 役割の凡例: 特大の文字で ── */
+    .sn-roles {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: clamp(28px, 7vw, 96px);
+      padding: 5vh 0 7vh;
+      text-align: center;
+    }
+    .sn-role .sn-role-name {
+      display: block;
+      font-size: clamp(2.6rem, 8vw, 5.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .sn-role .sn-role-note { display: block; color: var(--sn-muted); font-size: 1rem; margin-top: 6px; }
+    .sn-role.root .sn-role-name { color: var(--sn-root); }
+    .sn-role.third .sn-role-name { color: var(--sn-third); }
+    .sn-role.fifth .sn-role-name { color: var(--sn-fifth); }
+
+    /* ── はじめかた: 3手順を大きく一列 ── */
+    .sn-howto { border-top: 1px solid var(--sn-line); padding: 6vh 0; text-align: center; }
+    .sn-howto-title { margin: 0 0 26px; font-size: 1rem; color: var(--sn-muted); letter-spacing: 0.3em; }
+    .sn-steps {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
+      gap: 14px clamp(16px, 3.5vw, 36px);
+      font-size: clamp(1.3rem, 3.6vw, 2.1rem);
+      font-weight: 800;
+      line-height: 1.5;
+    }
+    .sn-steps .arrow { color: var(--sn-faint); font-weight: 400; }
+    .sn-steps .see { color: var(--sn-root); }
+
+    /* ── 短いビート2つ ── */
+    .sn-beat { padding: 5vh 0; border-top: 1px solid var(--sn-line); }
+    .sn-beat .big {
+      margin: 0 0 12px;
+      font-size: clamp(1.5rem, 4.2vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.55;
+    }
+    .sn-beat p { margin: 0; color: var(--sn-muted); max-width: 42em; }
+    .sn-beat .whisper { margin-top: 14px; color: var(--sn-faint); font-size: 0.9rem; }
+
+    /* ── CTA ── */
+    .sn-ctas { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; padding: 2vh 0 9vh; }
+    .sn-cta {
+      display: inline-block; text-decoration: none;
+      background: var(--sn-root); color: #fff7f2;
+      padding: 16px 38px; font-weight: 800; font-size: 1.15rem;
+      border-radius: 999px;
+      box-shadow: 0 0 32px rgba(255, 90, 60, 0.35);
+    }
+    .sn-cta:hover { background: #ff6d52; }
+    .sn-cta-link { color: var(--sn-muted); text-decoration: none; font-size: 1.02rem; }
+    .sn-cta-link:hover { color: var(--sn-text); text-decoration: underline; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid var(--sn-line); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    .app-detail .app-desc { color: var(--sn-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--sn-muted); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--sn-third); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--sn-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .sn-foot { color: var(--sn-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="sn-inner">
+    <header class="sn-hero">
+      <p class="sn-kicker"><b>Sid Note</b> — ベース指板ノート</p>
+      <h2 class="sn-headline">その音が、曲の中で<br />何をしているか。</h2>
+      <p class="sn-lead">押さえた場所ではなく、役割で見る。Sid Note はベースの指板を描いて、いまの音がコードの中でルートなのか、3度なのか、5度なのかを、その場で光らせます。</p>
+    </header>
+
+    <div class="sn-board-wrap" aria-hidden="true">
+      <svg class="sn-board" viewBox="0 0 760 330" role="img" aria-label="ルート、3度、5度が点灯したベース指板の図">
+        <defs>
+          <linearGradient id="sn-wood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4a2f1b" />
+            <stop offset="0.5" stop-color="#5d3b21" />
+            <stop offset="1" stop-color="#3c2614" />
+          </linearGradient>
+        </defs>
+        <!-- 指板 -->
+        <rect x="70" y="34" width="640" height="262" rx="10" fill="url(#sn-wood)" />
+        <!-- ナット -->
+        <rect x="70" y="34" width="9" height="262" fill="#e8dcc3" />
+        <!-- フレット -->
+        <g stroke-width="3" opacity="0.75">
+          <line x1="132" y1="34" x2="132" y2="296" stroke="#c9b892" />
+          <line x1="190" y1="34" x2="190" y2="296" stroke="#c9b892" />
+          <line x1="245" y1="34" x2="245" y2="296" stroke="#c9b892" />
+          <line x1="297" y1="34" x2="297" y2="296" stroke="#c9b892" />
+          <line x1="346" y1="34" x2="346" y2="296" stroke="#c9b892" />
+          <line x1="392" y1="34" x2="392" y2="296" stroke="#c9b892" />
+          <line x1="436" y1="34" x2="436" y2="296" stroke="#c9b892" />
+          <line x1="477" y1="34" x2="477" y2="296" stroke="#c9b892" />
+          <line x1="516" y1="34" x2="516" y2="296" stroke="#c9b892" />
+          <line x1="553" y1="34" x2="553" y2="296" stroke="#c9b892" />
+          <line x1="587" y1="34" x2="587" y2="296" stroke="#c9b892" />
+          <line x1="620" y1="34" x2="620" y2="296" stroke="#c9b892" />
+        </g>
+        <!-- ポジションマーク -->
+        <g fill="#e8dcc3" opacity="0.5">
+          <circle cx="218" cy="165" r="7" />
+          <circle cx="322" cy="165" r="7" />
+          <circle cx="414" cy="165" r="7" />
+          <circle cx="497" cy="165" r="7" />
+          <circle cx="604" cy="100" r="7" />
+          <circle cx="604" cy="230" r="7" />
+        </g>
+        <!-- 弦（上から G D A E） -->
+        <g stroke="#d8d2c4">
+          <line x1="70" y1="70" x2="710" y2="70" stroke-width="3" />
+          <line x1="70" y1="130" x2="710" y2="130" stroke-width="4" />
+          <line x1="70" y1="190" x2="710" y2="190" stroke-width="5" />
+          <line x1="70" y1="250" x2="710" y2="250" stroke-width="6" />
+        </g>
+        <g fill="#b3a58c" font-size="17">
+          <text x="34" y="77">G</text>
+          <text x="34" y="137">D</text>
+          <text x="34" y="197">A</text>
+          <text x="34" y="257">E</text>
+        </g>
+        <!-- 点灯する音: C のコードを押さえた形 -->
+        <g class="sn-note-fifth">
+          <circle cx="218" cy="250" r="24" fill="#3ec6b8" />
+          <text x="218" y="258" font-size="21" fill="#062a26" text-anchor="middle">G</text>
+        </g>
+        <g class="sn-note-root">
+          <circle cx="218" cy="190" r="26" fill="#ff5a3c" />
+          <text x="218" y="198" font-size="22" fill="#fff7f2" text-anchor="middle">C</text>
+        </g>
+        <g class="sn-note-third">
+          <circle cx="161" cy="130" r="24" fill="#ffc53d" />
+          <text x="161" y="138" font-size="21" fill="#33270a" text-anchor="middle">E</text>
+        </g>
+        <g class="sn-note-root">
+          <circle cx="322" cy="70" r="26" fill="#ff5a3c" />
+          <text x="322" y="78" font-size="22" fill="#fff7f2" text-anchor="middle">C</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="sn-roles" aria-label="音の役割">
+      <div class="sn-role root">
+        <span class="sn-role-name">ルート</span>
+        <span class="sn-role-note">C — コードの土台</span>
+      </div>
+      <div class="sn-role third">
+        <span class="sn-role-name">3度</span>
+        <span class="sn-role-note">E — 明るさを決める音</span>
+      </div>
+      <div class="sn-role fifth">
+        <span class="sn-role-name">5度</span>
+        <span class="sn-role-note">G — 土台を支える音</span>
+      </div>
+    </div>
+
+    <section class="sn-howto" aria-label="はじめかた">
+      <p class="sn-howto-title">はじめかた</p>
+      <div class="sn-steps">
+        <span>開く</span>
+        <span class="arrow" aria-hidden="true">→</span>
+        <span>コードを選ぶ</span>
+        <span class="arrow" aria-hidden="true">→</span>
+        <span class="see">指板で役割を見る</span>
+      </div>
+    </section>
+
+    <section class="sn-beat">
+      <p class="big">TAB 譜には、書けないものがある。</p>
+      <p>どの指で押さえるか、どの弦をミュートするか。Sid Note の指板には、運指の候補もミュートも載ります。数字の並びではなく、指板そのものの絵で練習できます。</p>
+    </section>
+
+    <section class="sn-beat">
+      <p class="big">気づいた指板は、画像にして残せる。</p>
+      <p>「このコード、こう押さえるのか」が見えた瞬間を、指板ごと画像で書き出して共有できます。ベース専用、インストール不要、ブラウザでそのまま開きます。</p>
+      <p class="whisper">五度圏のビューや練習モードも、奥の方にあります。</p>
+    </section>
+
+    <div class="sn-ctas">
+      {% if app and app.demoUrl %}
+      <a class="sn-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">指板を開く</a>
+      {% endif %}
+      {% if app and app.repositoryUrl %}
+      <a class="sn-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る →</a>
+      {% endif %}
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="sn-foot">Sid Note — 音は、指板の上で見える。</p>
+  </div>
+</body>
+</html>

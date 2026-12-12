@@ -168,6 +168,7 @@ if (typeof module !== "undefined" && module.exports) {
   // あれば、そのページはアプリ固有デザインの独立ページなので、ボタンは別タブで開く。
   // 判定はマーカーだけに寄せる（アプリ名の直書きはしない）。
   // ランディング共通化（#78）: 自前が無くても .app-landing-ref のリンクがあれば、統合先ページを飛び先にする。
+  // 統合先がスタンドアロン・テンプレの場合は参照アンカーの data-standalone-target が印になり、別タブで開く。
   function updateLandingButton(doc, href) {
     if (!landingBtn) return;
     const standalone = doc.querySelector('meta[name="x-standalone-landing"]');
@@ -186,6 +187,15 @@ if (typeof module !== "undefined" && module.exports) {
     const refLink = doc.querySelector(".app-landing-ref a[href]");
     if (refLink) {
       landingBtn.setAttribute("href", refLink.getAttribute("href"));
+      // 統合先がスタンドアロン・ランディング（独立ページ）の場合は、参照アンカーの
+      // data-standalone-target を印に別タブで開く（判定はマーカーのみ・アプリ名の直書きなし）。
+      if (refLink.hasAttribute("data-standalone-target")) {
+        landingBtn.setAttribute("target", "_blank");
+        landingBtn.setAttribute("rel", "noopener");
+      } else {
+        landingBtn.removeAttribute("target");
+        landingBtn.removeAttribute("rel");
+      }
       landingBtn.hidden = false;
     } else {
       hideLandingButton();

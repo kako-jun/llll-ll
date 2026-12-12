@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+{# landing-agasteer.html — agasteer のスタンドアロン・ランディング（#78 ロールアウト）。
+   - 紙とインクの静かな書き手の道具として売る: 生成り色の紙面に明朝の特大見出し、
+     Markdown の記号（# や -）そのものをタイポグラフィとして置く。枠・カードは使わない。
+   - llll-ll の様式とは無関係に、agasteer 自身の空気で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "Agasteer: アイデア駆動開発と日常メモのMarkdownエディタ" %}
+  {% set og_desc = "中間サーバーを介さず GitHub と直接同期する、最もシンプルな Markdown ノートアプリ。データは常に自分の管理下に置ける。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>Agasteer — ノートは、自分の GitHub にある</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* agasteer 自身の空気: 紙とインク。生成りの紙面、明朝の大きな見出し、
+       編集者の赤鉛筆のような差し色。枠もカードも置かず、余白と文字で構成する。 */
+    :root {
+      --ag-paper: #faf7f0;
+      --ag-paper-deep: #f1ebdd;
+      --ag-ink: #2b2620;
+      --ag-muted: #7a7264;
+      --ag-faint: #c9c0ab;
+      --ag-red: #b3402e;
+      --ag-line: #ddd5c2;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--ag-paper);
+      color: var(--ag-ink);
+      font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho",
+        "Noto Serif JP", "Source Han Serif JP", serif;
+      line-height: 1.9;
+      font-size: 16px;
+    }
+    .ag-inner { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+    .ag-mono {
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", Consolas, Menlo, monospace;
+    }
+
+    /* ── ヒーロー: 紙面いっぱいに、静かな特大見出し ── */
+    .ag-hero { position: relative; padding: 13vh 0 9vh; overflow: hidden; }
+    .ag-hero-ghost {
+      position: absolute; top: 4vh; right: -0.15em;
+      font-size: clamp(10rem, 34vw, 24rem);
+      line-height: 1; color: var(--ag-paper-deep);
+      pointer-events: none; user-select: none;
+    }
+    .ag-hero-body { position: relative; }
+    .ag-appname {
+      margin: 0 0 22px;
+      font-size: 0.95rem; letter-spacing: 0.34em;
+      color: var(--ag-red);
+    }
+    .ag-headline {
+      margin: 0;
+      font-size: clamp(2.6rem, 8.4vw, 5.6rem);
+      font-weight: 600;
+      line-height: 1.32;
+      letter-spacing: 0.02em;
+    }
+    .ag-headline .mark { color: var(--ag-red); }
+    .ag-lead {
+      margin: 30px 0 0;
+      max-width: 34em;
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      color: var(--ag-ink);
+    }
+    .ag-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 38px; }
+    .ag-cta {
+      display: inline-block; text-decoration: none;
+      background: var(--ag-ink); color: var(--ag-paper);
+      padding: 15px 40px; font-size: 1.1rem; letter-spacing: 0.12em;
+    }
+    .ag-cta:hover { background: var(--ag-red); }
+    .ag-hero-note { margin: 0; color: var(--ag-muted); font-size: 0.92rem; }
+
+    /* ── 原稿の断片: Markdown そのものをタイポグラフィとして ── */
+    .ag-manuscript { padding: 4vh 0 8vh; }
+    .ag-ms {
+      margin: 0;
+      font-size: clamp(1.05rem, 2.8vw, 1.5rem);
+      line-height: 2.1;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .ag-ms .h { font-weight: 700; }
+    .ag-ms .dim { color: var(--ag-muted); }
+    .ag-ms .red { color: var(--ag-red); }
+    .ag-ms-note { margin: 18px 0 0; color: var(--ag-muted); font-size: 0.95rem; max-width: 36em; }
+
+    /* ── はじめかた: 3つだけ。罫線と数字で流す ── */
+    .ag-start { padding: 7vh 0 9vh; border-top: 1px solid var(--ag-line); }
+    .ag-h-big {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 5.4vw, 3.1rem);
+      font-weight: 600; line-height: 1.4;
+    }
+    .ag-h-big .mark { color: var(--ag-red); }
+    .ag-steps { list-style: none; margin: 26px 0 0; padding: 0; }
+    .ag-steps li {
+      display: flex; gap: clamp(18px, 4.5vw, 44px); align-items: flex-start;
+      padding: 26px 0;
+      border-top: 1px solid var(--ag-line);
+    }
+    .ag-steps li:first-child { border-top: none; }
+    .ag-step-num {
+      flex-shrink: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+      font-weight: 600; line-height: 1.1;
+      color: var(--ag-faint);
+    }
+    .ag-steps h3 { margin: 4px 0 4px; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 600; }
+    .ag-steps p { margin: 0; color: var(--ag-ink); max-width: 36em; }
+    .ag-steps .ag-mono { font-size: 0.92em; color: var(--ag-muted); }
+
+    /* ── 気分: フル幅の帯を2つだけ。大きな一言＋短い補足 ── */
+    .ag-band { padding: 72px 24px; }
+    .ag-band .band-inner { max-width: 1020px; margin: 0 auto; }
+    .ag-band h3 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 5.2vw, 3rem);
+      font-weight: 600; line-height: 1.45;
+    }
+    .ag-band p { margin: 0; font-size: clamp(1rem, 2.3vw, 1.14rem); max-width: 38em; }
+    .ag-band.ink { background: var(--ag-ink); color: var(--ag-paper); }
+    .ag-band.ink p { color: #cfc8b8; }
+    .ag-band.ink .mark { color: #e08a76; }
+    .ag-band.deep { background: var(--ag-paper-deep); }
+    .ag-band.deep .mark { color: var(--ag-red); }
+
+    /* ── 締めの CTA ── */
+    .ag-closing { padding: 10vh 24px 11vh; text-align: center; }
+    .ag-closing .big {
+      margin: 0 0 30px;
+      font-size: clamp(2rem, 6.4vw, 3.8rem);
+      font-weight: 600; line-height: 1.45;
+    }
+    .ag-closing .big .mark { color: var(--ag-red); }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid var(--ag-line); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 130px; max-height: 130px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; font-weight: 600; margin: 8px 0; line-height: 1.55; }
+    .app-detail .app-desc { color: var(--ag-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--ag-red); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--ag-ink); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--ag-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .ag-foot { color: var(--ag-muted); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; letter-spacing: 0.08em; }
+  </style>
+</head>
+<body>
+  <div class="ag-inner">
+    <header class="ag-hero">
+      <span class="ag-hero-ghost ag-mono" aria-hidden="true">#</span>
+      <div class="ag-hero-body">
+        <p class="ag-appname ag-mono">AGASTEER</p>
+        <h2 class="ag-headline">ノートは、<br />自分の <span class="mark">GitHub</span> にある。</h2>
+        <p class="ag-lead">書いた言葉は、誰かのサーバーではなく、あなたのリポジトリへ。Agasteer はブラウザから GitHub に直接つながる、静かな Markdown ノートです。</p>
+        <div class="ag-cta-row">
+          {% if app and app.demoUrl %}
+          <a class="ag-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">開く</a>
+          {% endif %}
+          <p class="ag-hero-note">インストール不要 ・ アカウント登録も不要（GitHub だけ）</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="ag-manuscript" aria-label="ノートの姿">
+      <pre class="ag-ms ag-mono"><span class="h"># 今日のメモ</span>
+<span class="dim">思いついたことを、そのまま書く。</span>
+<span class="dim">- 独自形式じゃない、ただの</span> <span class="red">.md</span> <span class="dim">ファイル</span>
+<span class="dim">- 保存先は、いつも自分のリポジトリ</span></pre>
+      <p class="ag-ms-note">特別な形式はありません。書いたものは標準の Markdown ファイルそのもの。VS Code で開くことも、ほかの道具に渡すことも、そのままできます。</p>
+    </section>
+
+    <section class="ag-start">
+      <h2 class="ag-h-big">はじめかたは、<span class="mark">3つだけ。</span></h2>
+      <ol class="ag-steps">
+        <li>
+          <span class="ag-step-num">1</span>
+          <div>
+            <h3>開く</h3>
+            <p>サイトを開くだけ。インストールもアカウント登録もいりません。ブラウザですぐ書き始められます。</p>
+          </div>
+        </li>
+        <li>
+          <span class="ag-step-num">2</span>
+          <div>
+            <h3>自分のリポジトリとつなぐ</h3>
+            <p>GitHub にノート用のリポジトリを Private で作り、トークンを発行。設定に <span class="ag-mono">https://github.com/ユーザー名/リポジトリ名</span> とトークンを入れて「テスト接続」で確認します。</p>
+          </div>
+        </li>
+        <li>
+          <span class="ag-step-num">3</span>
+          <div>
+            <h3>書く</h3>
+            <p>フォルダとリーフを作って、あとは書くだけ。保存は GitHub へ直接届きます。</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="ag-band ink">
+    <div class="band-inner">
+      <h3>間に、<span class="mark">誰もいない。</span></h3>
+      <p>Agasteer には中間サーバーがありません。ブラウザが GitHub API と直接やりとりして、あなたのリポジトリに保存する。言葉の置き場所は、最初から最後まであなたの管理下です。</p>
+    </div>
+  </section>
+
+  <section class="ag-band deep">
+    <div class="band-inner">
+      <h3>どの端末から書いても、<span class="mark">そろう。</span></h3>
+      <p>開くたびに必ず Pull して、リポジトリを正本に。複数デバイスの編集は独自のマージで安全にそろいます。PC では Vim モードでキーボードだけ、スマホではタッチで——書く場所を選ばないノートです。</p>
+    </div>
+  </section>
+
+  <section class="ag-closing">
+    <p class="big">あなたの言葉は、<br /><span class="mark">あなたの場所</span>へ。</p>
+    {% if app and app.demoUrl %}
+    <a class="ag-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">開く</a>
+    {% endif %}
+  </section>
+
+  <div class="ag-inner">
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="ag-foot">Agasteer — 言葉は、自分の場所に。</p>
+  </div>
+</body>
+</html>

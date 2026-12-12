@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+{# landing-lawkit.html — lawkit のスタンドアロン・ランディング（#78 ロールアウト）。
+   - ティザー寄り: ヒーローはベンフォード分布そのもの。9本の巨大な棒が
+     30%→5%へ降りていく中に、1本だけ赤くはみ出す異常な棒と CRITICAL の判子。
+   - llll-ll の様式とは無関係に、法医学ラボの静けさで自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "lawkit: 統計法則でデータの不正・異常を見抜く" %}
+  {% set og_desc = "ベンフォードの法則で、データに潜む不正や異常を見抜く CLI。ASCII チャートとリスク判定で、数字の嘘をその場で暴く。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>lawkit — 数字の嘘は、分布に出る</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* lawkit 自身の空気: 白い検査室。墨の棒、赤い判子、それ以外は静かに。 */
+    :root {
+      --lk-bg: #f7f5f0;
+      --lk-ink: #16181d;
+      --lk-text: #23262d;
+      --lk-muted: #6d7078;
+      --lk-faint: #b9bcc2;
+      --lk-red: #c2271b;
+      --lk-line: #ddd9d0;
+      --lk-mono: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", Consolas, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--lk-bg);
+      color: var(--lk-text);
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+    .lk-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .lk-mono { font-family: var(--lk-mono); }
+
+    /* ── ヒーロー: 分布そのものが主役 ── */
+    .lk-hero { padding: 10vh 0 0; }
+    .lk-kicker {
+      font-family: var(--lk-mono);
+      color: var(--lk-muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.14em;
+      margin: 0 0 20px;
+    }
+    .lk-kicker b { color: var(--lk-ink); font-weight: 700; }
+    .lk-headline {
+      margin: 0;
+      font-size: clamp(2.4rem, 7.5vw, 4.6rem);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+      color: var(--lk-ink);
+    }
+    .lk-headline .lk-red { color: var(--lk-red); }
+    .lk-lead {
+      color: var(--lk-muted);
+      margin: 22px 0 0;
+      max-width: 38em;
+      font-size: clamp(0.98rem, 2vw, 1.1rem);
+    }
+
+    /* ベンフォードの棒: 1が30%、9が5%。7だけが赤く、曲線からはみ出す。 */
+    .lk-chart { position: relative; margin: 7vh 0 0; }
+    .lk-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(6px, 1.6vw, 18px);
+      height: clamp(220px, 42vh, 380px);
+      border-bottom: 2px solid var(--lk-ink);
+    }
+    .lk-bar {
+      flex: 1;
+      background: var(--lk-ink);
+      position: relative;
+      min-width: 0;
+    }
+    .lk-bar .lk-pct {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: -1.9em;
+      font-family: var(--lk-mono);
+      font-size: clamp(0.62rem, 1.5vw, 0.85rem);
+      color: var(--lk-muted);
+      white-space: nowrap;
+    }
+    .lk-bar.lk-bad { background: var(--lk-red); }
+    .lk-bar.lk-bad .lk-pct { color: var(--lk-red); font-weight: 700; }
+    .lk-digits {
+      display: flex;
+      gap: clamp(6px, 1.6vw, 18px);
+      margin-top: 10px;
+    }
+    .lk-digits span {
+      flex: 1;
+      text-align: center;
+      font-family: var(--lk-mono);
+      font-size: clamp(1rem, 2.6vw, 1.5rem);
+      font-weight: 700;
+      color: var(--lk-ink);
+    }
+    .lk-digits span.lk-bad { color: var(--lk-red); }
+    .lk-stamp {
+      position: absolute;
+      right: clamp(2%, 6vw, 9%);
+      top: 6%;
+      font-family: var(--lk-mono);
+      color: var(--lk-red);
+      border: 3px solid var(--lk-red);
+      border-radius: 4px;
+      padding: 2px 14px 4px;
+      font-size: clamp(1.1rem, 3.4vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      transform: rotate(-9deg);
+      opacity: 0.92;
+    }
+    .lk-chart-note {
+      color: var(--lk-muted);
+      font-size: 0.88rem;
+      margin: 16px 0 0;
+    }
+    .lk-chart-note .lk-mono { color: var(--lk-red); }
+
+    /* ── インストールと実行: 大きな打鍵行 ── */
+    .lk-run { padding: 8vh 0 2vh; }
+    .lk-cmd {
+      font-family: var(--lk-mono);
+      margin: 0 0 10px;
+      font-size: clamp(1.3rem, 4.2vw, 2.2rem);
+      font-weight: 700;
+      color: var(--lk-ink);
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    .lk-cmd::before { content: "$ "; color: var(--lk-faint); }
+    .lk-cmd .lk-file { color: var(--lk-red); }
+    .lk-run-note { color: var(--lk-muted); font-size: 0.95rem; margin: 16px 0 0; max-width: 40em; }
+
+    /* ── ビート1: 判定は、その場で ── */
+    .lk-verdicts { padding: 7vh 0 0; }
+    .lk-verdicts .lk-big {
+      font-size: clamp(1.5rem, 4vw, 2.3rem);
+      font-weight: 800;
+      line-height: 1.55;
+      color: var(--lk-ink);
+      margin: 0 0 16px;
+    }
+    .lk-levels {
+      font-family: var(--lk-mono);
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin: 0 0 16px;
+      color: var(--lk-faint);
+    }
+    .lk-levels .lk-l1 { color: #7a828e; }
+    .lk-levels .lk-l2 { color: #b07d1e; }
+    .lk-levels .lk-l3 { color: #d3542a; }
+    .lk-levels .lk-l4 { color: var(--lk-red); }
+    .lk-verdicts p { color: var(--lk-muted); margin: 0; max-width: 42em; }
+
+    /* ── ビート2: 静かな一行 ── */
+    .lk-laws { padding: 6vh 0 0; }
+    .lk-laws p {
+      color: var(--lk-muted);
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      margin: 0;
+      max-width: 42em;
+    }
+    .lk-laws .lk-mono { color: var(--lk-text); }
+
+    /* ── CTA ── */
+    .lk-ctas { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; padding: 6vh 0 9vh; }
+    .lk-cta {
+      display: inline-block; text-decoration: none;
+      background: var(--lk-ink); color: var(--lk-bg);
+      padding: 15px 32px; font-weight: 700; font-size: 1.05rem;
+    }
+    .lk-cta:hover { background: var(--lk-red); }
+    .lk-cta-link { color: var(--lk-red); text-decoration: none; font-size: 1.05rem; font-family: var(--lk-mono); }
+    .lk-cta-link:hover { text-decoration: underline; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid var(--lk-line); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    .app-detail .app-desc { color: var(--lk-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--lk-muted); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--lk-red); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--lk-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .lk-foot { color: var(--lk-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; font-family: var(--lk-mono); }
+  </style>
+</head>
+<body>
+  <div class="lk-inner">
+    <header class="lk-hero">
+      <p class="lk-kicker"><b>lawkit</b> — BENFORD'S LAW, AS A CLI</p>
+      <h2 class="lk-headline">数字の嘘は、<span class="lk-red">分布</span>に出る。</h2>
+      <p class="lk-lead">自然な数字の先頭は、1が3割、9は5%しか現れない。そこから外れたデータには、理由がある。lawkit はその「外れ方」を測る道具です。</p>
+
+      <div class="lk-chart" aria-label="ベンフォードの法則の分布。先頭数字1が30.1%、9が4.6%。ただし7だけが異常に多い">
+        <div class="lk-stamp" aria-hidden="true">CRITICAL</div>
+        <div class="lk-bars" aria-hidden="true">
+          <div class="lk-bar" style="height:100%"><span class="lk-pct">30.1%</span></div>
+          <div class="lk-bar" style="height:58%"><span class="lk-pct">17.6%</span></div>
+          <div class="lk-bar" style="height:42%"><span class="lk-pct">12.5%</span></div>
+          <div class="lk-bar" style="height:32%"><span class="lk-pct">9.7%</span></div>
+          <div class="lk-bar" style="height:26%"><span class="lk-pct">7.9%</span></div>
+          <div class="lk-bar" style="height:22%"><span class="lk-pct">6.7%</span></div>
+          <div class="lk-bar lk-bad" style="height:44%"><span class="lk-pct">13.2%</span></div>
+          <div class="lk-bar" style="height:17%"><span class="lk-pct">5.1%</span></div>
+          <div class="lk-bar" style="height:15%"><span class="lk-pct">4.6%</span></div>
+        </div>
+        <div class="lk-digits" aria-hidden="true">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span class="lk-bad">7</span><span>8</span><span>9</span>
+        </div>
+        <p class="lk-chart-note">先頭数字の分布（ベンフォードの法則）。<span class="lk-mono">7</span> だけが、あるべき高さの倍近くある——こういう数字が、改ざんの入口です。</p>
+      </div>
+    </header>
+
+    <section class="lk-run" aria-label="インストールと実行">
+      <p class="lk-cmd">cargo install lawkit</p>
+      <p class="lk-cmd">lawkit benf <span class="lk-file">financial_data.csv</span></p>
+      <p class="lk-run-note">調べたい CSV を渡すだけ。分布は ASCII チャートで描かれ、判定まで一気に出ます。会計の不正検知、選挙データの異常、売上の偏り——数字が集まる所ならどこでも。</p>
+    </section>
+
+    <section class="lk-verdicts" aria-label="リスク判定">
+      <p class="lk-big">結果は、感想ではなく判定で返る。</p>
+      <p class="lk-levels"><span class="lk-l1">LOW</span> / <span class="lk-l2">MEDIUM</span> / <span class="lk-l3">HIGH</span> / <span class="lk-l4">CRITICAL</span></p>
+      <p>HIGH で終了コード 10、CRITICAL で 11。だから CI に組み込めば、怪しいデータはパイプラインの時点で止まります。出力は JSON や CSV にも切り替えられます。</p>
+    </section>
+
+    <section class="lk-laws">
+      <p>法則はベンフォードだけではありません。<span class="lk-mono">pareto / zipf / normal / poisson</span> —— 偏りも、順位も、外れ値も、同じ形のコマンドで測れます。</p>
+    </section>
+
+    <div class="lk-ctas">
+      {% if app and app.repositoryUrl %}
+      <a class="lk-cta" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る</a>
+      {% endif %}
+      <a class="lk-cta-link" href="https://crates.io/crates/lawkit" target="_blank" rel="noopener noreferrer">crates.io →</a>
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="lk-foot">lawkit — numbers don't lie. distributions confess.</p>
+  </div>
+</body>
+</html>

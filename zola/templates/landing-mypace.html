@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+{# landing-mypace.html — MY PACE のスタンドアロン・ランディング（#78）。
+   - ティザー寄り: 日曜の朝みたいな、ゆったりした空気そのもので売る。
+     枠もカードも置かず、クリーム色の余白と特大のやさしい文字、
+     ほんのり光る星（ステラ）だけで構成する。タイムラインの再現はしない。
+   - llll-ll の様式とは無関係に、MY PACE 自身の色（金色の星・やわらかな青）で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "MY PACE: マイペースでいいミディアムレアSNS" %}
+  {% set og_desc = "インストールも登録も不要で、ブラウザで開くだけで使える、急がなくていいSNS。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>MY PACE — 急がなくていい、SNS</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* MY PACE 自身の空気: あったかいクリーム色、やわらかな青、金色の星。
+       枠は置かない。余白の広さそのものが、このSNSの速さ。 */
+    :root {
+      --mp-bg: #fdf6e9;
+      --mp-bg-soft: #fbeed3;
+      --mp-ink: #3d3830;
+      --mp-muted: #8a7d68;
+      --mp-accent: #5588aa;
+      --mp-accent-deep: #3f6d8c;
+      --mp-star: #e8b700;
+      --mp-star-soft: #f6d860;
+      --mp-line: #eadfc6;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: linear-gradient(180deg, var(--mp-bg) 0%, var(--mp-bg-soft) 55%, var(--mp-bg) 100%);
+      color: var(--mp-ink);
+      font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN",
+        "Noto Sans JP", "Yu Gothic", sans-serif;
+      line-height: 1.9;
+      font-size: 16px;
+    }
+    .mp-inner { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── ヒーロー: 大きな見出しと、ひとつの星 ── */
+    .mp-hero { padding: 14vh 0 6vh; text-align: center; }
+    .mp-star {
+      display: inline-block;
+      font-size: clamp(2.6rem, 7vw, 4rem);
+      line-height: 1;
+      color: var(--mp-star);
+      text-shadow: 0 0 22px rgba(232, 183, 0, 0.55), 0 0 60px rgba(246, 216, 96, 0.45);
+      animation: mp-glow 3.6s ease-in-out infinite;
+    }
+    @keyframes mp-glow {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    .mp-appname {
+      margin: 22px 0 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      color: var(--mp-accent);
+    }
+    .mp-headline {
+      margin: 18px 0 0;
+      font-size: clamp(2.7rem, 9vw, 5.4rem);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+    }
+    .mp-lead {
+      margin: 26px auto 0;
+      max-width: 32em;
+      color: var(--mp-muted);
+      font-size: clamp(1rem, 2.4vw, 1.15rem);
+    }
+
+    /* ── はじめかた: 3行だけ。箱には入れない ── */
+    .mp-howto { padding: 6vh 0; text-align: center; }
+    .mp-howto h2 {
+      margin: 0 0 30px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: var(--mp-accent);
+    }
+    .mp-steps { list-style: none; margin: 0; padding: 0; }
+    .mp-steps li {
+      font-size: clamp(1.15rem, 3.4vw, 1.6rem);
+      font-weight: 700;
+      line-height: 1.6;
+      padding: 10px 0;
+    }
+    .mp-steps .num { color: var(--mp-star); margin-right: 0.5em; }
+    .mp-steps .sub {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 400;
+      color: var(--mp-muted);
+    }
+
+    /* ── 2つの短いビート ── */
+    .mp-beat { padding: 7vh 0; text-align: center; }
+    .mp-beat .big {
+      margin: 0 0 14px;
+      font-size: clamp(1.6rem, 5vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.5;
+    }
+    .mp-beat .big .star { color: var(--mp-star); }
+    .mp-beat p { margin: 0 auto; max-width: 34em; color: var(--mp-muted); }
+    .mp-beat .whisper { margin-top: 12px; font-size: 0.9rem; color: var(--mp-muted); opacity: 0.85; }
+
+    /* ── CTA ── */
+    .mp-ctas { text-align: center; padding: 4vh 0 10vh; }
+    .mp-cta {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--mp-accent);
+      color: #fff;
+      border-radius: 999px;
+      padding: 16px 44px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+      box-shadow: 0 10px 26px rgba(85, 136, 170, 0.35);
+    }
+    .mp-cta:hover { background: var(--mp-accent-deep); }
+    .mp-cta-note { margin: 16px 0 0; color: var(--mp-muted); font-size: 0.9rem; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid var(--mp-line); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    .app-detail .app-desc { color: var(--mp-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--mp-muted); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--mp-accent-deep); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--mp-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .mp-foot { color: var(--mp-muted); font-size: 0.85rem; text-align: center; padding: 18px 0 48px; margin: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mp-star { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mp-inner">
+    <header class="mp-hero">
+      <span class="mp-star" aria-hidden="true">★</span>
+      <p class="mp-appname">MY PACE</p>
+      <h2 class="mp-headline">急がなくていい、<br />SNS。</h2>
+      <p class="mp-lead">通知に追われない。バズらなくていい。<br />自分のペースで書いて、誰かの言葉に、そっと星を置く。</p>
+    </header>
+
+    <section class="mp-howto" aria-label="はじめかた">
+      <h2>はじめかた</h2>
+      <ol class="mp-steps">
+        <li><span class="num">1</span>開くだけで、アカウントができる<span class="sub">インストールも、登録フォームもありません</span></li>
+        <li><span class="num">2</span>書きたいときに、書く<span class="sub">短くても、たまにでも</span></li>
+        <li><span class="num">3</span>気持ちは、星で返す<span class="sub">言葉が浮かばない日は、それで十分</span></li>
+      </ol>
+    </section>
+
+    <section class="mp-beat">
+      <p class="big">鍵は、あなたのブラウザの中だけ。</p>
+      <p>アカウントは、開いたその場でそっと作られます。特定の会社のサーバーに依存しないので、誰かの都合で場所がなくなることもありません。</p>
+    </section>
+
+    <section class="mp-beat">
+      <p class="big">「いいね」の代わりに、<span class="star">星</span>をひとつ。</p>
+      <p>星（ステラ）は、静かなリアクション。数字を競うためじゃなく、「読んだよ」の合図です。</p>
+      <p class="whisper">たまには、お絵かきや21秒の声で伝える日も。</p>
+    </section>
+
+    <div class="mp-ctas">
+      {% if app and app.demoUrl %}
+      <a class="mp-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">開いてみる</a>
+      {% else %}
+      <a class="mp-cta" href="https://mypace.llll-ll.com" target="_blank" rel="noopener noreferrer">開いてみる</a>
+      {% endif %}
+      <p class="mp-cta-note">開いた瞬間から、もう参加しています。</p>
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="mp-foot">MY PACE — あなたのペースを、待っています。</p>
+  </div>
+</body>
+</html>

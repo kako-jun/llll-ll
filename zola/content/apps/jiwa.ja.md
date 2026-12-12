@@ -1,7 +1,7 @@
 +++
 title = "jiwa: ターミナル文字をじわじわ浮かび上がらせる"
 path = "ja/apps/jiwa"
-template = "app.html"
+template = "landing-jiwa.html"
 
 [extra]
 app_id = "jiwa"

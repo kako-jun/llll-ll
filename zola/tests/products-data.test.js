@@ -84,11 +84,13 @@ describe("products.json", () => {
 // app.html は landing[lang] があるアプリ・言語だけ節を描き、ポップアップの導線ボタンも
 // 描画済みページに .app-landing があるかで判定する。形が崩れると節が無言で欠けるため、
 // ここで「どのアプリが持つか」「中身の形」を固定する。
+// landingTemplate（#78 サンプル）は landing の代替: ja ページ全体をアプリ固有デザインの
+// スタンドアロン・テンプレで描く2件だけが持ち、landing とは併記しない。
 describe("products.json landing (#78)", () => {
   const landingEntries = products.filter((p) => p.landing);
   const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 
-  it("自前の landing を持つのは25件だけ（第1弾4件＋第2弾5件＋第3弾5件＋第4弾5件＋第5弾7件の26件から chunkundo が landingWith で共通化され外れた）", () => {
+  it("自前の landing を持つのは23件だけ（25件から machigai-salad / diffx が landingTemplate のスタンドアロン化で外れた）", () => {
     expect(landingEntries.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
@@ -96,14 +98,12 @@ describe("products.json landing (#78)", () => {
       "avel",
       "chillout.nvim",
       "diffai",
-      "diffx",
       "ear-sky",
       "gitpp",
       "hacker-noroshi",
       "hanoba",
       "jiwa",
       "lawkit",
-      "machigai-salad",
       "mypace",
       "nostalgic",
       "noun-gender",
@@ -189,7 +189,7 @@ describe("products.json landing (#78)", () => {
 
   it("landing 保持者の demoUrl 有無は固定（有り=デモ節と CTA の飛び先、無し=節も CTA も出ない）", () => {
     // demoUrl が有るアプリだけデモ節と最下部 CTA が出る（app.html の {% if app.demoUrl %}）。
-    // CLI / プラグイン系（chillout.nvim / diffai / diffx / gitpp / lawkit / riscfetch / sync-stone）は飛び先が無いので demoUrl を持たない。
+    // CLI / プラグイン系（chillout.nvim / diffai / gitpp / lawkit / riscfetch / sync-stone）は飛び先が無いので demoUrl を持たない。
     const withDemo = landingEntries
       .filter((p) => isNonEmptyString(p.demoUrl))
       .map((p) => p.id)
@@ -207,7 +207,6 @@ describe("products.json landing (#78)", () => {
       "hacker-noroshi",
       "hanoba",
       "jiwa",
-      "machigai-salad",
       "mypace",
       "nostalgic",
       "noun-gender",
@@ -221,7 +220,6 @@ describe("products.json landing (#78)", () => {
     expect(withoutDemo).toEqual([
       "chillout.nvim",
       "diffai",
-      "diffx",
       "gitpp",
       "lawkit",
       "riscfetch",
@@ -258,11 +256,34 @@ describe("products.json landing (#78)", () => {
     }
   });
 
-  it("公開済み26件は全件 landing か landingWith のどちらかで到達できる", () => {
+  // スタンドアロン・ランディング（#78 サンプル）: landingTemplate を持つアプリは
+  // ja ページだけ gen-app-pages.mjs が自前テンプレに差し替える。テンプレ実在は
+  // landing.test.js の実ビルド（テンプレ欠落で zola build が落ちる）が保証する。
+  it("landingTemplate を持つのは machigai-salad / diffx の2件だけで、landing / landingWith との併記は無い", () => {
+    const withTemplate = Object.fromEntries(
+      products
+        .filter((p) => p.landingTemplate !== undefined)
+        .map((p) => [p.id, p.landingTemplate])
+    );
+    expect(withTemplate).toEqual({
+      "machigai-salad": "landing-machigai-salad.html",
+      diffx: "landing-diffx.html",
+    });
+    for (const p of products) {
+      if (p.landingTemplate === undefined) continue;
+      expect(isNonEmptyString(p.landingTemplate), p.id).toBe(true);
+      expect(p.landing, `${p.id} landing との併記`).toBeUndefined();
+      expect(p.landingWith, `${p.id} landingWith との併記`).toBeUndefined();
+    }
+  });
+
+  it("公開済み26件は全件 landing か landingWith か landingTemplate のどれかで到達できる", () => {
     expect(released).toHaveLength(26);
-    expect(released.every((p) => p.landing || p.landingWith)).toBe(true);
+    expect(
+      released.every((p) => p.landing || p.landingWith || p.landingTemplate)
+    ).toBe(true);
     const reachable = released
-      .filter((p) => p.landing || p.landingWith)
+      .filter((p) => p.landing || p.landingWith || p.landingTemplate)
       .map((p) => p.id)
       .sort();
     expect(reachable).toEqual([
@@ -297,7 +318,9 @@ describe("products.json landing (#78)", () => {
 
   it("demoUrl だけを持って landing の無いアプリはもう無い（#78 完走状態）", () => {
     expect(
-      products.filter((p) => p.demoUrl && !p.landing && !p.landingWith)
+      products.filter(
+        (p) => p.demoUrl && !p.landing && !p.landingWith && !p.landingTemplate
+      )
     ).toEqual([]);
   });
 
@@ -363,10 +386,11 @@ describe("products.json landing (#78)", () => {
     expect(byId("sync-stone").demoUrl).toBeUndefined();
   });
 
-  it("diffx は landing を持ちながらも images / articles の素材を保持し、demoUrl は持たない", () => {
+  it("diffx は landingTemplate を持ち（landing は持たず）images / articles の素材を保持し、demoUrl は持たない", () => {
     const diffx = products.find((p) => p.id === "diffx");
     expect(diffx).toBeTruthy();
-    expect(diffx.landing).toBeTruthy();
+    expect(diffx.landing).toBeUndefined();
+    expect(diffx.landingTemplate).toBe("landing-diffx.html");
     expect(diffx.demoUrl).toBeUndefined();
     // ヒーロー画像は1件だけ残る。
     expect(diffx.images).toHaveLength(1);

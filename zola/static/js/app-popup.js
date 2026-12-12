@@ -153,20 +153,33 @@ if (typeof module !== "undefined" && module.exports) {
     });
   }
 
-  // ランディング導線ボタンを隠す（#78）。href も外し、残った href への誤遷移を防ぐ。
+  // ランディング導線ボタンを隠す（#78）。href も target も外し、残った属性への誤遷移を防ぐ。
   function hideLandingButton() {
     if (!landingBtn) return;
     landingBtn.hidden = true;
     landingBtn.removeAttribute("href");
+    landingBtn.removeAttribute("target");
+    landingBtn.removeAttribute("rel");
   }
 
   // 同じ取得済み文書に .app-landing があれば、そのアプリにはランディングがある（#78）。
   // ボタンの飛び先は今開いている詳細ページ自身（フルページ版）で、押せば通常遷移になる。
+  // スタンドアロン・ランディング（#78 サンプル）: 文書に meta[name="x-standalone-landing"] が
+  // あれば、そのページはアプリ固有デザインの独立ページなので、ボタンは別タブで開く。
+  // 判定はマーカーだけに寄せる（アプリ名の直書きはしない）。
   // ランディング共通化（#78）: 自前が無くても .app-landing-ref のリンクがあれば、統合先ページを飛び先にする。
   function updateLandingButton(doc, href) {
     if (!landingBtn) return;
-    if (doc.querySelector(".app-landing")) {
+    const standalone = doc.querySelector('meta[name="x-standalone-landing"]');
+    if (doc.querySelector(".app-landing") || standalone) {
       landingBtn.setAttribute("href", href);
+      if (standalone) {
+        landingBtn.setAttribute("target", "_blank");
+        landingBtn.setAttribute("rel", "noopener");
+      } else {
+        landingBtn.removeAttribute("target");
+        landingBtn.removeAttribute("rel");
+      }
       landingBtn.hidden = false;
       return;
     }

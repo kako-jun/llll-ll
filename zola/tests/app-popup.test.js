@@ -307,6 +307,11 @@ describe("app-popup landing button (jsdom)", () => {
   const bothHtml = (marker, targetHref) =>
     landingHtml(marker) +
     `<section class="panel app-landing-ref"><p><a href="${targetHref}">landing target</a></p></section>`;
+  // スタンドアロン・ランディング（#78 サンプル）のフィクスチャ: .app-landing は無く、
+  // head に meta[name="x-standalone-landing"] を持つ独立ページ（.app-detail は内包する）。
+  const standaloneHtml = (marker) =>
+    `<!DOCTYPE html><html><head><meta name="x-standalone-landing" content="1"></head>` +
+    `<body><main class="app-detail"><h1>${marker}</h1></main></body></html>`;
 
   // [href, ランディング有無]。カードリンクとして DOM に並べる。
   const CARDS = [
@@ -318,6 +323,8 @@ describe("app-popup landing button (jsdom)", () => {
     ["/ja/apps/hanoba/", true],
     ["/ja/apps/3min/", true],
     ["/ja/apps/chillout.nvim/", true],
+    ["/ja/apps/machigai-salad/", false],
+    ["/ja/apps/diffx/", false],
     ["/ja/apps/chunkundo/", false],
     ["/zh/apps/chunkundo/", false],
     ["/apps/sasso/", true],
@@ -342,6 +349,9 @@ describe("app-popup landing button (jsdom)", () => {
     "/zh/apps/chunkundo/",
     "/zh/apps/chillout.nvim/"
   );
+  // スタンドアロン2件はマーカー付きフィクスチャで上書きする。
+  FIXTURES["/ja/apps/machigai-salad/"] = standaloneHtml("/ja/apps/machigai-salad/");
+  FIXTURES["/ja/apps/diffx/"] = standaloneHtml("/ja/apps/diffx/");
 
   function okResponse(html) {
     return { ok: true, text: () => Promise.resolve(html) };
@@ -633,6 +643,47 @@ describe("app-popup landing button (jsdom)", () => {
     const btn = landingBtn();
     expect(btn.hidden).toBe(false);
     expect(btn.getAttribute("href")).toBe("/ja/apps/lawkit/");
+  });
+
+  it("B18: スタンドアロン・ランディングのアプリを開くとボタンが出て、href は自ページで target=_blank / rel=noopener が付く", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/machigai-salad/");
+    await flush();
+    const btn = landingBtn();
+    expect(modalBody().querySelector(".app-detail")).not.toBeNull();
+    expect(btn.hidden).toBe(false);
+    expect(btn.getAttribute("href")).toBe("/ja/apps/machigai-salad/");
+    expect(btn.getAttribute("target")).toBe("_blank");
+    expect(btn.getAttribute("rel")).toContain("noopener");
+  });
+
+  it("B19: スタンドアロン → 通常ランディングへ切り替えると target / rel が外れる（別タブ指定を持ち越さない）", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/diffx/");
+    await flush();
+    expect(landingBtn().getAttribute("target")).toBe("_blank");
+
+    clickCard("/ja/apps/agasteer/");
+    await flush();
+    const btn = landingBtn();
+    expect(btn.hidden).toBe(false);
+    expect(btn.getAttribute("href")).toBe("/ja/apps/agasteer/");
+    expect(btn.getAttribute("target")).toBeNull();
+    expect(btn.getAttribute("rel")).toBeNull();
+  });
+
+  it("B20: スタンドアロン → ランディング無しへ切り替えるとボタンが隠れ、href / target が外れる", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/machigai-salad/");
+    await flush();
+    expect(landingBtn().getAttribute("target")).toBe("_blank");
+
+    clickCard("/ja/apps/orber/");
+    await flush();
+    const btn = landingBtn();
+    expect(btn.hidden).toBe(true);
+    expect(btn.getAttribute("href")).toBeNull();
+    expect(btn.getAttribute("target")).toBeNull();
   });
 
   // B9 は .modal-landing を DOM から外すため、この describe の最後に置く

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+{# landing-machigai-salad.html — 小エビの間違いサラダのスタンドアロン・ランディング（#78 サンプル）。
+   - llll-ll の btop 様式とは無関係に、このアプリ自身のデザイン（Kids Pop: 温かいクリーム地に
+     トマト/レタス/レモン/スカイ、水玉模様、太い輪郭とずらした影のボタン）で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "小エビの間違いサラダ" %}
+  {% set og_desc = "紙に印刷された間違い探しを撮るだけで、左右の絵をパタパタ切り替えて比べられるWebアプリ。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>小エビの間違いサラダ — 紙の間違い探しを、パタパタ見比べ</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* 小エビの間違いサラダ自身の色（アプリの DESIGN.md: Kids Pop）。
+       llll-ll のパレットは使わない。フラットな単色＋水玉だけ。 */
+    :root {
+      --salad-bg: #fff6d9;
+      --salad-ink: #33302b;
+      --salad-muted: #6f6355;
+      --salad-card: #ffffff;
+      --salad-border: #ffd43b;
+      --salad-tomato: #ff5d47;
+      --salad-tomato-deep: #d93a2b;
+      --salad-lemon: #ffc91f;
+      --salad-lettuce: #278539;
+      --salad-sky: #4dabf7;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background-color: var(--salad-bg);
+      /* アプリの唯一の装飾パターン: ごく薄い水玉。 */
+      background-image: radial-gradient(rgba(240, 140, 0, 0.10) 2.2px, transparent 2.6px);
+      background-size: 26px 26px;
+      color: var(--salad-ink);
+      font-family: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "M PLUS Rounded 1c",
+        "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      line-height: 1.7;
+    }
+    /* アプリと同じ4色ストライプ（単色の帯を4つ並べる。グラデーションは使わない）。 */
+    .salad-stripe { height: 8px; display: flex; }
+    .salad-stripe i { flex: 1; }
+    .salad-stripe i:nth-child(1) { background: var(--salad-tomato); }
+    .salad-stripe i:nth-child(2) { background: var(--salad-lemon); }
+    .salad-stripe i:nth-child(3) { background: var(--salad-lettuce); }
+    .salad-stripe i:nth-child(4) { background: var(--salad-sky); }
+    .salad-wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+    .salad-card {
+      background: var(--salad-card);
+      border: 3px solid var(--salad-border);
+      border-radius: 28px;
+      box-shadow: 0 6px 0 rgba(240, 140, 0, 0.18);
+      padding: 22px 20px;
+      margin-bottom: 22px;
+    }
+    /* ポップアップが抜き出す詳細フラグメント（このページでは先頭カードとして見せる）。 */
+    .app-detail .hero img {
+      max-width: 120px; max-height: 120px; object-fit: contain;
+      border-radius: 20px;
+    }
+    .app-detail h1 { font-size: 1.55rem; font-weight: 900; line-height: 1.4; margin: 10px 0 8px; }
+    .app-detail .app-desc { margin: 0 0 12px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .app-detail .app-tag {
+      border: 2px solid var(--salad-border); border-radius: 999px;
+      padding: 1px 10px; font-size: 0.8rem; color: var(--salad-muted); background: #fff3bf;
+    }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 800; }
+    .app-detail .app-links a { color: var(--salad-tomato-deep); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--salad-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .salad-mascot { width: 92px; height: 92px; animation: salad-wiggle 2.4s ease-in-out infinite; }
+    @keyframes salad-wiggle {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .salad-tagline { font-size: 1.15rem; font-weight: 800; margin: 0 0 6px; }
+    .salad-lead { margin: 0; color: var(--salad-ink); }
+    h2.salad-h {
+      font-size: 1.25rem; font-weight: 900; margin: 0 0 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    h2.salad-h::before {
+      content: ""; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--salad-tomato); flex-shrink: 0;
+    }
+    /* 長押しフリップのデモ: 押している間だけ右の絵。仕組みそのものを触って分かる形にする。 */
+    .flip-stage {
+      position: relative; border: 3px solid var(--salad-border); border-radius: 20px;
+      overflow: hidden; background: #eaf6ff; user-select: none; -webkit-user-select: none;
+      touch-action: none; cursor: pointer;
+    }
+    .flip-stage svg { display: block; width: 100%; height: auto; }
+    .flip-stage .scene-right { display: none; }
+    .flip-stage.flipped .scene-left { display: none; }
+    .flip-stage.flipped .scene-right { display: block; }
+    .flip-caption {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; font-size: 0.85rem; color: var(--salad-muted);
+    }
+    .flip-state { font-weight: 900; color: var(--salad-lettuce); }
+    .flip-stage.flipped + .flip-caption .flip-state { color: var(--salad-tomato-deep); }
+    .salad-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+    .salad-steps li { display: flex; gap: 14px; align-items: flex-start; }
+    .step-badge {
+      flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%;
+      color: #fff; font-weight: 900; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-badge.s1 { background: var(--salad-tomato-deep); }
+    .step-badge.s2 { background: var(--salad-lemon); color: var(--salad-ink); }
+    .step-badge.s3 { background: var(--salad-lettuce); }
+    .salad-steps h3 { margin: 2px 0 4px; font-size: 1.05rem; font-weight: 900; }
+    .salad-steps p { margin: 0; }
+    .salad-feats { display: flex; flex-direction: column; gap: 14px; }
+    .salad-feat h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 900; }
+    .salad-feat p { margin: 0; }
+    .salad-faq dt { font-weight: 900; margin-top: 12px; }
+    .salad-faq dt:first-child { margin-top: 0; }
+    .salad-faq dd { margin: 2px 0 0; color: var(--salad-ink); }
+    .salad-cta {
+      display: block; text-align: center; text-decoration: none;
+      background: var(--salad-tomato-deep); color: #fff;
+      font-weight: 800; font-size: 1.15rem;
+      border-radius: 999px; padding: 16px 20px;
+      box-shadow: 0 5px 0 #a82a1f;
+    }
+    .salad-cta:active { box-shadow: 0 1px 0 #a82a1f; transform: translateY(4px); }
+    .salad-foot { text-align: center; font-size: 0.8rem; color: var(--salad-muted); margin-top: 18px; }
+    @media (prefers-reduced-motion: reduce) {
+      .salad-mascot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="salad-stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="salad-wrap">
+    {% if app %}
+    <main class="app-detail salad-card">
+      <svg class="salad-mascot" viewBox="0 0 100 100" role="img" aria-label="サラダボウル">
+        <ellipse cx="50" cy="38" rx="34" ry="10" fill="#278539"/>
+        <circle cx="34" cy="30" r="9" fill="#ff5d47"/>
+        <circle cx="52" cy="26" r="8" fill="#ffc91f"/>
+        <circle cx="67" cy="31" r="8" fill="#ff5d47"/>
+        <path d="M14 44 h72 c0 20 -14 34 -36 34 c-22 0 -36 -14 -36 -34 z" fill="#4dabf7"/>
+        <path d="M14 44 h72 c0 4 -1 8 -2 11 h-68 c-1 -3 -2 -7 -2 -11 z" fill="#74c0fc"/>
+      </svg>
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      <p class="salad-tagline">紙の間違い探しを、パタパタ見比べ。</p>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+
+    <section class="salad-card">
+      <h2 class="salad-h">まず、触ってみて</h2>
+      <p class="salad-lead">このアプリの肝は「長押しでパタッと絵が替わる」こと。下の絵を長押しすると、押している間だけ右の絵に切り替わります。離すと左に戻る——間違い探しの答え合わせは、この往復でやります。</p>
+      <div style="height:14px"></div>
+      <div class="flip-stage" id="flipStage" role="button" aria-label="長押しで右の絵に切り替わるデモ" tabindex="0">
+        <svg class="scene-left" viewBox="0 0 320 180" aria-hidden="true">
+          <rect width="320" height="180" fill="#eaf6ff"/>
+          <circle cx="70" cy="60" r="22" fill="#ff5d47"/>
+          <circle cx="160" cy="110" r="26" fill="#ffc91f"/>
+          <path d="M220 40 q14 18 0 36 q-14 -18 0 -36" fill="#278539"/>
+          <rect x="238" y="112" width="44" height="30" rx="8" fill="#4dabf7"/>
+          <circle cx="96" cy="128" r="10" fill="#9775fa"/>
+        </svg>
+        <svg class="scene-right" viewBox="0 0 320 180" aria-hidden="true">
+          <rect width="320" height="180" fill="#eaf6ff"/>
+          <circle cx="70" cy="60" r="22" fill="#ff5d47"/>
+          <circle cx="160" cy="110" r="26" fill="#ffc91f"/>
+          <path d="M220 40 q14 18 0 36 q-14 -18 0 -36" fill="#278539"/>
+          <rect x="238" y="112" width="44" height="30" rx="8" fill="#4dabf7"/>
+          <circle cx="96" cy="128" r="10" fill="#9775fa"/>
+          <circle cx="282" cy="52" r="12" fill="#ff5d47"/>
+        </svg>
+      </div>
+      <div class="flip-caption">
+        <span>長押しで右の絵 / 離すと左の絵</span>
+        <span class="flip-state">いま: 左の絵</span>
+      </div>
+    </section>
+
+    <section class="salad-card">
+      <h2 class="salad-h">はじめかた</h2>
+      <ol class="salad-steps">
+        <li>
+          <span class="step-badge s1">1</span>
+          <div>
+            <h3>撮る</h3>
+            <p>新聞や雑誌、問題集の間違い探しをカメラでパチリ。アルバムの写真から選んでも大丈夫です。</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-badge s2">2</span>
+          <div>
+            <h3>角を合わせる</h3>
+            <p>紙の角は自動で見つけて、斜めに撮れていても台形補正で正面から見た形に整えます。ずれていたらドラッグでちょい調整。</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-badge s3">3</span>
+          <div>
+            <h3>長押しで比べる</h3>
+            <p>押している間だけ右の絵、離すと左の絵。パタパタ往復すると、違うところが動いて見えてきます。</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="salad-card">
+      <h2 class="salad-h">この道具の気分</h2>
+      <div class="salad-feats">
+        <div class="salad-feat">
+          <h3>絵は、外に出ない</h3>
+          <p>画像の処理はぜんぶブラウザの中だけ。撮った写真がサーバーに送られることはありません。子どもの写真でも、安心して比べられます。</p>
+        </div>
+        <div class="salad-feat">
+          <h3>ずれてても、合わせられる</h3>
+          <p>ぴったり重ならないときは、4つの角をドラッグするコーナーワープとルーペで微調整。紙が少しくしゃっとなっていても追い込めます。</p>
+        </div>
+        <div class="salad-feat">
+          <h3>比べたら、動画でシェア</h3>
+          <p>左右がクネクネ入れ替わる動画（GIF）や「おわかりいただけただろうか」動画（MP4）を作って、SNSで見せ合うこともできます。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="salad-card">
+      <h2 class="salad-h">よくある質問</h2>
+      <dl class="salad-faq">
+        <dt>写真がサーバーにアップロードされることはありますか？</dt>
+        <dd>ありません。撮影から比較まで、すべてお使いのブラウザの中で完結します。</dd>
+        <dt>印刷された間違い探し以外でも使えますか？</dt>
+        <dd>別々に用意した2枚の画像を比べるモードもあります。写真同士の「変わったところ探し」にもどうぞ。</dd>
+        <dt>お金はかかりますか？</dt>
+        <dd>無料です。開いてすぐ使えます。</dd>
+      </dl>
+    </section>
+
+    {% if app and app.demoUrl %}
+    <a class="salad-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">アプリを開く</a>
+    {% endif %}
+    <p class="salad-foot">小エビの間違いサラダ — 紙の間違い探しのための、ちいさな道具。</p>
+  </div>
+  <script>
+    // 長押しフリップのデモ: 押している間だけ .flipped（実アプリの比較画面と同じ考え方）。
+    (function () {
+      var stage = document.getElementById("flipStage");
+      if (!stage) return;
+      var label = stage.parentElement.querySelector(".flip-state");
+      function on() {
+        stage.classList.add("flipped");
+        if (label) label.textContent = "いま: 右の絵";
+      }
+      function off() {
+        stage.classList.remove("flipped");
+        if (label) label.textContent = "いま: 左の絵";
+      }
+      stage.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        on();
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (t) {
+        stage.addEventListener(t, off);
+      });
+      stage.addEventListener("keydown", function (e) {
+        if (e.key === " " || e.key === "Enter") { e.preventDefault(); on(); }
+      });
+      stage.addEventListener("keyup", off);
+      stage.addEventListener("blur", off);
+    })();
+  </script>
+</body>
+</html>

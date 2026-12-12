@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+{# landing-diffx.html — diffx のスタンドアロン・ランディング（#78 サンプル）。
+   - llll-ll の btop 様式とは無関係に、diffx 自身の空気（ターミナル、等幅フォント、
+     「うるさい行 diff が1行に静まる」体験）で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "diffx: 意味のある変更だけを表示" %}
+  {% set og_desc = "構造を理解して、本当に変わった所だけを示す意味的 diff CLI。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>diffx — 意味のある変更だけを、静かに</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* diffx 自身の空気: ターミナルの暗さと、diff の記号の色だけ。llll-ll のパレットは使わない。 */
+    :root {
+      --dx-bg: #0b0e13;
+      --dx-panel: #11151d;
+      --dx-panel2: #0e1219;
+      --dx-border: #232c3a;
+      --dx-text: #d6dee9;
+      --dx-muted: #7e8da1;
+      --dx-add: #3fb950;
+      --dx-del: #f85149;
+      --dx-mod: #d29922;
+      --dx-type: #58a6ff;
+      --dx-prompt: #8b949e;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--dx-bg);
+      color: var(--dx-text);
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", Consolas, Menlo, monospace;
+      line-height: 1.75;
+      font-size: 15px;
+    }
+    .dx-wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px 56px; }
+    .dx-hero { padding: 26px 0 6px; }
+    .dx-prompt { color: var(--dx-prompt); font-size: 0.9rem; margin: 0 0 10px; }
+    .dx-prompt b { color: var(--dx-add); font-weight: normal; }
+    .dx-title { font-size: 2.1rem; line-height: 1.3; margin: 0 0 12px; font-weight: 700; letter-spacing: 0.01em; }
+    .dx-title .quiet { color: var(--dx-mod); }
+    .dx-lead { color: var(--dx-muted); margin: 0 0 8px; max-width: 34em; }
+    /* ターミナル窓: このページの中心。うるさい diff が、1行に静まる。 */
+    .dx-term {
+      background: var(--dx-panel);
+      border: 1px solid var(--dx-border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 22px 0;
+    }
+    .dx-term-bar {
+      display: flex; align-items: center; gap: 7px;
+      padding: 9px 12px; background: var(--dx-panel2);
+      border-bottom: 1px solid var(--dx-border);
+    }
+    .dx-dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dx-dot.r { background: #3a2326; border: 1px solid var(--dx-del); }
+    .dx-dot.y { background: #38300f; border: 1px solid var(--dx-mod); }
+    .dx-dot.g { background: #14301c; border: 1px solid var(--dx-add); }
+    .dx-term-title { color: var(--dx-muted); font-size: 0.8rem; margin-left: 6px; }
+    .dx-term-body { padding: 16px 18px; overflow-x: auto; }
+    .dx-term-body pre { margin: 0; font: inherit; white-space: pre; }
+    .dx-cmd { color: var(--dx-text); }
+    .dx-cmd::before { content: "$ "; color: var(--dx-prompt); }
+    .dx-noise { opacity: 0.42; }
+    .dx-noise .del { color: var(--dx-del); text-decoration: line-through; text-decoration-thickness: 1px; }
+    .dx-noise .add { color: var(--dx-add); text-decoration: line-through; text-decoration-thickness: 1px; }
+    .dx-arrow { color: var(--dx-muted); margin: 12px 0 4px; font-size: 0.85rem; }
+    .dx-clean .mod { color: var(--dx-mod); }
+    .dx-clean .add { color: var(--dx-add); }
+    .dx-clean .del { color: var(--dx-del); }
+    .dx-clean .type { color: var(--dx-type); }
+    .dx-caret {
+      display: inline-block; width: 0.55em; height: 1.05em; vertical-align: text-bottom;
+      background: var(--dx-add); margin-left: 2px;
+      animation: dx-blink 1.1s steps(1) infinite;
+    }
+    @keyframes dx-blink { 50% { opacity: 0; } }
+    .dx-h { font-size: 1.05rem; margin: 34px 0 12px; color: var(--dx-text); }
+    .dx-h::before { content: "# "; color: var(--dx-prompt); }
+    .dx-install {
+      background: var(--dx-panel); border: 1px solid var(--dx-border); border-radius: 10px;
+      padding: 14px 18px; overflow-x: auto;
+    }
+    .dx-install pre { margin: 0; font: inherit; white-space: pre; }
+    .dx-note { color: var(--dx-muted); font-size: 0.9rem; margin: 10px 0 0; }
+    .dx-symbols { display: flex; flex-direction: column; gap: 8px; }
+    .dx-symbol {
+      display: flex; gap: 16px; align-items: baseline;
+      background: var(--dx-panel2); border: 1px solid var(--dx-border); border-radius: 10px;
+      padding: 10px 16px;
+    }
+    .dx-symbol .glyph { font-size: 1.4rem; font-weight: 700; width: 1em; text-align: center; flex-shrink: 0; }
+    .dx-symbol .glyph.add { color: var(--dx-add); }
+    .dx-symbol .glyph.del { color: var(--dx-del); }
+    .dx-symbol .glyph.mod { color: var(--dx-mod); }
+    .dx-symbol .glyph.type { color: var(--dx-type); }
+    .dx-symbol p { margin: 0; }
+    .dx-symbol p span { color: var(--dx-muted); }
+    .dx-prose { color: var(--dx-muted); max-width: 38em; }
+    .dx-prose b { color: var(--dx-text); font-weight: normal; }
+    .dx-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .dx-cta {
+      display: inline-block; text-decoration: none;
+      border: 1px solid var(--dx-add); color: var(--dx-add);
+      border-radius: 8px; padding: 10px 20px; font-weight: 700;
+    }
+    .dx-cta:hover { background: rgba(63, 185, 80, 0.12); }
+    .dx-cta.sub { border-color: var(--dx-border); color: var(--dx-text); }
+    .dx-cta.sub:hover { background: rgba(126, 141, 161, 0.12); }
+    /* ポップアップが抜き出す詳細フラグメント（このページでは末尾の端末カードとして見せる）。 */
+    .app-detail {
+      margin-top: 40px; background: var(--dx-panel2);
+      border: 1px solid var(--dx-border); border-radius: 10px; padding: 18px;
+    }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    .app-detail .app-desc { color: var(--dx-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .app-detail .app-tag { border: 1px solid var(--dx-border); border-radius: 4px; padding: 0 8px; font-size: 0.8rem; color: var(--dx-muted); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--dx-type); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--dx-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .dx-foot { color: var(--dx-muted); font-size: 0.85rem; margin-top: 26px; }
+    @media (prefers-reduced-motion: reduce) {
+      .dx-caret { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dx-wrap">
+    <header class="dx-hero">
+      <p class="dx-prompt"><b>~</b> $ diffx</p>
+      <h1 class="dx-title">意味のある変更だけを、<span class="quiet">静かに</span>。</h1>
+      <p class="dx-lead">キーの並びが変わっただけで全行が真っ赤になる——構造化データの diff は、いつも騒がしすぎる。diffx は構造そのものを比べて、本当に変わった所だけを残します。</p>
+    </header>
+
+    <div class="dx-term" aria-label="従来の diff と diffx の出力の対比">
+      <div class="dx-term-bar">
+        <span class="dx-dot r"></span><span class="dx-dot y"></span><span class="dx-dot g"></span>
+        <span class="dx-term-title">config_v1.json → config_v2.json</span>
+      </div>
+      <div class="dx-term-body">
+        <pre><span class="dx-cmd">diff config_v1.json config_v2.json</span>
+<span class="dx-noise"><span class="del">&lt; {</span>
+<span class="del">&lt;   "name": "myapp",</span>
+<span class="del">&lt;   "version": "1.0"</span>
+<span class="del">&lt; }</span>
+<span class="add">&gt; {</span>
+<span class="add">&gt;   "version": "1.1",</span>
+<span class="add">&gt;   "name": "myapp"</span>
+<span class="add">&gt; }</span></span></pre>
+        <p class="dx-arrow"># diffx なら、こうなる</p>
+        <pre><span class="dx-cmd">diffx config_v1.json config_v2.json</span>
+<span class="dx-clean"><span class="mod">~ version: "1.0" -&gt; "1.1"</span>
+<span class="add">+ features[0]: "new-feature"</span>
+<span class="del">- deprecated: "old-value"</span>
+<span class="type">! timeout: "30" -&gt; 30</span></span><span class="dx-caret" aria-hidden="true"></span></pre>
+      </div>
+    </div>
+
+    <h2 class="dx-h">入れる</h2>
+    <div class="dx-install">
+      <pre><span class="dx-cmd">cargo install diffx</span></pre>
+    </div>
+    <p class="dx-note">Rust の cargo があれば、それだけ。あとは比べたい2ファイルを渡すだけです。形式は拡張子から見分けます。</p>
+
+    <h2 class="dx-h">出てくる記号は、4つだけ</h2>
+    <div class="dx-symbols">
+      <div class="dx-symbol">
+        <span class="glyph add">+</span>
+        <p>増えたもの。<span>新しいキーや要素が、静かに足される。</span></p>
+      </div>
+      <div class="dx-symbol">
+        <span class="glyph del">−</span>
+        <p>消えたもの。<span>もう無いものは、無いとだけ分かる。</span></p>
+      </div>
+      <div class="dx-symbol">
+        <span class="glyph mod">~</span>
+        <p>変わったもの。<span>前と後を、1行に並べて見せる。</span></p>
+      </div>
+      <div class="dx-symbol">
+        <span class="glyph type">!</span>
+        <p>型ごと変わったもの。<span>文字列が数値になった、のような見落としやすい変化。</span></p>
+      </div>
+    </div>
+
+    <h2 class="dx-h">読める形</h2>
+    <p class="dx-prose">JSON / YAML / TOML / XML / INI / CSV。<b>並び順と空白は、違いに入れません。</b>設定ファイルの見直しにも、API レスポンスの比較にも、CI の中で「変わったかどうか」だけを終了コードで受け取る使い方にも。</p>
+
+    <div class="dx-ctas">
+      {% if app and app.repositoryUrl %}
+      <a class="dx-cta" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る</a>
+      {% endif %}
+      <a class="dx-cta sub" href="https://crates.io/crates/diffx" target="_blank" rel="noopener noreferrer">crates.io</a>
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="dx-foot">diffx — compares meaning, not text.</p>
+  </div>
+</body>
+</html>

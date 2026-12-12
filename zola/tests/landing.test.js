@@ -98,6 +98,14 @@ describe("ランディング共通化の汎用性（#78・ソース）", () => {
     expect(code).not.toContain("chunkundo");
     expect(code).not.toContain("chillout");
   });
+
+  it("app-popup.js のロジック（コメント除く）に machigai-salad / diffx の直書きは無い（スタンドアロン判定はマーカー汎用）", () => {
+    const code = stripJsComments(src("static/js/app-popup.js"));
+    expect(code).not.toContain("machigai");
+    expect(code).not.toContain("diffx");
+    // スタンドアロン判定は meta マーカーだけに寄せる。
+    expect(code).toContain('meta[name="x-standalone-landing"]');
+  });
 });
 
 describe("app.html のランディング節（#78・ソース）", () => {
@@ -152,6 +160,7 @@ const hasZola =
   existsSync(join(zolaRoot, "themes/avel/theme.toml"));
 
 const landingApps = products.filter((p) => p.landing && !p.draft);
+const standaloneApps = products.filter((p) => p.landingTemplate && !p.draft);
 const prefix = { en: "", ja: "ja/", zh: "zh/", es: "es/" };
 
 describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
@@ -175,7 +184,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     if (work) rmSync(work, { recursive: true, force: true });
   });
 
-  it("ja: ランディング25アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
+  it("ja: ランディング23アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
     expect(landingApps.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
@@ -183,14 +192,12 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       "avel",
       "chillout.nvim",
       "diffai",
-      "diffx",
       "ear-sky",
       "gitpp",
       "hacker-noroshi",
       "hanoba",
       "jiwa",
       "lawkit",
-      "machigai-salad",
       "mypace",
       "nostalgic",
       "noun-gender",
@@ -293,7 +300,6 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
 
   it("ja: 第3弾アプリの代表文言がスポットチェックどおり出ている", () => {
     const spotChecks = {
-      diffx: ["構造を理解する意味的 diff", "通常の diff と何が違いますか？"],
       "ear-sky": ["カラオケ字幕で再生", "登録は必要ですか？"],
       gitpp: ["10コマンドを並列実行", "push が勝手に走ることはありますか？"],
       "hacker-noroshi": ["本家 Hacker News の体験をそのままに", "閲覧にアカウントは必要ですか？"],
@@ -308,7 +314,6 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
   it("ja: 第4弾アプリの代表文言がスポットチェックどおり出ている", () => {
     const spotChecks = {
       lawkit: ["5つの統計法則を1コマンドで", "どんなデータに向いていますか？"],
-      "machigai-salad": ["画像はブラウザの外に出ない", "写真がサーバーにアップロードされることはありますか？"],
       mypace: ["Nostr プロトコル上の分散型 SNS", "秘密鍵を失くしたらどうなりますか？"],
       nostalgic: ["90年代の個人サイトを支えた5つの部品", "静的サイトでも使えますか？"],
       "noun-gender": ["8言語・4,600語以上を収録", "対応している言語と性の種類は？"],
@@ -376,12 +381,6 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
         "diffai model1.safetensors model2.safetensors --output json",
         "diffai weights1.npy weights2.npy --epsilon 0.001",
       ],
-      diffx: [
-        "cargo install diffx",
-        "diffx file1.json file2.json",
-        "diffx file1.json file2.json --output json",
-        "diffx dir1 dir2 -r",
-      ],
       gitpp: [
         "cargo install gitpp",
         'config:\n  user.name: your-name\n  user.email: your-email@example.com\nrepos:\n  - enabled: true\n    remote: git@github.com:user/repo-a.git\n    branch: main\n    group: "projects"',
@@ -410,7 +409,6 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       "anomaly2-corona-road": [],
       "ear-sky": [],
       "hacker-noroshi": [],
-      "machigai-salad": [],
       mypace: [],
       "noun-gender": [],
       "osaka-kenpo": [],
@@ -443,9 +441,6 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     );
     expect(page("ja", "noun-gender").body.textContent).toContain(
       "GET /api/search?q=house&lang=de"
-    );
-    expect(page("ja", "machigai-salad").body.textContent).toContain(
-      "OpenCV.js でブラウザ内だけで完結"
     );
     // 第5弾の literal pin: コード列以外の本文断片も具体値で固定する。
     expect(page("ja", "sync-stone").body.textContent).toContain(
@@ -511,7 +506,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
 
   it("その他のアプリ・言語では .app-landing / .app-landing-ref のどちらも出ない", () => {
     const others = products.filter(
-      (p) => !p.draft && !p.landing && p.id !== "chunkundo"
+      (p) => !p.draft && !p.landing && !p.landingTemplate && p.id !== "chunkundo"
     );
     expect(others).toEqual([]);
     for (const lang of ["en", "ja", "zh", "es"]) {
@@ -529,7 +524,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
-  it("en/zh/es: ランディング25アプリでも .app-landing は出ない（landing は ja だけ）", () => {
+  it("en/zh/es: ランディング23アプリでも .app-landing は出ない（landing は ja だけ）", () => {
     for (const lang of ["en", "zh", "es"]) {
       for (const app of landingApps) {
         expect(page(lang, app.id).querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);
@@ -550,10 +545,10 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     expect(cta.getAttribute("href")).toBe("https://theo-hayami.llll-ll.com");
   });
 
-  it("ja: diffx はヒーロー画像と記事リンクを保持したまま、ランディング3節が追加で出る", () => {
+  it("ja: diffx のスタンドアロン版はヒーロー画像と記事リンクを保持し、均一ランディング節は出ない", () => {
     const diffx = products.find((p) => p.id === "diffx");
     const doc = page("ja", "diffx");
-    // ヒーローに products.json の画像がそのまま出ている。
+    // ポップアップ契約の .app-detail 内に、ヒーロー画像がそのまま出ている。
     const heroImgs = [...doc.querySelectorAll(".app-detail .hero img")].map((img) =>
       img.getAttribute("src")
     );
@@ -567,19 +562,70 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       expect(link, article.label).toBeTruthy();
       expect(link.textContent.trim()).toBe(article.label);
     }
-    // demoUrl が無いのでランディングは はじめかた / 特徴 / FAQ の3節だけ。
-    expect(doc.querySelectorAll(".app-landing").length).toBe(3);
+    // 均一ランディング節・CTA は出ない（ページ全体が自前デザイン）。
+    expect(doc.querySelectorAll(".app-landing").length).toBe(0);
     expect(doc.querySelector("a.landing-cta")).toBeNull();
   });
 
-  it("ja: 公開済み全アプリは自前ランディングかポインタ節のどちらか一方だけを持つ（XOR）", () => {
-    const releasedApps = products.filter((p) => !p.draft);
+  it("ja: 公開済み全アプリは自前ランディングかポインタ節のどちらか一方だけを持つ（XOR・スタンドアロン2件は対象外）", () => {
+    const releasedApps = products.filter((p) => !p.draft && !p.landingTemplate);
     expect(releasedApps.length).toBeGreaterThan(0);
     for (const app of releasedApps) {
       const doc = page("ja", app.id);
       const hasLanding = doc.querySelectorAll(".app-landing").length > 0;
       const hasRef = doc.querySelectorAll(".app-landing-ref").length === 1;
       expect(hasLanding !== hasRef, app.id).toBe(true);
+    }
+  });
+
+  it("ja: スタンドアロン2件はマーカー＋自前 CSS を持ち、llll-ll の chrome と均一節を持たない", () => {
+    expect(standaloneApps.map((p) => p.id).sort()).toEqual([
+      "diffx",
+      "machigai-salad",
+    ]);
+    // アプリ固有デザインの痕跡（自前 CSS 変数）と、ページ固有の体験コピー。
+    const ownDesign = {
+      "machigai-salad": ["--salad-bg", "salad-wrap", "長押しで比べる", "パタパタ見比べ"],
+      diffx: ["--dx-bg", "dx-term", "cargo install diffx", "意味のある変更だけを"],
+    };
+    for (const app of standaloneApps) {
+      const raw = html(`ja/apps/${app.id}/index.html`);
+      const doc = page("ja", app.id);
+      // ポップアップ判定マーカーと詳細フラグメント（ポップアップ契約）。
+      expect(
+        doc.querySelector('meta[name="x-standalone-landing"]'),
+        app.id
+      ).not.toBeNull();
+      expect(doc.querySelector(".app-detail"), app.id).not.toBeNull();
+      // 自前 CSS / コピーが出ている。
+      for (const needle of ownDesign[app.id]) {
+        expect(raw, `${app.id}: ${needle}`).toContain(needle);
+      }
+      // llll-ll の chrome（ブランドナビ・btop パネル）と均一ランディング節は無い。
+      expect(doc.querySelector(".app-nav"), app.id).toBeNull();
+      expect(doc.querySelectorAll(".panel").length, app.id).toBe(0);
+      expect(doc.querySelectorAll(".app-landing").length, app.id).toBe(0);
+      expect(doc.querySelectorAll(".app-landing-ref").length, app.id).toBe(0);
+      expect(doc.title, app.id).not.toContain("llll-ll");
+    }
+    // 第4弾の literal pin は説明文経由でスタンドアロン版にも残る。
+    expect(page("ja", "machigai-salad").body.textContent).toContain(
+      "OpenCV.js でブラウザ内だけで完結"
+    );
+  });
+
+  it("en/zh/es: スタンドアロン2件にもマーカーは出ない（自前テンプレは ja だけ）", () => {
+    for (const lang of ["en", "zh", "es"]) {
+      for (const app of standaloneApps) {
+        const doc = page(lang, app.id);
+        expect(
+          doc.querySelector('meta[name="x-standalone-landing"]'),
+          `${lang}/${app.id}`
+        ).toBeNull();
+        // 他言語は従来の app.html（chrome あり・均一節なし）。
+        expect(doc.querySelector(".app-nav"), `${lang}/${app.id}`).not.toBeNull();
+        expect(doc.querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);
+      }
     }
   });
 

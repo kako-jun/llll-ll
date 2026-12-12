@@ -91,6 +91,21 @@ describe("renderPage path", () => {
     expect(fm).toContain('template = "app.html"');
   });
 
+  it("landingTemplate を持つアプリは ja だけ自前テンプレになる（#78 スタンドアロン・サンプル）", () => {
+    const app = {
+      id: "machigai-salad",
+      title: { ja: "サラダ" },
+      landingTemplate: "landing-machigai-salad.html",
+    };
+    expect(renderPage(app, "ja")).toContain(
+      'template = "landing-machigai-salad.html"'
+    );
+    // 他言語は従来どおり app.html（スタンドアロンは ja だけ）。
+    for (const lang of ["en", "zh", "es"]) {
+      expect(renderPage(app, lang)).toContain('template = "app.html"');
+    }
+  });
+
   it("app_id は生 id（dot 維持）で [extra] に入る", () => {
     const fm = renderPage({ id: "chillout.nvim", title: { en: "C" } }, "en");
     expect(fm).toContain("[extra]");

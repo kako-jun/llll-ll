@@ -133,7 +133,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     if (work) rmSync(work, { recursive: true, force: true });
   });
 
-  it("ja: ランディング14アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
+  it("ja: ランディング19アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
     expect(landingApps.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
@@ -148,6 +148,11 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       "hacker-noroshi",
       "hanoba",
       "jiwa",
+      "lawkit",
+      "machigai-salad",
+      "mypace",
+      "nostalgic",
+      "noun-gender",
       "sasso",
     ]);
     for (const app of landingApps) {
@@ -247,6 +252,20 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
+  it("ja: 第4弾アプリの代表文言がスポットチェックどおり出ている", () => {
+    const spotChecks = {
+      lawkit: ["5つの統計法則を1コマンドで", "どんなデータに向いていますか？"],
+      "machigai-salad": ["画像はブラウザの外に出ない", "写真がサーバーにアップロードされることはありますか？"],
+      mypace: ["Nostr プロトコル上の分散型 SNS", "秘密鍵を失くしたらどうなりますか？"],
+      nostalgic: ["90年代の個人サイトを支えた5つの部品", "静的サイトでも使えますか？"],
+      "noun-gender": ["8言語・4,600語以上を収録", "対応している言語と性の種類は？"],
+    };
+    for (const [id, needles] of Object.entries(spotChecks)) {
+      const text = page("ja", id).body.textContent;
+      for (const needle of needles) expect(text, `${id}: ${needle}`).toContain(needle);
+    }
+  });
+
   it("ja: {text, code} ステップは はじめかた節の中で <code> として描かれ、コード列は products.json と一致する（全アプリ）", () => {
     for (const app of landingApps) {
       const doc = page("ja", app.id);
@@ -308,10 +327,23 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
         'echo "Hello" | jiwa --fade 200ms --stagger 50ms --from "#444" --to "#fff"',
         "cat novel.txt | jiwa --read --by paragraph",
       ],
+      lawkit: [
+        "cargo install lawkit",
+        "lawkit benf financial_data.csv",
+        "lawkit list",
+        "lawkit analyze data.csv",
+      ],
+      nostalgic: [
+        "https://api.nostalgic.llll-ll.com/visit?action=create&url=https://yoursite.com&token=YOUR_TOKEN",
+        '<script src="https://nostalgic.llll-ll.com/components/visit.js"></script>\n<nostalgic-counter id="yoursite-a7b9c3d4" type="total" theme="dark"></nostalgic-counter>',
+      ],
       // 全ステップが素の文字列なので <code> は1つも出ない。
       "anomaly2-corona-road": [],
       "ear-sky": [],
       "hacker-noroshi": [],
+      "machigai-salad": [],
+      mypace: [],
+      "noun-gender": [],
     };
     for (const [id, codes] of Object.entries(expectedCodes)) {
       const startPanel = page("ja", id).querySelector(".app-landing");
@@ -325,9 +357,36 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     expect(page("ja", "agasteer").body.textContent).toContain(
       "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して「テスト接続」で接続を確認する"
     );
+    // 第4弾の literal pin: コード列以外の本文断片も具体値で固定する。
+    expect(page("ja", "nostalgic").body.textContent).toContain(
+      "他のサービスも同じ形で、/{サービス}?action=create&url=…&token=… で作り、公開 ID で取得・操作する"
+    );
+    expect(page("ja", "lawkit").body.textContent).toContain(
+      "HIGH で終了コード 10、CRITICAL で 11 を返す"
+    );
+    expect(page("ja", "mypace").body.textContent).toContain(
+      "relay.damus.io と nos.lol"
+    );
+    expect(page("ja", "noun-gender").body.textContent).toContain(
+      "GET /api/search?q=house&lang=de"
+    );
+    expect(page("ja", "machigai-salad").body.textContent).toContain(
+      "OpenCV.js でブラウザ内だけで完結"
+    );
   });
 
-  it("en/zh/es: ランディング14アプリでも .app-landing は出ない（landing は ja だけ）", () => {
+  it("ja: nostalgic の埋め込みコードはエスケープされて要素として描かれない（自動エスケープ退行ガード）", () => {
+    const doc = page("ja", "nostalgic");
+    const startPanel = doc.querySelector(".app-landing");
+    expect(startPanel, "nostalgic").not.toBeNull();
+    const steps = startPanel.querySelector(".landing-steps");
+    expect(steps, "nostalgic .landing-steps").not.toBeNull();
+    // コード文字列中の <script> / <nostalgic-counter> が実要素として解釈されていたら退行。
+    expect(steps.querySelectorAll("script").length).toBe(0);
+    expect(steps.querySelectorAll("nostalgic-counter").length).toBe(0);
+  });
+
+  it("en/zh/es: ランディング19アプリでも .app-landing は出ない（landing は ja だけ）", () => {
     for (const lang of ["en", "zh", "es"]) {
       for (const app of landingApps) {
         expect(page(lang, app.id).querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);
@@ -335,13 +394,13 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
-  it("ja: demoUrl はあるが landing の無いアプリ（mypace）には節も CTA も出ない", () => {
-    const mypace = products.find((p) => p.id === "mypace");
-    expect(mypace.demoUrl).toBeTruthy();
-    expect(mypace.landing).toBeUndefined();
-    const doc = page("ja", "mypace");
+  it("ja: demoUrl はあるが landing の無いアプリ（theo-hayami）には節も CTA も出ない", () => {
+    const theo = products.find((p) => p.id === "theo-hayami");
+    expect(theo.demoUrl).toBeTruthy();
+    expect(theo.landing).toBeUndefined();
+    const doc = page("ja", "theo-hayami");
     expect(doc.querySelectorAll(".app-landing").length).toBe(0);
-    expect(doc.querySelector(".landing-cta")).toBeNull();
+    expect(doc.querySelector("a.landing-cta")).toBeNull();
   });
 
   it("ja: diffx はヒーロー画像と記事リンクを保持したまま、ランディング3節が追加で出る", () => {
@@ -366,19 +425,14 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     expect(doc.querySelector("a.landing-cta")).toBeNull();
   });
 
-  it("ja: 公開済みの非保持者12アプリには節も CTA も出ない", () => {
+  it("ja: 公開済みの非保持者7アプリには節も CTA も出ない", () => {
     const nonHolders = [
       "theo-hayami",
       "orber",
-      "machigai-salad",
       "osaka-kenpo",
-      "mypace",
       "riscfetch",
       "sync-stone",
-      "lawkit",
-      "nostalgic",
       "tail-match",
-      "noun-gender",
       "sid-note",
     ];
     for (const id of nonHolders) {

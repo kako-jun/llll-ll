@@ -302,7 +302,8 @@ describe("app-popup landing button (jsdom)", () => {
   // [href, ランディング有無]。カードリンクとして DOM に並べる。
   const CARDS = [
     ["/ja/apps/agasteer/", true],
-    ["/ja/apps/mypace/", false],
+    ["/ja/apps/mypace/", true],
+    ["/ja/apps/lawkit/", true],
     ["/ja/apps/sasso/", true],
     ["/ja/apps/orber/", false],
     ["/ja/apps/hanoba/", true],
@@ -409,7 +410,7 @@ describe("app-popup landing button (jsdom)", () => {
 
   it("B3: ランディング無しのアプリを開くとボタンは hidden のまま href 属性も無い", async () => {
     vi.stubGlobal("fetch", fetchRouter());
-    clickCard("/ja/apps/mypace/");
+    clickCard("/ja/apps/orber/");
     await flush();
     const btn = landingBtn();
     expect(modalBody().querySelector(".app-detail")).not.toBeNull();
@@ -424,7 +425,7 @@ describe("app-popup landing button (jsdom)", () => {
     expect(landingBtn().hidden).toBe(false);
     expect(landingBtn().getAttribute("href")).toBe("/ja/apps/sasso/");
 
-    clickCard("/ja/apps/mypace/");
+    clickCard("/ja/apps/orber/");
     await flush();
     expect(landingBtn().hidden).toBe(true);
     expect(landingBtn().getAttribute("href")).toBeNull();
@@ -558,6 +559,15 @@ describe("app-popup landing button (jsdom)", () => {
     expect(btn.getAttribute("href")).toBe("/ja/apps/chillout.nvim/");
   });
 
+  it("B13: demoUrl の無い CLI アプリ（lawkit）でもランディングがあればボタンが出て、href は正規化した詳細 href", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/lawkit/");
+    await flush();
+    const btn = landingBtn();
+    expect(btn.hidden).toBe(false);
+    expect(btn.getAttribute("href")).toBe("/ja/apps/lawkit/");
+  });
+
   // B9 は .modal-landing を DOM から外すため、この describe の最後に置く
   // （IIFE が掴んだ要素参照は外れたノードを指すが、操作は例外にならない）。
   it("B9: .modal-landing アンカーが無いハーネスでも開閉は従来どおり動き、例外にならない", async () => {
@@ -570,9 +580,9 @@ describe("app-popup landing button (jsdom)", () => {
     expect(overlay().hidden).toBe(false);
     expect(modalBody().querySelector(".app-detail")).not.toBeNull();
 
-    clickCard("/ja/apps/mypace/");
+    clickCard("/ja/apps/orber/");
     await flush();
     expect(overlay().hidden).toBe(false);
-    expect(modalBody().textContent).toContain("/ja/apps/mypace/");
+    expect(modalBody().textContent).toContain("/ja/apps/orber/");
   });
 });

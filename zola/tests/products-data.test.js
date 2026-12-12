@@ -88,7 +88,7 @@ describe("products.json landing (#78)", () => {
   const landingEntries = products.filter((p) => p.landing);
   const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 
-  it("landing を持つのは第1弾4件＋第2弾5件＋第3弾5件の14件だけ", () => {
+  it("landing を持つのは第1弾4件＋第2弾5件＋第3弾5件＋第4弾5件の19件だけ", () => {
     expect(landingEntries.map((p) => p.id).sort()).toEqual([
       "3min",
       "agasteer",
@@ -103,6 +103,11 @@ describe("products.json landing (#78)", () => {
       "hacker-noroshi",
       "hanoba",
       "jiwa",
+      "lawkit",
+      "machigai-salad",
+      "mypace",
+      "nostalgic",
+      "noun-gender",
       "sasso",
     ]);
   });
@@ -178,7 +183,7 @@ describe("products.json landing (#78)", () => {
 
   it("landing 保持者の demoUrl 有無は固定（有り=デモ節と CTA の飛び先、無し=節も CTA も出ない）", () => {
     // demoUrl が有るアプリだけデモ節と最下部 CTA が出る（app.html の {% if app.demoUrl %}）。
-    // CLI / プラグイン系（chillout.nvim / chunkundo / diffai / diffx / gitpp）は飛び先が無いので demoUrl を持たない。
+    // CLI / プラグイン系（chillout.nvim / chunkundo / diffai / diffx / gitpp / lawkit）は飛び先が無いので demoUrl を持たない。
     const withDemo = landingEntries
       .filter((p) => isNonEmptyString(p.demoUrl))
       .map((p) => p.id)
@@ -196,6 +201,10 @@ describe("products.json landing (#78)", () => {
       "hacker-noroshi",
       "hanoba",
       "jiwa",
+      "machigai-salad",
+      "mypace",
+      "nostalgic",
+      "noun-gender",
       "sasso",
     ]);
     expect(withoutDemo).toEqual([
@@ -204,6 +213,7 @@ describe("products.json landing (#78)", () => {
       "diffai",
       "diffx",
       "gitpp",
+      "lawkit",
     ]);
   });
 
@@ -214,6 +224,16 @@ describe("products.json landing (#78)", () => {
     expect(byId("jiwa").demoUrl).toBe("https://crates.io/crates/jiwa");
     expect(byId("diffx").demoUrl).toBeUndefined();
     expect(byId("gitpp").demoUrl).toBeUndefined();
+  });
+
+  it("第4弾アプリの demoUrl は具体値どおり（lawkit は持たない）", () => {
+    const byId = (id) => products.find((p) => p.id === id);
+    expect(byId("machigai-salad").demoUrl).toBe("https://machigai-salad.llll-ll.com");
+    expect(byId("mypace").demoUrl).toBe("https://mypace.llll-ll.com");
+    // nostalgic は末尾スラッシュ付きが正本（意図的なのでそのまま固定する）。
+    expect(byId("nostalgic").demoUrl).toBe("https://nostalgic.llll-ll.com/");
+    expect(byId("noun-gender").demoUrl).toBe("https://noun-gender.llll-ll.com");
+    expect(byId("lawkit").demoUrl).toBeUndefined();
   });
 
   it("diffx は landing を持ちながらも images / articles の素材を保持し、demoUrl は持たない", () => {

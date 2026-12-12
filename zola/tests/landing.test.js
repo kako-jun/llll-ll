@@ -248,15 +248,16 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
-  it("ja: 第2弾アプリのコード列は具体値どおり（anomaly2-corona-road はコード無し）", () => {
+  it("ja: コード列は具体値どおり（agasteer の literal pin 含む・anomaly2-corona-road はコード無し）", () => {
     const expectedCodes = {
+      agasteer: ["https://github.com/ユーザー名/リポジトリ名"],
       avel: [
         "git submodule add https://github.com/kako-jun/avel themes/avel",
         'theme = "avel"',
       ],
       "chillout.nvim": [
         '{ "kako-jun/chillout.nvim", config = true }',
-        "local debounced = chillout.debounce(fn, 300)",
+        'local chillout = require("chillout")\nlocal debounced = chillout.debounce(function(text) print("Input finished: " .. text) end, 300)',
         ":checkhealth chillout",
       ],
       chunkundo: [
@@ -268,6 +269,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
         "cargo install diffai",
         "diffai model1.pt model2.pt",
         "diffai model1.safetensors model2.safetensors --output json",
+        "diffai weights1.npy weights2.npy --epsilon 0.001",
       ],
       // 全ステップが素の文字列なので <code> は1つも出ない。
       "anomaly2-corona-road": [],
@@ -280,6 +282,10 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
         id
       ).toEqual(codes);
     }
+    // agasteer は第1弾の literal pin: コードだけでなくステップ文言も固定値で固定する。
+    expect(page("ja", "agasteer").body.textContent).toContain(
+      "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して「テスト接続」で接続を確認する"
+    );
   });
 
   it("en/zh/es: ランディング9アプリでも .app-landing は出ない（landing は ja だけ）", () => {

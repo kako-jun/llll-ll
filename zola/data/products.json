@@ -340,7 +340,7 @@
         "features": [
           {
             "title": "JavaScript ゼロで瞬時に表示",
-            "body": "実行される JavaScript はゼロ、外部リソースもなし。純粋な HTML を上から流すので最初の文字が即座に描かれ、クリティカル CSS はインラインで外部スタイルシートの読み込みも待たない。"
+            "body": "実行される JavaScript はゼロ、デフォルトでは外部リソースもなし。純粋な HTML を上から流すので最初の文字が即座に描かれ、クリティカル CSS はインラインで外部スタイルシートの読み込みも待たない。"
           },
           {
             "title": "遷移もほぼ 0ms",
@@ -697,10 +697,10 @@
       "es": "chillout.nvim: Utilidades de limitación de ritmo para Neovim"
     },
     "description": {
-      "ja": "Neovim 向けに debounce・throttle・batch を提供する、約150行のごく小さな Lua ライブラリ。外部依存ゼロで、maxWait や cancel・flush など実用的な API をそろえている。",
-      "en": "A tiny Lua library—about 150 lines—that brings debounce, throttle, and batch to Neovim. Zero external dependencies, with practical APIs like maxWait, cancel, and flush.",
-      "zh": "一个为 Neovim 提供 debounce、throttle 与 batch 的极小型 Lua 库，约 150 行。零外部依赖，提供 maxWait、cancel、flush 等实用 API。",
-      "es": "Una biblioteca Lua diminuta—unas 150 líneas—que trae debounce, throttle y batch a Neovim. Sin dependencias externas y con APIs prácticas como maxWait, cancel y flush."
+      "ja": "Neovim 向けに debounce・throttle・batch を提供する、約260行のごく小さな Lua ライブラリ。外部依存ゼロで、maxWait や cancel・flush など実用的な API をそろえている。",
+      "en": "A tiny Lua library—about 260 lines—that brings debounce, throttle, and batch to Neovim. Zero external dependencies, with practical APIs like maxWait, cancel, and flush.",
+      "zh": "一个为 Neovim 提供 debounce、throttle 与 batch 的极小型 Lua 库，约 260 行。零外部依赖，提供 maxWait、cancel、flush 等实用 API。",
+      "es": "Una biblioteca Lua diminuta—unas 260 líneas—que trae debounce, throttle y batch a Neovim. Sin dependencias externas y con APIs prácticas como maxWait, cancel y flush."
     },
     "tags": [
       "OSS",
@@ -735,7 +735,7 @@
             },
             {
               "text": "require して、間引きたい関数を debounce / throttle / batch のいずれかで包む",
-              "code": "local debounced = chillout.debounce(fn, 300)"
+              "code": "local chillout = require(\"chillout\")\nlocal debounced = chillout.debounce(function(text) print(\"Input finished: \" .. text) end, 300)"
             },
             "包んだ関数は普通の関数のように呼ぶだけ。保留中の実行は .cancel() で取り消し、.flush() で即時実行できる",
             {
@@ -1185,15 +1185,19 @@
               "code": "diffai model1.pt model2.pt"
             },
             {
-              "text": "数値の許容誤差を指定したり、CI 向けに JSON で出したりもできる",
+              "text": "CI 向けに JSON で出すこともできる",
               "code": "diffai model1.safetensors model2.safetensors --output json"
+            },
+            {
+              "text": "数値の許容誤差（epsilon）を指定して、わずかな差を差分として扱わないこともできる",
+              "code": "diffai weights1.npy weights2.npy --epsilon 0.001"
             }
           ]
         },
         "features": [
           {
             "title": "「Binary files differ」で終わらない",
-            "body": "通常の diff が一行で済ませる ML モデルファイルについて、テンソルごとの統計（mean / std の変化）を +/-/~ の記号付きで表示する。"
+            "body": "通常の diff が一行で済ませる ML モデルファイルについて、テンソルごとの統計（mean / std の変化）を表示し、追加・削除・変更を + / - / ~ の記号で示す。"
           },
           {
             "title": "11種の自動 ML 分析",

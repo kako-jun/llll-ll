@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from "vitest";
 import { appHrefFromPath, createFragmentFetcher } from "../static/js/app-popup.js";
 
 // appHrefFromPath は popstate ハンドラが「現在 URL がアプリ詳細か」を判定する純粋関数（DOM 非依存）。
@@ -269,5 +269,300 @@ describe("createFragmentFetcher", () => {
 
     expect(seen).toEqual(["/apps/sasso/", "/apps/3min/"]); // それぞれ1回ずつ呼ばれた。
     expect(fetcher.cache.size).toBe(2);
+  });
+});
+
+// ── ランディング導線ボタン（#78）の島の振る舞い（jsdom）──
+//
+// app-popup.js の末尾 IIFE は document 委譲でクリックを受けるため、同一ファイル内で
+// import し直すと旧 IIFE の委譲ハンドラが残り、新 IIFE の処理を defaultPrevented で塞ぐ。
+// よってこの describe では visits-counter-inject.test.js の作法
+// （DOM を組む → vi.resetModules() → グローバル fetch を差し替え → 動的 import → flush）を
+// beforeAll で1回だけ行い、IIFE は1インスタンスだけ生かす。
+// テスト間の状態リセットは「URL を / に戻して popstate を発火＝hideOverlay」に寄せ、
+// fetch は IIFE が呼び出し時にグローバル参照するのでテストごとに差し替える。
+// 取得キャッシュ（href 単位）は IIFE 内に残るため、fetch 回数を見るテストは専用の href を使う。
+//
+// markup は zola/templates/index.html のモーダルの最小再現:
+//   .modal-overlay > .modal > (.modal-close, .modal-body, a.modal-landing[hidden])
+// と、クリック対象のカードタイトルリンク（overlay の外）。
+// 取得フィクスチャは .app-detail を含む HTML 文字列で、ランディング有りの場合は
+// .app-landing を .app-detail の**外**に置く（実テンプレ app.html と同じ構造）。
+
+describe("app-popup landing button (jsdom)", () => {
+  const MODULE_PATH = "../static/js/app-popup.js";
+
+  // href → 取得 HTML の対応表で使うフィクスチャ。
+  const detailHtml = (marker) =>
+    `<main class="app-detail"><h1>${marker}</h1></main>`;
+  const landingHtml = (marker) =>
+    `<main class="app-detail"><h1>${marker}</h1></main>` +
+    `<section class="panel app-landing"><h2>landing ${marker}</h2></section>`;
+
+  // [href, ランディング有無]。カードリンクとして DOM に並べる。
+  const CARDS = [
+    ["/ja/apps/agasteer/", true],
+    ["/ja/apps/mypace/", false],
+    ["/ja/apps/sasso/", true],
+    ["/ja/apps/orber/", false],
+    ["/ja/apps/hanoba/", true],
+    ["/ja/apps/3min/", true],
+    ["/apps/sasso/", true],
+    ["/apps/mypace/", false],
+    ["/apps/agasteer/", true],
+    ["/zh/apps/agasteer/", true],
+    ["/es/apps/agasteer/", true],
+    ["/es/apps/mypace/", false],
+  ];
+  const FIXTURES = Object.fromEntries(
+    CARDS.map(([href, hasLanding]) => [
+      href,
+      hasLanding ? landingHtml(href) : detailHtml(href),
+    ])
+  );
+
+  function okResponse(html) {
+    return { ok: true, text: () => Promise.resolve(html) };
+  }
+
+  // href 対応表で応答する fetch スタブ。表に無い href は 404。
+  function fetchRouter(map = FIXTURES) {
+    return vi.fn((href) =>
+      map[href] === undefined
+        ? Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve("") })
+        : Promise.resolve(okResponse(map[href]))
+    );
+  }
+
+  function popupMarkup() {
+    const cards = CARDS.map(
+      ([href]) =>
+        `<article class="card"><a class="card-title-link" href="${href}">title ${href}</a></article>`
+    ).join("");
+    return `
+      <div class="modal-overlay" hidden>
+        <div class="modal" role="dialog" aria-modal="true" tabindex="-1">
+          <button type="button" class="modal-close">×</button>
+          <div class="modal-body"></div>
+          <a class="modal-landing" hidden>ランディングページへ</a>
+        </div>
+      </div>
+      ${cards}`;
+  }
+
+  const overlay = () => document.querySelector(".modal-overlay");
+  const modalBody = () => document.querySelector(".modal-body");
+  const landingBtn = () => document.querySelector(".modal-landing");
+  const cardLink = (href) =>
+    document.querySelector(`a.card-title-link[href="${href}"]`);
+
+  function clickCard(href) {
+    cardLink(href).dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 })
+    );
+  }
+
+  // fetch チェーン（fetch → res.text → 注入）の settle を確実に待つ。
+  async function flush() {
+    for (let i = 0; i < 5; i++) {
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+
+  beforeAll(async () => {
+    document.body.innerHTML = popupMarkup();
+    vi.stubGlobal("fetch", fetchRouter());
+    vi.resetModules();
+    await import(MODULE_PATH);
+    await flush();
+  });
+
+  beforeEach(async () => {
+    // 前テストの開状態を hideOverlay で畳む（URL を非アプリパスに戻してから popstate）。
+    history.pushState({}, "", "/");
+    window.dispatchEvent(new Event("popstate"));
+    await flush();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("B1: ランディング有りのアプリを開くとボタンが出て、href は正規化した詳細 href（demoUrl ではない）", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/agasteer/");
+    await flush();
+    const btn = landingBtn();
+    expect(btn.hidden).toBe(false);
+    expect(btn.getAttribute("href")).toBe("/ja/apps/agasteer/");
+  });
+
+  it("B2: 注入されるのは .app-detail だけで、.app-landing は modal-body に混ざらない", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/agasteer/");
+    await flush();
+    expect(modalBody().querySelector(".app-detail")).not.toBeNull();
+    expect(modalBody().querySelector(".app-landing")).toBeNull();
+  });
+
+  it("B3: ランディング無しのアプリを開くとボタンは hidden のまま href 属性も無い", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/mypace/");
+    await flush();
+    const btn = landingBtn();
+    expect(modalBody().querySelector(".app-detail")).not.toBeNull();
+    expect(btn.hidden).toBe(true);
+    expect(btn.getAttribute("href")).toBeNull();
+  });
+
+  it("B4: ランディング有り → 閉じずに無しへ切り替えるとボタンが隠れて href が外れる", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/sasso/");
+    await flush();
+    expect(landingBtn().hidden).toBe(false);
+    expect(landingBtn().getAttribute("href")).toBe("/ja/apps/sasso/");
+
+    clickCard("/ja/apps/mypace/");
+    await flush();
+    expect(landingBtn().hidden).toBe(true);
+    expect(landingBtn().getAttribute("href")).toBeNull();
+  });
+
+  it("B5: ランディング無し → 有りへ切り替えるとボタンが出て、href は2つ目のアプリのもの", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/orber/");
+    await flush();
+    expect(landingBtn().hidden).toBe(true);
+
+    clickCard("/ja/apps/hanoba/");
+    await flush();
+    expect(landingBtn().hidden).toBe(false);
+    expect(landingBtn().getAttribute("href")).toBe("/ja/apps/hanoba/");
+  });
+
+  it("B6: popstate で非アプリパスへ戻る（hideOverlay）とボタンが隠れ href が外れ modal-body が空になる", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    clickCard("/ja/apps/3min/");
+    await flush();
+    expect(landingBtn().hidden).toBe(false);
+    expect(landingBtn().getAttribute("href")).toBe("/ja/apps/3min/");
+
+    history.pushState({}, "", "/");
+    window.dispatchEvent(new Event("popstate"));
+    await flush();
+    expect(overlay().hidden).toBe(true);
+    expect(landingBtn().hidden).toBe(true);
+    expect(landingBtn().getAttribute("href")).toBeNull();
+    expect(modalBody().innerHTML).toBe("");
+  });
+
+  it("B7: 取得待ちの間に別アプリへ切り替えると、遅れて届いたランディング有りの結果ではボタンを出さない", async () => {
+    let resolveLandingFetch;
+    const pendingLanding = new Promise((resolve) => {
+      resolveLandingFetch = () => resolve(okResponse(landingHtml("/apps/sasso/")));
+    });
+    const fetchMock = vi.fn((href) =>
+      href === "/apps/sasso/"
+        ? pendingLanding
+        : Promise.resolve(okResponse(detailHtml(href)))
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    clickCard("/apps/sasso/"); // ランディング有り・取得は未解決のまま
+    await flush();
+    clickCard("/apps/mypace/"); // ランディング無しへ切替（こちらは即解決）
+    await flush();
+    expect(landingBtn().hidden).toBe(true);
+    expect(landingBtn().getAttribute("href")).toBeNull();
+
+    resolveLandingFetch(); // 遅れてランディング有りの HTML が届く
+    await flush();
+    expect(landingBtn().hidden).toBe(true);
+    expect(landingBtn().getAttribute("href")).toBeNull();
+    expect(modalBody().textContent).toContain("/apps/mypace/");
+  });
+
+  it("B8: .app-landing はあるが .app-detail が無い HTML ではフォールバックし、ボタンは出ない", async () => {
+    vi.stubGlobal(
+      "fetch",
+      fetchRouter({
+        "/apps/agasteer/":
+          `<section class="panel app-landing"><h2>landing only</h2></section>`,
+      })
+    );
+    clickCard("/apps/agasteer/");
+    await flush();
+    expect(overlay().hidden).toBe(true); // 注入できず overlay は出ない
+    expect(landingBtn().hidden).toBe(true);
+    expect(landingBtn().getAttribute("href")).toBeNull();
+  });
+
+  it("B10: pointerover の先読みでは fetch 1回・overlay もボタンも出ず、続くクリックでも fetch は増えない", async () => {
+    const fetchMock = fetchRouter();
+    vi.stubGlobal("fetch", fetchMock);
+    cardLink("/zh/apps/agasteer/").dispatchEvent(
+      new MouseEvent("pointerover", { bubbles: true, cancelable: true })
+    );
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(overlay().hidden).toBe(true);
+    expect(landingBtn().hidden).toBe(true);
+    expect(landingBtn().getAttribute("href")).toBeNull();
+
+    clickCard("/zh/apps/agasteer/");
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(1); // 先読みキャッシュを共有
+    expect(landingBtn().hidden).toBe(false);
+    expect(landingBtn().getAttribute("href")).toBe("/zh/apps/agasteer/");
+  });
+
+  it("B11: 開くときは pushState 1回だけ・切替は replaceState・開いているアプリの再クリックは no-op", async () => {
+    const fetchMock = fetchRouter();
+    vi.stubGlobal("fetch", fetchMock);
+    const push = vi.spyOn(history, "pushState");
+    const replace = vi.spyOn(history, "replaceState");
+
+    clickCard("/es/apps/agasteer/");
+    await flush();
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(push.mock.calls[0][2]).toBe("/es/apps/agasteer/");
+    expect(replace).not.toHaveBeenCalled();
+    expect(landingBtn().hidden).toBe(false);
+    expect(landingBtn().getAttribute("href")).toBe("/es/apps/agasteer/");
+
+    clickCard("/es/apps/mypace/"); // 切替は replaceState（履歴を積まない）
+    await flush();
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(replace.mock.calls[0][2]).toBe("/es/apps/mypace/");
+    expect(landingBtn().hidden).toBe(true);
+
+    const fetchCount = fetchMock.mock.calls.length;
+    clickCard("/es/apps/mypace/"); // 開いているアプリの再クリックは no-op
+    await flush();
+    expect(fetchMock.mock.calls.length).toBe(fetchCount);
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(landingBtn().hidden).toBe(true);
+    expect(landingBtn().getAttribute("href")).toBeNull();
+  });
+
+  // B9 は .modal-landing を DOM から外すため、この describe の最後に置く
+  // （IIFE が掴んだ要素参照は外れたノードを指すが、操作は例外にならない）。
+  it("B9: .modal-landing アンカーが無いハーネスでも開閉は従来どおり動き、例外にならない", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    landingBtn().remove();
+    expect(document.querySelector(".modal-landing")).toBeNull();
+
+    clickCard("/ja/apps/agasteer/");
+    await flush();
+    expect(overlay().hidden).toBe(false);
+    expect(modalBody().querySelector(".app-detail")).not.toBeNull();
+
+    clickCard("/ja/apps/mypace/");
+    await flush();
+    expect(overlay().hidden).toBe(false);
+    expect(modalBody().textContent).toContain("/ja/apps/mypace/");
   });
 });

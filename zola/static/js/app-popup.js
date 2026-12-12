@@ -102,6 +102,8 @@ if (typeof module !== "undefined" && module.exports) {
   const modal = overlay.querySelector(".modal");
   const modalBody = overlay.querySelector(".modal-body");
   const closeBtn = overlay.querySelector(".modal-close");
+  // ランディング導線ボタン（#78）。landing があるアプリを開いたときだけ href を入れて出す。
+  const landingBtn = overlay.querySelector(".modal-landing");
 
   // 状態: isOpen は overlay が表示中か、currentHref は表示中アプリの href（未表示なら null）。
   let isOpen = false;
@@ -125,6 +127,7 @@ if (typeof module !== "undefined" && module.exports) {
     overlay.hidden = true;
     document.body.classList.remove("modal-open");
     modalBody.innerHTML = "";
+    hideLandingButton();
     isOpen = false;
     currentHref = null;
     restoreFocus();
@@ -150,14 +153,34 @@ if (typeof module !== "undefined" && module.exports) {
     });
   }
 
+  // ランディング導線ボタンを隠す（#78）。href も外し、残った href への誤遷移を防ぐ。
+  function hideLandingButton() {
+    if (!landingBtn) return;
+    landingBtn.hidden = true;
+    landingBtn.removeAttribute("href");
+  }
+
+  // 同じ取得済み文書に .app-landing があれば、そのアプリにはランディングがある（#78）。
+  // ボタンの飛び先は今開いている詳細ページ自身（フルページ版）で、押せば通常遷移になる。
+  function updateLandingButton(doc, href) {
+    if (!landingBtn) return;
+    if (doc.querySelector(".app-landing")) {
+      landingBtn.setAttribute("href", href);
+      landingBtn.hidden = false;
+    } else {
+      hideLandingButton();
+    }
+  }
+
   // 詳細ページ HTML から .app-detail を抜き出して modal-body に流し込む。
   // 取れなければ false（呼び出し側で素の遷移にフォールバックする）。
-  function injectFragment(html) {
+  function injectFragment(html, href) {
     const doc = new DOMParser().parseFromString(html, "text/html");
     const detail = doc.querySelector(".app-detail");
     if (!detail) return false;
     modalBody.innerHTML = "";
     modalBody.appendChild(document.importNode(detail, true));
+    updateLandingButton(doc, href);
     return true;
   }
 
@@ -206,7 +229,7 @@ if (typeof module !== "undefined" && module.exports) {
       .then((html) => {
         // 取得待ちの間に閉じられた / 別アプリへ切り替わったら、この結果では表示しない。
         if (!isOpen || currentHref !== href) return;
-        if (!injectFragment(html)) throw new Error("no .app-detail");
+        if (!injectFragment(html, href)) throw new Error("no .app-detail");
         // 中身が入った状態で初めて表示する。
         revealOverlay();
         // 注入後はダイアログ本体へ focus（× へ直接 focus すると初回だけ :focus-visible で枠が残るため・#52）。

@@ -46,4 +46,28 @@ describe("config.toml translation key coverage", () => {
       expect(missing).toEqual([]);
     });
   }
+
+  // ランディング（#78）で足したキーは en と各言語の両方に明示的にあること
+  // （全キー網羅テストの対象を #78 のキーにも固定する）。
+  const landingKeys = [
+    "modal_landing",
+    "landing_start",
+    "landing_demo",
+    "landing_features",
+    "landing_faq",
+    "landing_launch",
+  ];
+
+  it("ランディング用キー（#78）が en の [translations] に全てある", () => {
+    const missing = landingKeys.filter((k) => !baseKeys.has(k));
+    expect(missing).toEqual([]);
+  });
+
+  for (const lang of ["ja", "zh", "es"]) {
+    it(`ランディング用キー（#78）が ${lang} の翻訳に全てある`, () => {
+      const langKeys = translationKeys(config, `[languages.${lang}.translations]`);
+      const missing = landingKeys.filter((k) => !langKeys.has(k));
+      expect(missing).toEqual([]);
+    });
+  }
 });

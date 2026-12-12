@@ -208,6 +208,50 @@
     .app-detail .app-effort-head strong { color: var(--border); }
     .app-detail .app-effort-link { color: var(--link); }
 
+    /* ランディング節（#78）。products.json の landing[lang] があるアプリだけ、ヒーローパネルの後に足す。
+       ポップアップは .app-detail だけを抜くので、ここはフルページ専用＝ポップアップは従来どおりコンパクト。 */
+    .app-landing { display: flex; flex-direction: column; gap: 10px; }
+    .app-landing h2 {
+      margin: 0;
+      color: var(--border);
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+    .app-landing p { margin: 0; line-height: 1.7; }
+    /* はじめかた: 番号付きステップ。code はコピペ用スニペット（あるステップだけ出る）。 */
+    .app-landing .landing-steps { margin: 0; padding-left: 1.6em; line-height: 1.7; }
+    .app-landing .landing-steps li { margin: 0.2em 0; }
+    .app-landing .landing-steps code {
+      display: block;
+      margin: 0.3em 0;
+      padding: 6px 8px;
+      border: 1px solid var(--border-muted);
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--fs-sm);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    /* 特徴: 見出し＋本文の組を縦に並べる。 */
+    .app-landing .landing-features { display: flex; flex-direction: column; gap: 10px; }
+    .app-landing .landing-feature h3 { margin: 0 0 2px; color: var(--text); font-size: var(--fs-base); }
+    .app-landing .landing-feature p { color: var(--text-muted); }
+    /* FAQ: 質問は通常色・太字、回答はその下に。 */
+    .app-landing .landing-faq { display: flex; flex-direction: column; gap: 10px; }
+    .app-landing .landing-faq-q { color: var(--text); font-weight: bold; }
+    .app-landing .landing-faq-a { color: var(--text-muted); }
+    /* 最下部の起動 CTA（プライマリ＝緑背景に bg 色文字・フラット）。 */
+    .landing-cta {
+      display: block;
+      text-align: center;
+      background: var(--border);
+      color: var(--bg);
+      font-weight: bold;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+    }
+    .landing-cta:hover { text-decoration: none; opacity: 0.9; }
+
     @media (max-width: 600px) {
       .app-detail .hero img { max-width: 110px; max-height: 110px; }
     }
@@ -272,6 +316,65 @@
         {% endif %}
       </main>
     </section>
+
+    {# ランディング節（#78）: landing[lang] があるアプリ・言語だけ出す。他言語／未設定アプリは従来どおり何も足さない。
+       .app-detail の外に置くので、ポップアップ（.app-detail だけ抽出）には混ざらない。 #}
+    {% if app and app.landing and app.landing[lang] %}
+    {% set landing = app.landing[lang] %}
+    {% if landing.start %}
+    <section class="panel app-landing">
+      <span class="label">{{ trans(key="landing_start", lang=lang) }}</span>
+      <h2>{{ landing.start.title | default(value=trans(key="landing_start", lang=lang)) }}</h2>
+      <ol class="landing-steps">
+        {% for step in landing.start.steps %}
+        <li>{% if step.text %}{{ step.text }}{% if step.code %}<code>{{ step.code }}</code>{% endif %}{% else %}{{ step }}{% endif %}</li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    {% if app.demoUrl %}
+    <section class="panel app-landing">
+      <span class="label">{{ trans(key="landing_demo", lang=lang) }}</span>
+      <h2>{{ trans(key="landing_demo", lang=lang) }}</h2>
+      <p><a href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">{{ app.demoUrl | safe }}</a></p>
+    </section>
+    {% endif %}
+
+    {% if landing.features %}
+    <section class="panel app-landing">
+      <span class="label">{{ trans(key="landing_features", lang=lang) }}</span>
+      <h2>{{ trans(key="landing_features", lang=lang) }}</h2>
+      <div class="landing-features">
+        {% for f in landing.features %}
+        <div class="landing-feature">
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.body }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if landing.faq %}
+    <section class="panel app-landing">
+      <span class="label">{{ trans(key="landing_faq", lang=lang) }}</span>
+      <h2>{{ trans(key="landing_faq", lang=lang) }}</h2>
+      <div class="landing-faq">
+        {% for item in landing.faq %}
+        <div class="landing-faq-item">
+          <p class="landing-faq-q">{{ item.q }}</p>
+          <p class="landing-faq-a">{{ item.a }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if app.demoUrl %}
+    <a class="landing-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">{{ trans(key="landing_launch", lang=lang) }} <span class="tri">▶</span></a>
+    {% endif %}
+    {% endif %}
   </div>
 </body>
 </html>

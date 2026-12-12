@@ -114,6 +114,51 @@
       "usd": 68000,
       "usdLabel": "$68k",
       "level": 0.8
+    },
+    "landing": {
+      "ja": {
+        "start": {
+          "title": "はじめかた",
+          "steps": [
+            "サイトを開く。植物写真のタイムラインはそのまま眺められる",
+            "投稿するときは「投稿する」から写真を1〜4枚選ぶ",
+            "写真を正方形にクロップし、一言（必須）を添えて投稿する",
+            "初投稿のあとに案内される秘密鍵（nsec）の控えを保存しておく。端末を変えるときの復元に使う"
+          ]
+        },
+        "features": [
+          {
+            "title": "植物専用、正方形＋一言必須",
+            "body": "投稿は植物の写真だけ。1投稿は正方形写真1〜4枚と、必須の一言でできている。写真だけの投稿はできない。"
+          },
+          {
+            "title": "Nostr ベースでバックエンドレス",
+            "body": "自前のサーバーを持たず、投稿は Nostr に乗る。葉の場でした投稿は mypace からも見える（二重投稿ではなく、同じ投稿の別の窓）。"
+          },
+          {
+            "title": "広げて全文が読めるフィード",
+            "body": "短い一言はフィード上でそのまま読め、長いものは広げれば全文が読める。植物タグで絞り込みもできる。"
+          },
+          {
+            "title": "架空都市ハノーバを育てる仕組み",
+            "body": "品種ごとの人気を出す市勢調査（ランキング）や、街の案内をまとめた市民手帳がある。"
+          }
+        ],
+        "faq": [
+          {
+            "q": "動画は投稿できますか？",
+            "a": "できません。対応しているのは正方形の静止画だけです。"
+          },
+          {
+            "q": "写真だけの投稿はできますか？",
+            "a": "できません。一言を添えることが必須です。"
+          },
+          {
+            "q": "葉の場の投稿は mypace でも見られますか？",
+            "a": "見られます。投稿は共有の Nostr 空間に入るので、コピーや二重投稿ではなく、同じ投稿が mypace からも見えます。"
+          }
+        ]
+      }
     }
   },
   {
@@ -430,10 +475,10 @@
       "es": "Sasso: Un juego de calculadora para mentes de Mensa"
     },
     "description": {
-      "ja": "隣り合う同じ数字を消していく電卓パズルゲーム。四則演算を駆使して連鎖を組み立てていく。電卓・練習・エンドレスの3モードがあり、連鎖や準備でスコア倍率が上がっていく。",
-      "en": "A calculator puzzle game where you clear adjacent matching numbers. Chain them together using the four arithmetic operations. Three modes—calculator, practice, and endless—with score multipliers that climb through chains and setups.",
-      "zh": "一款消除相邻相同数字的计算器解谜游戏。运用四则运算搭出连锁。设有计算器、练习、无尽三种模式，连锁与铺垫越多，分数倍率越高。",
-      "es": "Un juego de lógica con calculadora en el que eliminas números iguales adyacentes. Encadena jugadas usando las cuatro operaciones aritméticas. Tres modos—calculadora, práctica e infinito—con multiplicadores de puntos que suben con cadenas y preparativos."
+      "ja": "隣り合う同じ数字を消していく電卓パズルゲーム。四則演算を駆使して連鎖を組み立てていく。電卓・練習・スプリント・エンドレス・対戦の5モードがあり、連鎖や準備でスコア倍率が上がっていく。",
+      "en": "A calculator puzzle game where you clear adjacent matching numbers. Chain them together using the four arithmetic operations. Five modes—calculator, practice, sprint, endless, and battle—with score multipliers that climb through chains and setups.",
+      "zh": "一款消除相邻相同数字的计算器解谜游戏。运用四则运算搭出连锁。设有计算器、练习、冲刺、无尽、对战五种模式，连锁与铺垫越多，分数倍率越高。",
+      "es": "Un juego de lógica con calculadora en el que eliminas números iguales adyacentes. Encadena jugadas usando las cuatro operaciones aritméticas. Cinco modos—calculadora, práctica, esprint, infinito y batalla—con multiplicadores de puntos que suben con cadenas y preparativos."
     },
     "tags": [
       "OSS",
@@ -458,6 +503,50 @@
       "usd": 16000,
       "usdLabel": "$16k",
       "level": 0.37
+    },
+    "landing": {
+      "ja": {
+        "start": {
+          "title": "はじめかた",
+          "steps": [
+            "サイトを開く。インストールもアカウント登録も不要で、ブラウザですぐ遊べる",
+            "まず Practice で、数字を入力して計算し、隣り合う同じ数字をそろえて消す感覚をつかむ",
+            "慣れたら Sprint（3分制限）や Endless に挑戦する"
+          ]
+        },
+        "features": [
+          {
+            "title": "電卓で数字を消すパズル",
+            "body": "四則演算で表示された数字を変えていき、隣り合う同じ数字が2つ以上並ぶと消える。連鎖も組める。"
+          },
+          {
+            "title": "スコアは Base × Chain × Prep × Risk",
+            "body": "消した桁数が土台になり、連鎖・準備の計算・桁数が多い状態で消すリスクで倍率が上がる。"
+          },
+          {
+            "title": "モードは5つ",
+            "body": "ただの電卓、練習用の Practice、3分でスコアを競う Sprint、次に来る演算の予告を見て備える Endless、オンライン2人対戦の Battle。"
+          },
+          {
+            "title": "Battle はオンライン対戦",
+            "body": "ルームを作って URL や QR コードを相手に渡すと対戦できる。連鎖や高スコアの消去で、相手により厳しい予告を送る。"
+          }
+        ],
+        "faq": [
+          {
+            "q": "ゲームオーバーになるのはどんなときですか？",
+            "a": "消去しても13桁以上残るオーバーフローが敗北です。ほかにも、C や E を押すことと、= の直後に数字を押すことも敗北になります。敗北画面には理由が表示されます。"
+          },
+          {
+            "q": "負の数や小数は使えますか？",
+            "a": "負の数は使えて、戦略にもなります。小数点は壁として働くので、3.3 のように数字が一致しても消えません。"
+          },
+          {
+            "q": "= を連打するとどうなりますか？",
+            "a": "直前の演算を繰り返します。たとえば 5 + 3 = 8 のあと = を押すと 11、もう一度で 14 になります。"
+          }
+        ]
+      }
     }
   },
   {
@@ -608,6 +697,55 @@
       "usd": 17000,
       "usdLabel": "$17k",
       "level": 0.38
+    },
+    "landing": {
+      "ja": {
+        "start": {
+          "title": "はじめかた",
+          "steps": [
+            "サイトを開く。アカウント登録は不要で、ブラウザですぐ使える",
+            "カレンダーの日付をタップし、○△✕のシンボルや「休」「満」のスタンプを押して入力する",
+            "必要なら右上の設定ボタンから店名やロゴを設定する",
+            "シェアボタンで Instagram や LINE に投稿するか、画像として保存する"
+          ]
+        },
+        "features": [
+          {
+            "title": "祝日は自動",
+            "body": "国や地域を選ぶと、その祝日が自動で色付く。毎月手作業で祝日を塗る必要はない。"
+          },
+          {
+            "title": "テーマは14種類",
+            "body": "ライト系・ダーク系あわせて14種類の色のパターンがあり、月ごとに違うテーマも設定できる。"
+          },
+          {
+            "title": "11言語と細かな設定",
+            "body": "表示言語は11言語。週の開始日、六曜の表示、和暦の使用なども設定で切り替えられる。"
+          },
+          {
+            "title": "QRコード作成も内蔵",
+            "body": "URLを入力してQRコードを作れる。完全オフラインで動き、入力したURLは加工されずそのままQRコードになる。"
+          },
+          {
+            "title": "PWA対応",
+            "body": "スマホのホーム画面に追加すればアプリのように使え、一度開けばオフラインでも動作する。"
+          }
+        ],
+        "faq": [
+          {
+            "q": "インターネットがなくても使えますか？",
+            "a": "使えます。一度ページを開けばオフラインでも動作し、入力したデータは端末の中に保存されます。"
+          },
+          {
+            "q": "作ったデータが他人に見られることはありますか？",
+            "a": "ありません。データは使っているスマホやパソコンの中だけに保存され、インターネット上にアップロードされません。"
+          },
+          {
+            "q": "機種変更したらデータは消えますか？",
+            "a": "自動では引き継がれません。設定画面のデータ管理からエクスポートでバックアップを保存し、新しい端末でインポートしてください。"
+          }
+        ]
+      }
     }
   },
   {
@@ -646,6 +784,59 @@
       "usd": 81000,
       "usdLabel": "$81k",
       "level": 0.85
+    },
+    "landing": {
+      "ja": {
+        "start": {
+          "title": "はじめかた",
+          "steps": [
+            "サイトを開く。インストールもアカウント登録も不要で、ブラウザですぐ開ける",
+            "GitHub で、ノート保存用のリポジトリを Private で作る",
+            "GitHub で fine-grained Personal Access Token を発行する（対象はそのリポジトリのみ、Permissions の Contents を Read and write にする。ファイル添付を使わない場合の手順で、添付を使うときは -media リポジトリを事前に作る等の別手順が必要）",
+            {
+              "text": "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して「テスト接続」で接続を確認する",
+              "code": "https://github.com/ユーザー名/リポジトリ名"
+            },
+            "「+folder」でノート、「+file」でリーフを作って書き始める"
+          ]
+        },
+        "features": [
+          {
+            "title": "中間サーバーなしの直接同期",
+            "body": "ブラウザが GitHub API と直接やりとりして、自分のリポジトリに保存する。データは常に自分の管理下にある。"
+          },
+          {
+            "title": "競合しにくい設計",
+            "body": "起動時に必ず Pull し、リモートのリポジトリを正本とする。複数デバイスの編集が重ならなければ自動でマージされる。"
+          },
+          {
+            "title": "標準Markdownのまま使える",
+            "body": "独自形式ではなく .md ファイルそのもの。VS Code で開いたり、AI サービスへの入力に使ったりできる。"
+          },
+          {
+            "title": "Vimモードとカスタマイズ",
+            "body": "PC ではキーボードだけで速く書ける Vim モード、スマホではタッチ操作。テーマ、罫線モード、カスタムフォント、背景画像も変えられる。"
+          }
+        ],
+        "faq": [
+          {
+            "q": "サーバーは必要ですか？",
+            "a": "不要です。ブラウザの中だけで動き、同期先は自分の GitHub リポジトリです。"
+          },
+          {
+            "q": "GitHub 連携は必須ですか？",
+            "a": "ノートやリーフを作るには必須です。連携しない場合はブラウザ内の一時的なノートだけで、ブラウザのデータを消すと消えてしまいます。"
+          },
+          {
+            "q": "料金はかかりますか？",
+            "a": "かかりません。GitHub の無料プランで十分に使えます。"
+          },
+          {
+            "q": "オフラインでも使えますか？",
+            "a": "一度読み込めばオフラインで編集できます。同期先との同期にはインターネット接続が必要です。"
+          }
+        ]
+      }
     }
   },
   {

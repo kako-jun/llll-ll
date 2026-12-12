@@ -47,7 +47,7 @@ zola/
 │   ├── privacy*.md        # プライバシー記事（4言語・template = post.html・path = posts/privacy・#76）
 │   └── posts/             # ブログ記事（#10）。_index.* がセクション、{slug}[.{lang}].md が記事
 ├── data/
-│   ├── products.json      # 公開アプリ25件 + draft（title/description は ja マスター、多言語キー任意）
+│   ├── products.json      # 公開アプリ25件 + draft（title/description は ja マスター、多言語キー任意・任意の landing は下記「ランディング節」）
 │   └── nostalgic_bbs.toml # 記事URLごとの Nostalgic BBS 公開ID（コメント欄用）
 ├── templates/
 │   ├── index.html         # btop パネルのポータル（自己完結・html[lang]・trans()）
@@ -60,6 +60,19 @@ zola/
 ├── static/js/             # vanilla JS の島（defer・PE）: prefs / theme-toggle / tetris / apps-filter / app-popup / daily-art / visits-counter / mypace-feed
 └── themes/avel            # submodule
 ```
+
+## アプリ詳細のランディング節（#78）
+
+per-app 詳細ページ（`templates/app.html`）に、アプリごとのランディング節（はじめかた／デモ／特徴／FAQ）を足す仕組み。データの正本は `data/products.json` の任意フィールド `landing` で、`app.html` が `load_data` で直接読む。
+
+- **形**: `landing: { ja: { start: { title, steps[] }, features: [{ title, body }], faq: [{ q, a }] } }`。`steps[]` の要素は文字列、またはコピペ用スニペット付きの `{ text, code }` オブジェクト。
+- **言語ポリシー（ja 先行）**: 現在は `ja` のみで、他言語は後から足す。描画は表示言語の `landing[lang]` があるときだけ＝**フォールバックなし**（`title` / `description` の ja フォールバックとは違う）。その言語の landing が無いアプリ・言語では、節もポップアップの導線ボタンも出ない。
+- **現状**: batch 1 は `agasteer` / `sasso` / `hanoba` / `3min` の4件のみ。#78 の残りの対象アプリは後続バッチで追加する。
+- **描画位置と順序**: `.app-detail` パネルの**後ろ**に、はじめかた（`start`）→ デモ（`demoUrl` があるとき）→ 特徴（`features`）→ FAQ（`faq`）→ 最下部の起動 CTA（`demoUrl` へ）の順で出す。はじめかたを上の方に置くのは #78 の要件。各節は対応データが無いとき出さない。見出し等の UI 文言は `config.toml` の `landing_start` / `landing_demo` / `landing_features` / `landing_faq` / `landing_launch`（4言語）。
+- **`.app-detail` の外に置く**: ランディングの markup は意図的に `.app-detail` の外に置く。トップのポップアップは `.app-detail` だけを抽出するので、ポップアップの中身は従来どおりコンパクトに保ち、ランディングはフルページ専用にする。
+- **ポップアップの導線ボタン**: `templates/index.html` のモーダルに `.modal-landing` ボタン（文言は `config.toml` の `modal_landing`・既定は `hidden`）がある。`static/js/app-popup.js` は fetch した詳細ページに `.app-landing` があるときだけ、その詳細ページ URL をボタンの `href` に入れて表示する（押すとフルページへ通常遷移）。モーダルを閉じる／別アプリへ切り替えるときは再び隠す（`href` も外す）。
+- **別のアプリに足すとき**: そのアプリの `products.json` エントリに `landing.ja` を足すだけ（内容はアプリの README／notes 等の事実から書く）。テンプレや content スタブの変更は不要で、`gen-app-pages.mjs` の再実行も不要（`landing` は `content/apps/*.md` には流れず、ビルド時に `app.html` が `products.json` から直接読む）。
+- テスト: `tests/landing.test.js`（節のガード・順序・ボタンの markup）＋ `products-data` / `config-translations` / `app-popup` の各テストの landing 検証。
 
 ## Privacy と About（#76）
 

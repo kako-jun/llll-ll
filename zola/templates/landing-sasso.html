@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+{# landing-sasso.html — sasso のスタンドアロン・ランディング（#78）。
+   - ティザー寄り: ページ全体が1台の電卓。暗い筐体の上に LCD が光り、
+     特大の7セグメント風数字が主役。枠やカードは使わず、数字と光だけで売る。
+   - 核心の魔法は1つの演出で見せる: 並んだ同じ数字が光って、消える。
+   - llll-ll の様式とは無関係に、sasso 自身の空気で自己完結する。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "Sasso: Mensa会員のための電卓パズルゲーム" %}
+  {% set og_desc = "四則演算で数字を変え、隣り合う同じ数字を消していく電卓パズルゲーム。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+{% if app and app.demoUrl %}
+  {% set demo_url = app.demoUrl %}
+{% else %}
+  {% set demo_url = "https://sasso.llll-ll.com" %}
+{% endif %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>Sasso — 計算して、そろえて、消す</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* sasso 自身の空気: 電卓の筐体。チャコールの面に、LCD の緑と琥珀色だけが光る。 */
+    :root {
+      --ss-body: #17191b;
+      --ss-body-deep: #0e1011;
+      --ss-key: #232628;
+      --ss-text: #e8e6df;
+      --ss-muted: #9a978c;
+      --ss-faint: #55534c;
+      --ss-lcd: #0c1f13;
+      --ss-glow: #7dff9e;
+      --ss-glow-dim: #2c5c3d;
+      --ss-amber: #ffb340;
+      --ss-line: #2b2e30;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--ss-body);
+      background-image: radial-gradient(120% 60% at 50% 0%, #222527 0%, var(--ss-body) 55%, var(--ss-body-deep) 100%);
+      color: var(--ss-text);
+      font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      line-height: 1.8;
+      font-size: 15px;
+      overflow-x: hidden;
+    }
+    .ss-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; position: relative; }
+
+    /* キー配列のテクスチャ: 筐体に刻まれた記号が、うっすら浮く */
+    .ss-keys {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+      color: var(--ss-key); font-weight: 700; user-select: none;
+    }
+    .ss-keys span { position: absolute; line-height: 1; }
+
+    /* ── ヒーロー: LCD の中で数字が光る ── */
+    .ss-hero { padding: 9vh 0 3vh; position: relative; }
+    .ss-brand {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin: 0 0 5vh;
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+    }
+    .ss-brand .name { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.42em; }
+    .ss-brand .name b { color: var(--ss-amber); font-weight: 700; }
+    .ss-brand .for { color: var(--ss-muted); font-size: 0.85rem; letter-spacing: 0.18em; }
+    .ss-lcd {
+      background: linear-gradient(180deg, #10301d 0%, var(--ss-lcd) 60%, #081a0f 100%);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(125, 255, 158, 0.08);
+      padding: clamp(28px, 6vw, 64px) clamp(18px, 5vw, 56px);
+      position: relative;
+    }
+    .ss-lcd-label {
+      margin: 0 0 10px;
+      font-family: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+      color: var(--ss-glow-dim); font-size: 0.8rem; letter-spacing: 0.3em;
+      display: flex; justify-content: space-between;
+    }
+    .ss-lcd-label .mode { color: var(--ss-amber); opacity: 0.85; }
+    /* 消える瞬間の演出: そろった2桁が光って、消える */
+    .ss-digits {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+      font-size: clamp(3.4rem, 14.5vw, 9.5rem);
+      font-weight: 700; line-height: 1.05; letter-spacing: 0.04em;
+      white-space: nowrap;
+      position: relative;
+    }
+    .ss-digits .ghost {
+      position: absolute; inset: 0; color: var(--ss-glow); opacity: 0.07;
+    }
+    .ss-digits .row { position: relative; color: var(--ss-glow); text-shadow: 0 0 18px rgba(125, 255, 158, 0.55), 0 0 46px rgba(125, 255, 158, 0.25); }
+    .ss-digits .pair { display: inline-block; animation: ss-vanish 4.8s ease-in-out infinite; }
+    @keyframes ss-vanish {
+      0%, 46% { opacity: 1; }
+      54% { opacity: 1; color: #eafff0; text-shadow: 0 0 30px rgba(190, 255, 205, 0.95), 0 0 70px rgba(125, 255, 158, 0.7); }
+      62%, 88% { opacity: 0; text-shadow: none; }
+      100% { opacity: 1; }
+    }
+    .ss-digits .amber { color: var(--ss-amber); text-shadow: 0 0 18px rgba(255, 179, 64, 0.5), 0 0 46px rgba(255, 179, 64, 0.22); }
+    .ss-tagline {
+      margin: 34px 0 0;
+      font-size: clamp(1.7rem, 5.4vw, 3.1rem);
+      font-weight: 700; line-height: 1.4; letter-spacing: 0.04em;
+    }
+    .ss-tagline .gone { color: var(--ss-glow); }
+    .ss-lead { color: var(--ss-muted); margin: 16px 0 0; max-width: 38em; font-size: clamp(0.95rem, 2vw, 1.08rem); }
+
+    /* ── あそびかた: キーを押す順に、1行ずつ ── */
+    .ss-how { padding: 6vh 0 2vh; }
+    .ss-how h2 {
+      margin: 0 0 26px; font-size: 0.9rem; letter-spacing: 0.34em; color: var(--ss-faint); font-weight: 700;
+    }
+    .ss-steps { list-style: none; margin: 0; padding: 0; }
+    .ss-steps li {
+      display: flex; align-items: baseline; gap: clamp(16px, 4vw, 40px);
+      padding: 16px 0;
+      font-size: clamp(1.15rem, 3vw, 1.6rem); font-weight: 700; line-height: 1.5;
+    }
+    .ss-steps .key {
+      font-family: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+      color: var(--ss-amber); font-size: 0.72em; letter-spacing: 0.12em; flex-shrink: 0; min-width: 4.2em;
+    }
+    .ss-steps p { margin: 2px 0 0; font-size: 0.62em; font-weight: 400; color: var(--ss-muted); }
+    .ss-steps .vanish { color: var(--ss-glow); }
+
+    /* ── スコアの式: LCD の数字で叩く ── */
+    .ss-score { padding: 8vh 0 2vh; }
+    .ss-formula {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+      font-size: clamp(1.5rem, 5.6vw, 3.4rem); font-weight: 700; line-height: 1.5;
+      color: var(--ss-text); white-space: nowrap; overflow-x: auto;
+    }
+    .ss-formula .op { color: var(--ss-faint); }
+    .ss-formula .chain { color: var(--ss-glow); text-shadow: 0 0 16px rgba(125, 255, 158, 0.4); }
+    .ss-formula .risk { color: var(--ss-amber); text-shadow: 0 0 16px rgba(255, 179, 64, 0.4); }
+    .ss-score p { color: var(--ss-muted); margin: 16px 0 0; max-width: 40em; }
+
+    /* ── 頭脳への一言 ── */
+    .ss-mind { padding: 7vh 0; }
+    .ss-mind .big {
+      margin: 0 0 12px;
+      font-size: clamp(1.5rem, 4.4vw, 2.4rem); font-weight: 700; line-height: 1.55;
+    }
+    .ss-mind p { color: var(--ss-muted); margin: 0; max-width: 42em; }
+
+    /* ── CTA: = キー ── */
+    .ss-ctas { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; padding: 1vh 0 9vh; }
+    .ss-cta {
+      display: inline-block; text-decoration: none;
+      background: var(--ss-amber); color: #241300;
+      padding: 16px 38px; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.06em;
+      box-shadow: 0 0 28px rgba(255, 179, 64, 0.25);
+    }
+    .ss-cta:hover { background: #ffc25e; }
+    .ss-cta-note { color: var(--ss-muted); font-size: 0.9rem; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid var(--ss-line); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    .app-detail .app-desc { color: var(--ss-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--ss-muted); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--ss-glow); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--ss-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .ss-foot { color: var(--ss-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; letter-spacing: 0.14em; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ss-digits .pair { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ss-keys" aria-hidden="true">
+    <span style="top:6%;left:4%;font-size:5rem;">+</span>
+    <span style="top:16%;right:5%;font-size:4rem;">−</span>
+    <span style="top:44%;left:2%;font-size:4.4rem;">×</span>
+    <span style="top:58%;right:3%;font-size:4rem;">÷</span>
+    <span style="top:82%;left:6%;font-size:4.6rem;">=</span>
+    <span style="top:88%;right:7%;font-size:3.4rem;">C</span>
+  </div>
+  <div class="ss-inner">
+    <header class="ss-hero">
+      <p class="ss-brand"><span class="name">SAS<b>S</b>O</span><span class="for">FOR MENSA MINDS</span></p>
+      <div class="ss-lcd">
+        <p class="ss-lcd-label"><span>SCORE 012450</span><span class="mode">CHAIN ×3</span></p>
+        <p class="ss-digits" aria-label="並んだ同じ数字が消える様子">
+          <span class="ghost" aria-hidden="true">88888888</span>
+          <span class="row" aria-hidden="true">3<span class="pair">77</span>42<span class="amber">5</span></span>
+        </p>
+      </div>
+      <h2 class="ss-tagline">計算して、そろえて、<span class="gone">消す</span>。</h2>
+      <p class="ss-lead">ふつうの電卓じゃない。四則演算で表示の数字を変えていき、隣り合う同じ数字がそろった瞬間、それが消える——知能集団 Mensa の頭脳に向けた、電卓パズルです。</p>
+    </header>
+
+    <section class="ss-how" aria-label="あそびかた">
+      <h2>あそびかた</h2>
+      <ol class="ss-steps">
+        <li>
+          <span class="key">1 2 3…</span>
+          <div>数字を打つ<p>まずは電卓として、ふつうに。</p></div>
+        </li>
+        <li>
+          <span class="key">+ − × ÷</span>
+          <div>計算で、数字を変える<p>狙いの数字に近づけるのは、あなたの計算だけ。</p></div>
+        </li>
+        <li>
+          <span class="key">=</span>
+          <div>そろった数字が、<span class="vanish">消える</span><p>同じ数字が2つ以上隣り合うと消去。消えた先でまたそろえば、連鎖。</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="ss-score" aria-label="スコアの仕組み">
+      <p class="ss-formula">Base <span class="op">×</span> <span class="chain">Chain</span> <span class="op">×</span> Prep <span class="op">×</span> <span class="risk">Risk</span></p>
+      <p>スコアは掛け算で膨らむ。連鎖を組むほど、仕込みの計算を重ねるほど、そして桁数が多い危ない状態で消すほど、倍率は跳ね上がる。</p>
+    </section>
+
+    <section class="ss-mind">
+      <p class="big">消すのは簡単。<br />消えるように仕組むのが、難しい。</p>
+      <p>モードは5つ——練習から、3分のスプリント、オンライン対戦まで。まずは練習で、消える感覚をつかんでください。</p>
+    </section>
+
+    <div class="ss-ctas">
+      <a class="ss-cta" href="{{ demo_url | safe }}" target="_blank" rel="noopener noreferrer">いますぐ遊ぶ</a>
+      <span class="ss-cta-note">インストールも登録も不要。ブラウザでそのまま。</span>
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="ss-foot">sasso — 消える数字を、仕組め。</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+{# landing-avel.html — avel のスタンドアロン・ランディング（#78 ロールアウト）。
+   - 速さそのものがデザイン: 白地に黒文字、飾りはほぼ無し。昔の個人ホームページの
+     素っ気なさで「開いた瞬間、もう出ている」をページ自体に体現させる。
+   - llll-ll の btop 様式とは無関係に、avel 自身の空気で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "avel: 最速で表示されるZolaブログテーマ" %}
+  {% set og_desc = "阿部寛のホームページに着想を得た、最速で表示される Zola 向けブログテーマ。JavaScript ゼロ・外部リソースなしで瞬時に描く。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>avel — JavaScript、ゼロ。</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* avel 自身の空気: 白と黒と青リンクだけ。余白と文字の大きさで語る。 */
+    :root {
+      --av-bg: #ffffff;
+      --av-text: #111111;
+      --av-muted: #555555;
+      --av-faint: #999999;
+      --av-link: #0000ee;
+      --av-line: #dddddd;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--av-bg);
+      color: var(--av-text);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Times New Roman", serif;
+      line-height: 1.8;
+      font-size: 16px;
+    }
+    .av-inner { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+    a { color: var(--av-link); }
+
+    /* ── ヒーロー: 一行だけ、特大で ── */
+    .av-hero { padding: 14vh 0 6vh; }
+    .av-name { margin: 0 0 10px; font-size: 1rem; font-weight: normal; letter-spacing: 0.35em; }
+    .av-claim {
+      margin: 0;
+      font-size: clamp(2.9rem, 10.5vw, 6.2rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+    }
+    .av-lead {
+      margin: 30px 0 0;
+      font-size: clamp(1rem, 2.4vw, 1.2rem);
+      max-width: 34em;
+    }
+
+    /* ── はじめかた: 2行打つだけ。枠も背景も付けない ── */
+    .av-start { padding: 4vh 0 6vh; }
+    .av-start h2 { font-size: 1rem; font-weight: normal; letter-spacing: 0.2em; margin: 0 0 18px; }
+    .av-cmd {
+      margin: 0 0 10px;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: clamp(0.82rem, 2.4vw, 1rem);
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    .av-note { color: var(--av-muted); margin: 16px 0 0; font-size: 0.95rem; max-width: 36em; }
+
+    /* ── 短いビート2つ: 罫線1本で区切るだけ ── */
+    .av-beat { padding: 44px 0; border-top: 1px solid var(--av-line); }
+    .av-beat h3 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .av-beat p { margin: 0; color: var(--av-muted); max-width: 36em; }
+
+    /* ── CTA: リンクのまま大きく ── */
+    .av-ctas { display: flex; flex-wrap: wrap; gap: 34px; align-items: baseline; padding: 2vh 0 9vh; }
+    .av-cta { font-size: clamp(1.3rem, 3.6vw, 1.7rem); font-weight: 700; }
+    .av-cta-link { font-size: clamp(1.05rem, 2.8vw, 1.25rem); }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid var(--av-line); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    .app-detail .app-desc { color: var(--av-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--av-muted); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--av-link); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--av-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .av-foot { color: var(--av-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="av-inner">
+    <header class="av-hero">
+      <h2 class="av-name">avel</h2>
+      <p class="av-claim">JavaScript、<br />ゼロ。</p>
+      <p class="av-lead">開いた瞬間、もう出ている。阿部寛のホームページに着想を得た、Zola のブログテーマです。待たせるものが、何ひとつ入っていません。</p>
+    </header>
+
+    <section class="av-start" aria-label="はじめかた">
+      <h2>はじめかた</h2>
+      <pre class="av-cmd">git submodule add https://github.com/kako-jun/avel themes/avel</pre>
+      <pre class="av-cmd">theme = "avel"</pre>
+      <p class="av-note">自分の Zola サイトにテーマを足して、config.toml に1行。あとは記事を書いてビルドするだけです。</p>
+    </section>
+
+    <section class="av-beat">
+      <h3>読み込み待ちが、ない。</h3>
+      <p>実行される JavaScript はゼロ、外部リソースもなし。純粋な HTML が上からそのまま流れ、最初の文字が即座に描かれます。</p>
+    </section>
+
+    <section class="av-beat">
+      <h3>いじるのは、設定だけ。</h3>
+      <p>見た目の調整はすべて config.toml の [extra] から。HTML や CSS を編集する必要はありません。</p>
+    </section>
+
+    <div class="av-ctas">
+      {% if app and app.demoUrl %}
+      <a class="av-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">デモを見る →</a>
+      {% endif %}
+      {% if app and app.repositoryUrl %}
+      <a class="av-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub →</a>
+      {% endif %}
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="av-foot">avel — 速いだけ、それだけ。</p>
+  </div>
+</body>
+</html>

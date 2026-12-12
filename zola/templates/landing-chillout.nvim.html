@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+{# landing-chillout.nvim.html — chillout.nvim と chunkundo.nvim の共有スタンドアロン・ランディング（#78）。
+   - ティザー寄り: 夜の Neovim エディタそのもの。枠は置かず、暗い地に Lua の文字を流し、
+     「打鍵の嵐が、静かな1回の実行に落ち着く」対比を叩きつける。
+   - この1ページが2プラグインの玄関。chunkundo のポップアップもここを指す。
+   - products.json の対象は chillout.nvim（page.extra.app_id）。chunkundo は landingWith で同居する。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "chillout.nvim: Neovimの間引き処理ライブラリ" %}
+  {% set og_desc = "Neovim 向けに debounce・throttle・batch を提供する、約260行のごく小さな Lua ライブラリ。外部依存ゼロ。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>chillout.nvim — 打ちすぎを、静かな一度に</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* 夜のエディタの空気: 暗い地、Lua の色、静けさ。枠も窓も置かない。 */
+    :root {
+      --co-bg: #0a0e14;
+      --co-bg2: #0d1320;
+      --co-text: #c9d4e3;
+      --co-muted: #7d8ca3;
+      --co-faint: #46536a;
+      --co-calm: #7ee0b8;
+      --co-lua: #82aaff;
+      --co-warm: #e6c07a;
+      --co-rose: #c792ea;
+      --co-line: #1a2436;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(1100px 520px at 85% -10%, rgba(130, 170, 255, 0.09), transparent 60%),
+        radial-gradient(900px 480px at 8% 30%, rgba(126, 224, 184, 0.05), transparent 60%),
+        linear-gradient(180deg, var(--co-bg2), var(--co-bg) 420px);
+      color: var(--co-text);
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", Consolas, Menlo, monospace;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+    .co-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .co-kw { color: var(--co-rose); }
+    .co-fn { color: var(--co-lua); }
+    .co-str { color: var(--co-warm); }
+
+    /* ── ヒーロー: 名前そのものが特大 ── */
+    .co-hero { padding: 13vh 0 3vh; }
+    .co-status {
+      color: var(--co-faint); font-size: 0.92rem; margin: 0 0 22px;
+      white-space: nowrap; overflow-x: auto;
+    }
+    .co-status b { color: var(--co-calm); font-weight: normal; }
+    .co-name {
+      margin: 0;
+      font-size: clamp(2.9rem, 11.5vw, 7.6rem);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+    .co-name .co-dot { color: var(--co-calm); }
+    .co-tagline {
+      margin: 28px 0 0;
+      font-size: clamp(1.5rem, 4.6vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .co-tagline .co-once { color: var(--co-calm); }
+    .co-lead {
+      color: var(--co-muted);
+      margin: 18px 0 0;
+      max-width: 40em;
+      font-size: clamp(0.95rem, 2vw, 1.08rem);
+    }
+    .co-caret {
+      display: inline-block; width: 0.55em; height: 1.05em; vertical-align: text-bottom;
+      background: var(--co-calm); margin-left: 3px;
+      animation: co-blink 1.2s steps(1) infinite;
+    }
+    @keyframes co-blink { 50% { opacity: 0; } }
+
+    /* ── 間引きのステージ: 打鍵の嵐が、1回に静まる ── */
+    .co-stage { padding: 7vh 0 8vh; }
+    .co-flurry {
+      margin: 0;
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      line-height: 2.05;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .co-flurry .f1 { opacity: 0.95; }
+    .co-flurry .f2 { opacity: 0.72; }
+    .co-flurry .f3 { opacity: 0.52; }
+    .co-flurry .f4 { opacity: 0.36; }
+    .co-flurry .f5 { opacity: 0.24; }
+    .co-flurry .f6 { opacity: 0.15; }
+    .co-settle {
+      color: var(--co-faint);
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      line-height: 1;
+      margin: 30px 0 6px;
+    }
+    .co-settle-note { color: var(--co-muted); font-size: 0.9rem; margin: 0 0 26px; }
+    .co-once-line {
+      margin: 0;
+      font-size: clamp(1.2rem, 3.6vw, 2rem);
+      font-weight: 700;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .co-once-line .co-run { color: var(--co-calm); }
+
+    /* ── 導入: lazy.nvim の1行だけ ── */
+    .co-install { padding: 5vh 0 6vh; border-top: 1px solid var(--co-line); }
+    .co-install-label { color: var(--co-muted); font-size: 0.95rem; margin: 0 0 14px; }
+    .co-install-line {
+      margin: 0;
+      font-size: clamp(0.95rem, 2.6vw, 1.35rem);
+      font-weight: 700;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .co-note { color: var(--co-muted); font-size: 0.95rem; margin: 14px 0 0; max-width: 42em; }
+
+    /* ── ビート1: 間引きの3語 ── */
+    .co-beat { padding: 7vh 0; border-top: 1px solid var(--co-line); }
+    .co-words {
+      margin: 0;
+      font-size: clamp(1.9rem, 6.4vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+    .co-words .w1 { color: var(--co-lua); }
+    .co-words .w2 { color: var(--co-calm); }
+    .co-words .w3 { color: var(--co-warm); }
+    .co-beat p { color: var(--co-muted); margin: 20px 0 0; max-width: 42em; font-size: clamp(0.95rem, 2vw, 1.05rem); }
+    .co-beat p b { color: var(--co-text); font-weight: 700; }
+
+    /* ── ビート2: chunkundo に全幅を渡す ── */
+    .co-chunk { padding: 8vh 0; border-top: 1px solid var(--co-line); }
+    .co-chunk-name {
+      margin: 0;
+      font-size: clamp(2.4rem, 9.5vw, 6.2rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .co-chunk-name .co-dot { color: var(--co-warm); }
+    .co-chunk-tag {
+      margin: 24px 0 0;
+      font-size: clamp(1.35rem, 4vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .co-chunk-tag .u { color: var(--co-warm); }
+    .co-chunk p { color: var(--co-muted); margin: 18px 0 0; max-width: 42em; font-size: clamp(0.95rem, 2vw, 1.05rem); }
+    .co-chunk p b { color: var(--co-text); font-weight: 700; }
+    .co-chunk-code {
+      margin: 26px 0 0;
+      font-size: clamp(0.95rem, 2.4vw, 1.2rem);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* ── CTA ── */
+    .co-ctas { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; padding: 1vh 0 8vh; }
+    .co-cta {
+      display: inline-block; text-decoration: none;
+      background: var(--co-calm); color: #061510;
+      padding: 14px 30px; font-weight: 700; font-size: 1.05rem;
+    }
+    .co-cta:hover { background: #93ecc9; }
+    .co-cta-sub {
+      display: inline-block; text-decoration: none;
+      background: var(--co-warm); color: #1a1204;
+      padding: 14px 30px; font-weight: 700; font-size: 1.05rem;
+    }
+    .co-cta-sub:hover { background: #f0cd8d; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid var(--co-line); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    .app-detail .app-desc { color: var(--co-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--co-muted); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--co-lua); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--co-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .co-foot { color: var(--co-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .co-caret { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="co-inner">
+    <header class="co-hero">
+      <p class="co-status"><b>NORMAL</b>　init.lua　—　Neovim 0.10+　·　依存ゼロ　·　約260行</p>
+      <h2 class="co-name">chillout<span class="co-dot">.nvim</span></h2>
+      <p class="co-tagline">打ちすぎた処理を、<span class="co-once">静かな一度</span>に。<span class="co-caret" aria-hidden="true"></span></p>
+      <p class="co-lead">キーを打つたびに走る保存、検索、再描画。止まってから一度だけ走ればいいものは、止まってから一度だけでいい。chillout.nvim は、その「間引き」を Neovim に持ってくる小さな Lua ライブラリです。</p>
+    </header>
+
+    <section class="co-stage" aria-label="debounce のイメージ">
+      <pre class="co-flurry"><span class="f1"><span class="co-kw">on_key</span>(<span class="co-str">"あ"</span>)</span>  <span class="f2"><span class="co-kw">on_key</span>(<span class="co-str">"あい"</span>)</span>  <span class="f3"><span class="co-kw">on_key</span>(<span class="co-str">"あいう"</span>)</span>
+<span class="f3"><span class="co-kw">on_key</span>(<span class="co-str">"あいうえ"</span>)</span>  <span class="f4"><span class="co-kw">on_key</span>(<span class="co-str">"あいうえお"</span>)</span>  <span class="f5"><span class="co-kw">on_key</span>(<span class="co-str">"あいうえお、"</span>)</span>
+<span class="f6"><span class="co-kw">on_key</span>(<span class="co-str">"あいうえお、つ"</span>)</span>  <span class="f6"><span class="co-kw">on_key</span>(<span class="co-str">"あいうえお、つづ"</span>)</span>  <span class="f6">…</span></pre>
+      <p class="co-settle" aria-hidden="true">↓</p>
+      <p class="co-settle-note">-- 入力が止まったら、最後の1回だけ</p>
+      <p class="co-once-line"><span class="co-run">run_once</span>(<span class="co-str">"あいうえお、つづく"</span>)</p>
+    </section>
+
+    <section class="co-install">
+      <p class="co-install-label">-- はじめかたは、この1行。両方いっしょに入ります</p>
+      <p class="co-install-line">{ <span class="co-str">"kako-jun/chunkundo.nvim"</span>, dependencies = { <span class="co-str">"kako-jun/chillout.nvim"</span> } }</p>
+      <p class="co-note">lazy.nvim の定義に足すだけ。chillout.nvim だけなら単体でも使えます。あとは、間引きたい関数を包んで、普通の関数のように呼ぶだけです。</p>
+    </section>
+
+    <section class="co-beat" aria-label="chillout.nvim の間引き">
+      <p class="co-words"><span class="w1">debounce</span> /<br /><span class="w2">throttle</span> / <span class="w3">batch</span></p>
+      <p>止まってから実行する <b>debounce</b>、一定間隔に1回へ間引く <b>throttle</b>、呼び出しを集めてまとめる <b>batch</b>。待ちすぎないための maxWait、保留を取り消す cancel()、いますぐ走らせる flush() まで、実用の道具はそろっています。土台は Neovim ネイティブの vim.uv で、<b>外部依存はゼロ</b>。</p>
+    </section>
+
+    <section class="co-chunk" aria-label="chunkundo.nvim">
+      <h2 class="co-chunk-name">chunkundo<span class="co-dot">.nvim</span></h2>
+      <p class="co-chunk-tag"><span class="u">u</span> 一回で、全部消える——を、終わらせる。</p>
+      <p>Neovim は既定では挿入セッション全体を1つの undo にまとめます。長く書いたあと <b>u</b> を押すと、セッションごと消えてしまう。chunkundo は chillout.nvim の上に乗り、タイピングの<b>停止</b>と<b>単語の区切り</b>で undo を細かく分けます。IME で日本語を打つ手つきに合わせて、区切り方はあなたの癖を学んで自動で調整されます。</p>
+      <p class="co-chunk-code"><span class="co-kw">require</span>(<span class="co-str">"chunkundo"</span>).<span class="co-fn">setup</span>()</p>
+    </section>
+
+    <div class="co-ctas">
+      <a class="co-cta" href="https://github.com/kako-jun/chillout.nvim" target="_blank" rel="noopener noreferrer">chillout.nvim を GitHub で見る</a>
+      <a class="co-cta-sub" href="https://github.com/kako-jun/chunkundo.nvim" target="_blank" rel="noopener noreferrer">chunkundo.nvim を GitHub で見る</a>
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="co-foot">chillout.nvim — 打つのをやめたら、一度だけ。:checkhealth chillout</p>
+  </div>
+</body>
+</html>

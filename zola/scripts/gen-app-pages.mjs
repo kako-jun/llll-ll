@@ -53,15 +53,19 @@ export function fileSlug(id) {
 }
 
 /** 1アプリ × 1言語分の frontmatter スタブを組み立てる。
- *  lang が既定言語なら path に接頭辞なし、それ以外は "/{lang}" を前置する。 */
+ *  lang が既定言語なら path に接頭辞なし、それ以外は "/{lang}" を前置する。
+ *  landingTemplate を持つアプリは ja ページだけ自前テンプレ（スタンドアロン・
+ *  ランディング #78 サンプル）を使い、他言語は従来どおり app.html。 */
 export function renderPage(app, lang) {
   const title = (app.title && (app.title[lang] || app.title.en || app.title.ja)) || app.id;
   const urlPath = lang === DEFAULT_LANG ? `apps/${app.id}` : `${lang}/apps/${app.id}`;
+  const template =
+    lang === "ja" && app.landingTemplate ? app.landingTemplate : "app.html";
   return [
     "+++",
     `title = "${tomlStr(title)}"`,
     `path = "${tomlStr(urlPath)}"`, // ← URL を確定（slugify 回避＋言語接頭辞）
-    `template = "app.html"`,
+    `template = "${tomlStr(template)}"`,
     "",
     "[extra]",
     `app_id = "${tomlStr(app.id)}"`,

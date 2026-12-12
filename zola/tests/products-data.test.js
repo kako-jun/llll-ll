@@ -80,121 +80,69 @@ describe("products.json", () => {
   }
 });
 
-// landing（#78）: 詳細ページのランディング節のデータ契約。
-// app.html は landing[lang] があるアプリ・言語だけ節を描き、ポップアップの導線ボタンも
-// 描画済みページに .app-landing があるかで判定する。形が崩れると節が無言で欠けるため、
-// ここで「どのアプリが持つか」「中身の形」を固定する。
+// landing（#78）: ランディングのデータ契約。
+// 全面リニューアル（ティザー化）で、全アプリの ja ページはアプリ固有デザインの
+// スタンドアロン・テンプレ（landingTemplate）で描く形に統一された。従来の
+// データ駆動ランディング節（landing）は全件が landingTemplate へ移行し、
+// データとしては残っていない（app.html の節自体は汎用機構として残る）。
+// chunkundo だけは自前テンプレを持たず、landingWith で chillout.nvim の
+// スタンドアロンページを共有する。形が崩れるとページが無言で欠けるため、
+// ここで「どのアプリが何を持つか」を固定する。
 describe("products.json landing (#78)", () => {
-  const landingEntries = products.filter((p) => p.landing);
   const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 
-  it("自前の landing を持つのは25件だけ（第1弾4件＋第2弾5件＋第3弾5件＋第4弾5件＋第5弾7件の26件から chunkundo が landingWith で共通化され外れた）", () => {
-    expect(landingEntries.map((p) => p.id).sort()).toEqual([
-      "3min",
-      "agasteer",
-      "anomaly2-corona-road",
-      "avel",
-      "chillout.nvim",
-      "diffai",
-      "diffx",
-      "ear-sky",
-      "gitpp",
-      "hacker-noroshi",
-      "hanoba",
-      "jiwa",
-      "lawkit",
-      "machigai-salad",
-      "mypace",
-      "nostalgic",
-      "noun-gender",
-      "orber",
-      "osaka-kenpo",
-      "riscfetch",
-      "sasso",
-      "sid-note",
-      "sync-stone",
-      "tail-match",
-      "theo-hayami",
-    ]);
+  it("landing（データ駆動の節）を持つエントリはもう無い（全件 landingTemplate へ移行済み）", () => {
+    expect(products.filter((p) => p.landing).map((p) => p.id)).toEqual([]);
   });
 
-  it("landing の言語キーは ja だけ（他言語は節を出さない）", () => {
-    for (const p of landingEntries) {
-      expect(Object.keys(p.landing), p.id).toEqual(["ja"]);
+  it("landingTemplate を持つのは25件で、値は landing-<id>.html の命名どおり", () => {
+    const withTemplate = Object.fromEntries(
+      products
+        .filter((p) => p.landingTemplate !== undefined)
+        .map((p) => [p.id, p.landingTemplate])
+    );
+    expect(withTemplate).toEqual({
+      "3min": "landing-3min.html",
+      agasteer: "landing-agasteer.html",
+      "anomaly2-corona-road": "landing-anomaly2-corona-road.html",
+      avel: "landing-avel.html",
+      "chillout.nvim": "landing-chillout.nvim.html",
+      diffai: "landing-diffai.html",
+      diffx: "landing-diffx.html",
+      "ear-sky": "landing-ear-sky.html",
+      gitpp: "landing-gitpp.html",
+      "hacker-noroshi": "landing-hacker-noroshi.html",
+      hanoba: "landing-hanoba.html",
+      jiwa: "landing-jiwa.html",
+      lawkit: "landing-lawkit.html",
+      "machigai-salad": "landing-machigai-salad.html",
+      mypace: "landing-mypace.html",
+      nostalgic: "landing-nostalgic.html",
+      "noun-gender": "landing-noun-gender.html",
+      orber: "landing-orber.html",
+      "osaka-kenpo": "landing-osaka-kenpo.html",
+      riscfetch: "landing-riscfetch.html",
+      sasso: "landing-sasso.html",
+      "sid-note": "landing-sid-note.html",
+      "sync-stone": "landing-sync-stone.html",
+      "tail-match": "landing-tail-match.html",
+      "theo-hayami": "landing-theo-hayami.html",
+    });
+    for (const p of products) {
+      if (p.landingTemplate === undefined) continue;
+      expect(isNonEmptyString(p.landingTemplate), p.id).toBe(true);
+      expect(p.landingWith, `${p.id} landingWith との併記`).toBeUndefined();
+      expect(p.draft, `${p.id} draft`).toBeFalsy();
     }
   });
 
-  it("landing.ja のキーは start / features / faq の3つだけ", () => {
-    for (const p of landingEntries) {
-      expect(Object.keys(p.landing.ja).sort(), p.id).toEqual([
-        "faq",
-        "features",
-        "start",
-      ]);
-    }
-  });
-
-  it("start は非空の title と steps を持ち、step は文字列か {text, code?} だけ", () => {
-    for (const p of landingEntries) {
-      const start = p.landing.ja.start;
-      expect(isNonEmptyString(start.title), `${p.id} start.title`).toBe(true);
-      expect(Array.isArray(start.steps), `${p.id} start.steps`).toBe(true);
-      expect(start.steps.length, `${p.id} start.steps`).toBeGreaterThan(0);
-      for (const step of start.steps) {
-        if (typeof step === "string") {
-          expect(step.trim().length, `${p.id} step`).toBeGreaterThan(0);
-        } else {
-          // オブジェクト形式は text 必須・code 任意・それ以外のキー禁止。
-          expect(
-            Object.keys(step).sort(),
-            `${p.id} step keys`
-          ).toEqual(step.code === undefined ? ["text"] : ["code", "text"]);
-          expect(isNonEmptyString(step.text), `${p.id} step.text`).toBe(true);
-          if (step.code !== undefined) {
-            expect(isNonEmptyString(step.code), `${p.id} step.code`).toBe(true);
-          }
-        }
-      }
-    }
-  });
-
-  it("features は {title, body} 非空文字列の組が1件以上", () => {
-    for (const p of landingEntries) {
-      const features = p.landing.ja.features;
-      expect(Array.isArray(features), p.id).toBe(true);
-      expect(features.length, p.id).toBeGreaterThan(0);
-      for (const f of features) {
-        expect(Object.keys(f).sort(), `${p.id} feature keys`).toEqual([
-          "body",
-          "title",
-        ]);
-        expect(isNonEmptyString(f.title), `${p.id} feature.title`).toBe(true);
-        expect(isNonEmptyString(f.body), `${p.id} feature.body`).toBe(true);
-      }
-    }
-  });
-
-  it("faq は {q, a} 非空文字列の組が1件以上", () => {
-    for (const p of landingEntries) {
-      const faq = p.landing.ja.faq;
-      expect(Array.isArray(faq), p.id).toBe(true);
-      expect(faq.length, p.id).toBeGreaterThan(0);
-      for (const item of faq) {
-        expect(Object.keys(item).sort(), `${p.id} faq keys`).toEqual(["a", "q"]);
-        expect(isNonEmptyString(item.q), `${p.id} faq.q`).toBe(true);
-        expect(isNonEmptyString(item.a), `${p.id} faq.a`).toBe(true);
-      }
-    }
-  });
-
-  it("landing 保持者の demoUrl 有無は固定（有り=デモ節と CTA の飛び先、無し=節も CTA も出ない）", () => {
-    // demoUrl が有るアプリだけデモ節と最下部 CTA が出る（app.html の {% if app.demoUrl %}）。
-    // CLI / プラグイン系（chillout.nvim / diffai / diffx / gitpp / lawkit / riscfetch / sync-stone）は飛び先が無いので demoUrl を持たない。
-    const withDemo = landingEntries
+  it("スタンドアロン保持者の demoUrl 有無は固定（有り=ページの CTA の飛び先、無し=GitHub / crates.io 導線）", () => {
+    const templateEntries = products.filter((p) => p.landingTemplate);
+    const withDemo = templateEntries
       .filter((p) => isNonEmptyString(p.demoUrl))
       .map((p) => p.id)
       .sort();
-    const withoutDemo = landingEntries
+    const withoutDemo = templateEntries
       .filter((p) => !isNonEmptyString(p.demoUrl))
       .map((p) => p.id)
       .sort();
@@ -229,9 +177,10 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
-  // ランディング共通化（#78）: chunkundo は自前の landing を持たず、landingWith で
-  // chillout.nvim の統合ランディングを指す。app.html はこの参照を辿ってポインタ節を出す。
-  it("landingWith を持つのは chunkundo → chillout.nvim の1件だけで、chunkundo に landing キーは無い", () => {
+  // ランディング共通化（#78）: chunkundo は自前テンプレを持たず、landingWith で
+  // chillout.nvim のスタンドアロン・ランディングを指す。app.html はこの参照を辿って
+  // ポインタ節を出し、ポップアップは data-standalone-target を印に別タブで開く。
+  it("landingWith を持つのは chunkundo → chillout.nvim の1件だけで、chunkundo に landingTemplate は無い", () => {
     const withRef = Object.fromEntries(
       products
         .filter((p) => p.landingWith !== undefined)
@@ -240,29 +189,36 @@ describe("products.json landing (#78)", () => {
     expect(withRef).toEqual({ chunkundo: "chillout.nvim" });
     const chunkundo = products.find((p) => p.id === "chunkundo");
     expect(chunkundo).toBeTruthy();
-    expect("landing" in chunkundo).toBe(false);
+    expect("landingTemplate" in chunkundo).toBe(false);
   });
 
-  it("landingWith の参照整合性: 実在する landing 保持者を指し、チェーンも landing との併記も無い", () => {
+  it("landingWith の参照整合性: 実在する landingTemplate 保持者を指し、チェーンは無い", () => {
     const byId = new Map(products.map((p) => [p.id, p]));
     for (const p of products) {
-      // landing と landingWith の併記はどのエントリにも無い。
-      expect(p.landing && p.landingWith, `${p.id} landing/landingWith 併記`).toBeFalsy();
+      expect(
+        p.landingTemplate && p.landingWith,
+        `${p.id} landingTemplate/landingWith 併記`
+      ).toBeFalsy();
       if (p.landingWith === undefined) continue;
       expect(isNonEmptyString(p.landingWith), `${p.id} landingWith`).toBe(true);
       const target = byId.get(p.landingWith);
       expect(target, `${p.id} -> ${p.landingWith} が実在する`).toBeTruthy();
-      expect(target.landing, `${p.id} の統合先が landing を持つ`).toBeTruthy();
+      expect(
+        target.landingTemplate,
+        `${p.id} の統合先が landingTemplate を持つ`
+      ).toBe("landing-chillout.nvim.html");
       // 統合先自身は landingWith を持たない（参照は1段だけ・チェーン禁止）。
       expect(target.landingWith, `${p.id} の統合先に landingWith は無い`).toBeUndefined();
     }
   });
 
-  it("公開済み26件は全件 landing か landingWith のどちらかで到達できる", () => {
+  it("公開済み26件は全件 landingTemplate か landingWith のどちらかで到達できる", () => {
     expect(released).toHaveLength(26);
-    expect(released.every((p) => p.landing || p.landingWith)).toBe(true);
+    expect(
+      released.every((p) => p.landingTemplate || p.landingWith)
+    ).toBe(true);
     const reachable = released
-      .filter((p) => p.landing || p.landingWith)
+      .filter((p) => p.landingTemplate || p.landingWith)
       .map((p) => p.id)
       .sort();
     expect(reachable).toEqual([
@@ -295,42 +251,10 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
-  it("demoUrl だけを持って landing の無いアプリはもう無い（#78 完走状態）", () => {
+  it("demoUrl だけを持ってランディング導線の無いアプリはもう無い（#78 完走状態）", () => {
     expect(
-      products.filter((p) => p.demoUrl && !p.landing && !p.landingWith)
+      products.filter((p) => p.demoUrl && !p.landingWith && !p.landingTemplate)
     ).toEqual([]);
-  });
-
-  it("chillout.nvim の landing.ja start コード列は統合版の6件を順序どおり固定する", () => {
-    const chillout = products.find((p) => p.id === "chillout.nvim");
-    const codes = chillout.landing.ja.start.steps
-      .filter((s) => typeof s === "object" && s.code !== undefined)
-      .map((s) => s.code);
-    expect(codes).toEqual([
-      '{ "kako-jun/chunkundo.nvim", dependencies = { "kako-jun/chillout.nvim" } }',
-      '{ "kako-jun/chillout.nvim", config = true }',
-      'local chillout = require("chillout")\nlocal debounced = chillout.debounce(function(text) print("Input finished: " .. text) end, 300)',
-      'require("chunkundo").setup()',
-      ":ChunkUndo status",
-      ":checkhealth chillout\n:checkhealth chunkundo",
-    ]);
-  });
-
-  it("chillout.nvim の landing.ja は chunkundo の特徴・FAQ を統合している", () => {
-    const ja = products.find((p) => p.id === "chillout.nvim").landing.ja;
-    const featureTitles = ja.features.map((f) => f.title);
-    for (const title of [
-      "時間ベースのチャンク化（chunkundo）",
-      "単語ベースのチャンク化（chunkundo）",
-      "タイピングの癖を学ぶ auto-adjust（chunkundo）",
-      "ステータスライン連携（chunkundo）",
-      "chillout.nvim の実用例",
-    ]) {
-      expect(featureTitles, title).toContain(title);
-    }
-    const faqQuestions = ja.faq.map((item) => item.q);
-    expect(faqQuestions).toContain("なぜ chunkundo が必要ですか？");
-    expect(faqQuestions).toContain("chunkundo には chillout.nvim が必要ですか？");
   });
 
   it("第3弾アプリの demoUrl は具体値どおり（diffx / gitpp は持たない）", () => {
@@ -363,10 +287,10 @@ describe("products.json landing (#78)", () => {
     expect(byId("sync-stone").demoUrl).toBeUndefined();
   });
 
-  it("diffx は landing を持ちながらも images / articles の素材を保持し、demoUrl は持たない", () => {
+  it("diffx は landingTemplate を持ち images / articles の素材を保持し、demoUrl は持たない", () => {
     const diffx = products.find((p) => p.id === "diffx");
     expect(diffx).toBeTruthy();
-    expect(diffx.landing).toBeTruthy();
+    expect(diffx.landingTemplate).toBe("landing-diffx.html");
     expect(diffx.demoUrl).toBeUndefined();
     // ヒーロー画像は1件だけ残る。
     expect(diffx.images).toHaveLength(1);
@@ -379,10 +303,10 @@ describe("products.json landing (#78)", () => {
     }
   });
 
-  it("riscfetch は landing を持ちながらも images の素材を保持し、demoUrl は持たない", () => {
+  it("riscfetch は landingTemplate を持ちながらも images の素材を保持し、demoUrl は持たない", () => {
     const riscfetch = products.find((p) => p.id === "riscfetch");
     expect(riscfetch).toBeTruthy();
-    expect(riscfetch.landing).toBeTruthy();
+    expect(riscfetch.landingTemplate).toBe("landing-riscfetch.html");
     expect(riscfetch.demoUrl).toBeUndefined();
     expect(riscfetch.images).toHaveLength(1);
     expect(riscfetch.images).toEqual([
@@ -390,10 +314,10 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
-  it("sid-note は landing を持ちながらも images / articles / videos の素材を保持する", () => {
+  it("sid-note は landingTemplate を持ちながらも images / articles / videos の素材を保持する", () => {
     const sidNote = products.find((p) => p.id === "sid-note");
     expect(sidNote).toBeTruthy();
-    expect(sidNote.landing).toBeTruthy();
+    expect(sidNote.landingTemplate).toBe("landing-sid-note.html");
     expect(sidNote.images).toHaveLength(2);
     expect(sidNote.images).toEqual([
       "https://storage.googleapis.com/zenn-user-upload/5f02c372318d-20250622.png",
@@ -411,10 +335,10 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
-  it("sync-stone は landing を持ちながらも articles の素材を保持し、images は空で demoUrl は持たない", () => {
+  it("sync-stone は landingTemplate を持ちながらも articles の素材を保持し、images は空で demoUrl は持たない", () => {
     const syncStone = products.find((p) => p.id === "sync-stone");
     expect(syncStone).toBeTruthy();
-    expect(syncStone.landing).toBeTruthy();
+    expect(syncStone.landingTemplate).toBe("landing-sync-stone.html");
     expect(syncStone.demoUrl).toBeUndefined();
     expect(syncStone.images).toHaveLength(0);
     expect(syncStone.articles).toHaveLength(1);
@@ -436,12 +360,5 @@ describe("products.json landing (#78)", () => {
       expect(riscfetch.description[lang], lang).toContain(phrase);
       expect(riscfetch.description[lang], lang).not.toContain("147");
     }
-    expect(riscfetch.landing.ja.features[0].title).toBe(
-      "151の拡張をカテゴリ別に表示"
-    );
-  });
-
-  it("landing を持つエントリに draft は無い", () => {
-    expect(landingEntries.filter((p) => p.draft).map((p) => p.id)).toEqual([]);
   });
 });

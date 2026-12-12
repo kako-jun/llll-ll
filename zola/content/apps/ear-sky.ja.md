@@ -1,7 +1,7 @@
 +++
 title = "イヤスカ: YouTubeの動画を指定して空耳アワーを再現・共有"
 path = "ja/apps/ear-sky"
-template = "app.html"
+template = "landing-ear-sky.html"
 
 [extra]
 app_id = "ear-sky"

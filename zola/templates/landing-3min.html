@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+{# landing-3min.html — 3 min. Calendar のスタンドアロン・ランディング（#78）。
+   - ティザー寄り: ヒーローそのものが大きなカレンダー。特大の「3分」と、
+     スタンプの押された月間グリッドで「速さ」と「もう出来ている感じ」を叩きつける。
+   - llll-ll の様式とは無関係に、3min 自身の明るいポップな空気で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "3 min. Calendar: 3分で営業カレンダーを作ってInstagramに共有" %}
+  {% set og_desc = "日本の祝日を自動で検出し、営業カレンダーを3分で作れるサイト。タップしてスタンプを押すだけ、Instagram や LINE にそのまま共有できる。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>3 min. Calendar — 営業カレンダーは、3分でできる</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* 3min 自身の色: 白とクリームに、日曜の赤・土曜の青・スタンプの色。
+       枠で囲わず、カレンダーの罫と特大文字だけで構成する。 */
+    :root {
+      --tm3-bg: #fffaf0;
+      --tm3-paper: #ffffff;
+      --tm3-ink: #111827;
+      --tm3-muted: #6b7280;
+      --tm3-line: #f0e4cd;
+      --tm3-blue: #2563eb;
+      --tm3-blue-bright: #3b82f6;
+      --tm3-red: #dc2626;
+      --tm3-green: #16a34a;
+      --tm3-amber: #ca8a04;
+      --tm3-purple: #9333ea;
+      --tm3-stamp: #4b5563;
+      --tm3-sun-bg: #fdf1ec;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--tm3-bg);
+      color: var(--tm3-ink);
+      font-family: Inter, "Zen Kaku Gothic Antique", "Hiragino Kaku Gothic ProN",
+        "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+      line-height: 1.7;
+    }
+    .tm3-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── ヒーロー: 特大の「3分」 ── */
+    .tm3-hero { padding: 9vh 0 0; text-align: center; }
+    .tm3-appname {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--tm3-blue);
+    }
+    .tm3-bignum {
+      margin: 6px 0 0;
+      font-size: clamp(7rem, 30vw, 19rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+    .tm3-bignum .min { color: var(--tm3-red); }
+    .tm3-headline {
+      margin: 10px 0 0;
+      font-size: clamp(1.7rem, 5.4vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .tm3-lead {
+      margin: 16px auto 0;
+      max-width: 34em;
+      font-size: clamp(1rem, 2.4vw, 1.2rem);
+      font-weight: 600;
+      color: var(--tm3-ink);
+    }
+    .tm3-cta {
+      display: inline-block;
+      margin-top: 30px;
+      text-decoration: none;
+      background: var(--tm3-blue);
+      color: #fff;
+      font-weight: 900;
+      font-size: clamp(1.15rem, 3vw, 1.45rem);
+      border-radius: 999px;
+      padding: 18px 46px;
+      box-shadow: 0 6px 0 #1e40af;
+    }
+    .tm3-cta:active { box-shadow: 0 1px 0 #1e40af; transform: translateY(5px); }
+    .tm3-hero-note { margin: 16px 0 0; font-weight: 700; color: var(--tm3-muted); font-size: 0.95rem; }
+
+    /* ── カレンダー: ヒーローの絵そのもの。箱ではなく、紙の暦 ── */
+    .tm3-cal { padding: 7vh 0 9vh; }
+    .tm3-cal-month {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      font-weight: 900;
+    }
+    .tm3-cal-month .year { color: var(--tm3-muted); font-size: 0.62em; font-weight: 800; margin-right: 0.4em; }
+    .tm3-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: var(--tm3-paper);
+    }
+    .tm3-dow {
+      padding: 10px 6px;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(0.85rem, 2.4vw, 1.1rem);
+      border-bottom: 3px solid var(--tm3-ink);
+    }
+    .tm3-dow.sun { color: var(--tm3-red); }
+    .tm3-dow.sat { color: var(--tm3-blue); }
+    .tm3-day {
+      position: relative;
+      min-height: clamp(64px, 13vw, 118px);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--tm3-line);
+      overflow: hidden;
+    }
+    .tm3-day .d {
+      font-weight: 800;
+      font-size: clamp(0.95rem, 2.6vw, 1.3rem);
+      line-height: 1.2;
+    }
+    .tm3-day.sun .d, .tm3-day.holiday .d { color: var(--tm3-red); }
+    .tm3-day.sat .d { color: var(--tm3-blue); }
+    .tm3-day.sun { background: var(--tm3-sun-bg); }
+    .tm3-day .hol {
+      display: block;
+      font-size: clamp(0.6rem, 1.6vw, 0.78rem);
+      font-weight: 700;
+      color: var(--tm3-red);
+    }
+    .tm3-stamp {
+      position: absolute;
+      right: 6px;
+      bottom: 2px;
+      font-weight: 900;
+      font-size: clamp(1.7rem, 5.6vw, 3.2rem);
+      line-height: 1;
+      transform: rotate(-8deg);
+      opacity: 0.92;
+    }
+    .tm3-stamp.ok { color: var(--tm3-green); }
+    .tm3-stamp.few { color: var(--tm3-amber); }
+    .tm3-stamp.full { color: var(--tm3-purple); }
+    .tm3-stamp.off { color: var(--tm3-red); }
+    .tm3-cal-note { margin: 14px 0 0; color: var(--tm3-muted); font-weight: 600; font-size: 0.95rem; }
+
+    /* ── 作りかた: 巨大な数字が流れるだけ ── */
+    .tm3-steps-sec { padding: 4vh 0 8vh; }
+    .tm3-h-big {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 6vw, 3.3rem);
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    .tm3-h-big .hl { color: var(--tm3-red); }
+    .tm3-steps { list-style: none; margin: 0; padding: 0; }
+    .tm3-steps li {
+      display: flex; gap: clamp(16px, 4vw, 36px); align-items: flex-start;
+      padding: 28px 0;
+      border-top: 3px dotted rgba(202, 138, 4, 0.4);
+    }
+    .tm3-steps li:first-child { border-top: none; }
+    .tm3-step-num {
+      flex-shrink: 0;
+      font-size: clamp(3.4rem, 10vw, 5.6rem);
+      font-weight: 900; line-height: 0.95;
+    }
+    .tm3-step-num.n1 { color: var(--tm3-blue-bright); }
+    .tm3-step-num.n2 { color: var(--tm3-red); }
+    .tm3-step-num.n3 { color: var(--tm3-green); }
+    .tm3-steps h3 { margin: 6px 0 6px; font-size: clamp(1.3rem, 3.4vw, 1.8rem); font-weight: 900; }
+    .tm3-steps p { margin: 0; font-size: 1.05rem; max-width: 34em; }
+    .tm3-steps .marks { font-weight: 900; }
+    .tm3-steps .marks .ok { color: var(--tm3-green); }
+    .tm3-steps .marks .few { color: var(--tm3-amber); }
+    .tm3-steps .marks .no { color: var(--tm3-red); }
+    .tm3-steps .marks .full { color: var(--tm3-purple); }
+    .tm3-steps .marks .off { color: var(--tm3-stamp); }
+
+    /* ── 2つのビート: フル幅の色帯 ── */
+    .tm3-band { padding: 68px 24px; }
+    .tm3-band .band-inner { max-width: 960px; margin: 0 auto; }
+    .tm3-band h3 {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 5.6vw, 3.1rem);
+      font-weight: 900; line-height: 1.3;
+    }
+    .tm3-band p { margin: 0; font-size: clamp(1rem, 2.4vw, 1.18rem); font-weight: 600; max-width: 38em; }
+    .tm3-band.red { background: var(--tm3-red); color: #fff; }
+    .tm3-band.blue { background: var(--tm3-blue); color: #fff; }
+
+    /* ── 締めの CTA ── */
+    .tm3-cta-sec { text-align: center; padding: 76px 24px 84px; }
+    .tm3-cta-sec .cta-big {
+      margin: 0 0 8px;
+      font-size: clamp(2.1rem, 7vw, 4rem);
+      font-weight: 900; line-height: 1.25;
+    }
+    .tm3-cta-sec .cta-sub { margin: 0 0 26px; color: var(--tm3-muted); font-weight: 600; }
+    .tm3-cta-sec .tm3-cta { margin-top: 0; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { max-width: 880px; margin: 0 auto; padding: 48px 24px 56px; border-top: 1px solid var(--tm3-line); }
+    .app-detail .hero img { max-width: 120px; max-height: 120px; object-fit: contain; border-radius: 20px; }
+    .app-detail h1 { font-size: 1.3rem; font-weight: 900; line-height: 1.45; margin: 8px 0; }
+    .app-detail .app-desc { margin: 0 0 12px; white-space: pre-wrap; color: var(--tm3-ink); }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+    .app-detail .app-tag { font-size: 0.85rem; font-weight: 800; color: var(--tm3-blue); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 700; }
+    .app-detail .app-links a { color: var(--tm3-blue); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--tm3-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .tm3-foot { text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--tm3-muted); padding: 0 24px 40px; margin: 0; }
+
+    @media (max-width: 640px) {
+      .tm3-day { padding: 5px 6px; }
+      .tm3-stamp { right: 3px; bottom: 1px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="tm3-hero">
+    <div class="tm3-inner">
+      <p class="tm3-appname">3 min. Calendar</p>
+      <h2 class="tm3-bignum">3<span class="min">分</span></h2>
+      <p class="tm3-headline">来月の営業カレンダー、<br />もう作り終わる時間です。</p>
+      <p class="tm3-lead">日付をタップして、スタンプを押すだけ。祝日は勝手に色がつくから、あとは Instagram や LINE に送るだけ。</p>
+      {% if app and app.demoUrl %}
+      <a class="tm3-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">カレンダーを作る</a>
+      {% else %}
+      <a class="tm3-cta" href="https://3min.llll-ll.com/" target="_blank" rel="noopener noreferrer">カレンダーを作る</a>
+      {% endif %}
+      <p class="tm3-hero-note">登録なし ・ 無料 ・ ブラウザですぐ</p>
+    </div>
+  </header>
+
+  <section class="tm3-cal" aria-label="作れるカレンダーのイメージ">
+    <div class="tm3-inner">
+      <p class="tm3-cal-month"><span class="year">2027</span>1月</p>
+      <div class="tm3-grid" aria-hidden="true">
+        <div class="tm3-dow sun">日</div>
+        <div class="tm3-dow">月</div>
+        <div class="tm3-dow">火</div>
+        <div class="tm3-dow">水</div>
+        <div class="tm3-dow">木</div>
+        <div class="tm3-dow">金</div>
+        <div class="tm3-dow sat">土</div>
+
+        <div class="tm3-day sun"></div>
+        <div class="tm3-day"></div>
+        <div class="tm3-day"></div>
+        <div class="tm3-day"></div>
+        <div class="tm3-day"></div>
+        <div class="tm3-day holiday"><span class="d">1</span><span class="hol">元日</span></div>
+        <div class="tm3-day sat"><span class="d">2</span><span class="tm3-stamp ok">○</span></div>
+
+        <div class="tm3-day sun"><span class="d">3</span><span class="tm3-stamp off">休</span></div>
+        <div class="tm3-day"><span class="d">4</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">5</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">6</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">7</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">8</span><span class="tm3-stamp few">△</span></div>
+        <div class="tm3-day sat"><span class="d">9</span><span class="tm3-stamp full">満</span></div>
+
+        <div class="tm3-day sun"><span class="d">10</span><span class="tm3-stamp off">休</span></div>
+        <div class="tm3-day holiday"><span class="d">11</span><span class="hol">成人の日</span></div>
+        <div class="tm3-day"><span class="d">12</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">13</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">14</span><span class="tm3-stamp few">△</span></div>
+        <div class="tm3-day"><span class="d">15</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day sat"><span class="d">16</span><span class="tm3-stamp ok">○</span></div>
+
+        <div class="tm3-day sun"><span class="d">17</span><span class="tm3-stamp off">休</span></div>
+        <div class="tm3-day"><span class="d">18</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">19</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">20</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">21</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">22</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day sat"><span class="d">23</span><span class="tm3-stamp full">満</span></div>
+
+        <div class="tm3-day sun"><span class="d">24</span><span class="tm3-stamp off">休</span></div>
+        <div class="tm3-day"><span class="d">25</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">26</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">27</span><span class="tm3-stamp few">△</span></div>
+        <div class="tm3-day"><span class="d">28</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day"><span class="d">29</span><span class="tm3-stamp ok">○</span></div>
+        <div class="tm3-day sat"><span class="d">30</span><span class="tm3-stamp ok">○</span></div>
+
+        <div class="tm3-day sun"><span class="d">31</span><span class="tm3-stamp off">休</span></div>
+        <div class="tm3-day"></div>
+        <div class="tm3-day"></div>
+        <div class="tm3-day"></div>
+        <div class="tm3-day"></div>
+        <div class="tm3-day"></div>
+        <div class="tm3-day"></div>
+      </div>
+      <p class="tm3-cal-note">祝日の赤も、休みのスタンプも、もう入っている。あとは今月のお店の都合だけ。</p>
+    </div>
+  </section>
+
+  <section class="tm3-steps-sec">
+    <div class="tm3-inner">
+      <h2 class="tm3-h-big">作りかたは、<span class="hl">3タップ。</span></h2>
+      <ol class="tm3-steps">
+        <li>
+          <span class="tm3-step-num n1">1</span>
+          <div>
+            <h3>日付をタップ</h3>
+            <p>開いたら、もう今月のカレンダー。祝日には最初から色がついています。</p>
+          </div>
+        </li>
+        <li>
+          <span class="tm3-step-num n2">2</span>
+          <div>
+            <h3>スタンプを押す</h3>
+            <p><span class="marks"><span class="ok">○</span> <span class="few">△</span> <span class="no">✕</span> <span class="off">休</span> <span class="full">満</span></span> をポンポン押していくだけ。文字を打つところはありません。</p>
+          </div>
+        </li>
+        <li>
+          <span class="tm3-step-num n3">3</span>
+          <div>
+            <h3>画像で送る</h3>
+            <p>できあがりは画像1枚。Instagram に貼るも、LINE で常連さんに送るも、その場で完了。</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tm3-band red">
+    <div class="band-inner">
+      <h3>祝日は、勝手に赤い。</h3>
+      <p>元日も、成人の日も、ゴールデンウィークも。日本の祝日は自動で色がつくから、「あの祝日、何日だっけ」を調べる時間はもういりません。</p>
+    </div>
+  </section>
+
+  <section class="tm3-band blue">
+    <div class="band-inner">
+      <h3>できたら、そのまま届く。</h3>
+      <p>作ったカレンダーは画像として共有できます。お店の Instagram にも、LINE のお知らせにも、印刷して店先に貼るのにも、同じ1枚で。</p>
+    </div>
+  </section>
+
+  <section class="tm3-cta-sec">
+    <p class="cta-big">今月のカレンダー、<br />3分で片づけよう。</p>
+    <p class="cta-sub">毎月の小さな仕事が、ぐっと小さくなる。</p>
+    {% if app and app.demoUrl %}
+    <a class="tm3-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">カレンダーを作る</a>
+    {% else %}
+    <a class="tm3-cta" href="https://3min.llll-ll.com/" target="_blank" rel="noopener noreferrer">カレンダーを作る</a>
+    {% endif %}
+  </section>
+
+  <div class="tm3-inner">
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="tm3-foot">3 min. Calendar — 営業カレンダー作りは、3分でいい。</p>
+  </div>
+</body>
+</html>

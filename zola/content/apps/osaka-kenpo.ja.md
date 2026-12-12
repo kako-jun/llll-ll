@@ -1,7 +1,7 @@
 +++
 title = "おおさかけんぽう: 難解な法律も大阪弁なら簡単に感じるかの実験場"
 path = "ja/apps/osaka-kenpo"
-template = "app.html"
+template = "landing-osaka-kenpo.html"
 
 [extra]
 app_id = "osaka-kenpo"

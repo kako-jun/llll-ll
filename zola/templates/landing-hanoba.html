@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+{# landing-hanoba.html — Hanoba（植物写真SNS）のスタンドアロン・ランディング（#78 ロールアウト）。
+   - ティザー寄り: 夜の温室の写真を全面に敷き、特大見出しで「植物の写真と、ひとことだけ」を叩く。
+     枠（カード）は使わず、色帯と大きな文字だけで売る。
+   - 世界観は Hanoba 自身の DESIGN.md が正本: 焦げ茶〜黒の地に深い緑、オレンジの照明が
+     ぼうっと灯る夜の温室。明るい量販SNSの対極で自己完結する。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "Hanōba: 植物写真をひとこと添えて置くSNS" %}
+  {% set og_desc = "植物写真を、Instagram より早く簡単に、ひとこと添えて置ける Nostr ベースの写真SNS。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>Hanoba — 植物の写真と、ひとことだけ</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* Hanoba 自身の色（DESIGN.md の実トークン）: 焦げ茶〜黒の地、暗地で映える葉の緑、
+       照明のオレンジ。llll-ll のパレットは使わない。枠を持たず、写真と色帯と特大文字で構成する。 */
+    :root {
+      --hb-base: #14120d;
+      --hb-ink: #ece6da;
+      --hb-white: #f6f0e6;
+      --hb-muted: #a89e8c;
+      --hb-leaf: #6cba38;
+      --hb-leaf-bright: #aee07f;
+      --hb-leaf-soft: #20301c;
+      --hb-orange: #e89a4c;
+      --hb-flower: #f2c84b;
+      --hb-pink: #ff5d6a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--hb-base);
+      color: var(--hb-ink);
+      font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN",
+        "Noto Sans JP", "Yu Gothic", sans-serif;
+      line-height: 1.75;
+    }
+
+    /* ── ヒーロー: 夜の温室の写真を全面に敷いて、特大見出しを左へ ── */
+    .hb-hero {
+      position: relative;
+      min-height: 94vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: var(--hb-base) url("/images/hanoba/hero-plants.webp") center / cover no-repeat;
+    }
+    .hb-hero::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(100deg, rgba(20, 18, 13, 0.88) 0%, rgba(20, 18, 13, 0.62) 44%, rgba(20, 18, 13, 0.08) 72%);
+    }
+    .hb-hero::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 45% at 78% 32%, rgba(232, 154, 76, 0.16), rgba(232, 154, 76, 0) 70%);
+      pointer-events: none;
+    }
+    .hb-hero-inner {
+      position: relative;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 72px 24px;
+    }
+    .hb-hero-copy { max-width: 620px; }
+    .hb-appname {
+      margin: 0;
+      font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: var(--hb-orange);
+      text-shadow: 0 0 18px rgba(232, 154, 76, 0.55);
+    }
+    .hb-headline {
+      margin: 14px 0 20px;
+      font-size: clamp(2.9rem, 9vw, 6rem);
+      font-weight: 900;
+      line-height: 1.14;
+      letter-spacing: 0.01em;
+      color: var(--hb-white);
+      text-shadow: 0 2px 26px rgba(0, 0, 0, 0.65);
+    }
+    .hb-headline .hl { color: var(--hb-leaf-bright); white-space: nowrap; }
+    .hb-sub {
+      margin: 0 0 32px;
+      max-width: 30em;
+      font-size: clamp(1.02rem, 2.4vw, 1.28rem);
+      font-weight: 700;
+      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.7);
+    }
+    /* CTA だけは塗りでくっきり（DESIGN.md 原則3）。塗りの上の文字は焦げ茶。 */
+    .hb-cta {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--hb-leaf);
+      color: var(--hb-base);
+      font-weight: 900;
+      font-size: clamp(1.15rem, 3vw, 1.5rem);
+      border-radius: 999px;
+      padding: 18px 46px;
+      box-shadow: 0 6px 0 #3d6d1f, 0 10px 34px rgba(108, 186, 56, 0.35);
+    }
+    .hb-cta:active { box-shadow: 0 1px 0 #3d6d1f; transform: translateY(5px); }
+    .hb-hero-note { margin: 18px 0 0; font-weight: 700; font-size: 0.95rem; color: var(--hb-ink); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7); }
+
+    /* ── はじめかた: 巨大な数字が流れるだけ。箱には入れない ── */
+    .hb-wrap { max-width: 880px; margin: 0 auto; padding: 80px 24px 12px; }
+    .hb-h-big {
+      margin: 0 0 34px;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900; line-height: 1.25;
+    }
+    .hb-h-big .hl { color: var(--hb-leaf-bright); }
+    .hb-steps { list-style: none; margin: 0; padding: 0; }
+    .hb-steps li {
+      display: flex; gap: clamp(16px, 4vw, 36px); align-items: flex-start;
+      padding: 30px 0;
+      border-top: 3px dotted rgba(174, 224, 127, 0.3);
+    }
+    .hb-steps li:first-child { border-top: none; padding-top: 6px; }
+    .hb-step-num {
+      flex-shrink: 0;
+      font-size: clamp(3.4rem, 10vw, 5.6rem);
+      font-weight: 900; line-height: 0.95;
+      color: var(--hb-leaf);
+      text-shadow: 0 0 26px rgba(108, 186, 56, 0.35);
+    }
+    .hb-steps h3 { margin: 6px 0 6px; font-size: clamp(1.3rem, 3.4vw, 1.8rem); font-weight: 900; }
+    .hb-steps p { margin: 0; font-size: 1.05rem; max-width: 34em; }
+
+    /* ── 気分: フル幅の色帯を交互に。大きな一言＋短い補足 ── */
+    .hb-band { padding: 72px 24px; }
+    .hb-band .band-inner { max-width: 960px; margin: 0 auto; }
+    .hb-band h3 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 5.4vw, 3rem);
+      font-weight: 900; line-height: 1.3;
+    }
+    .hb-band p { margin: 0; font-size: clamp(1rem, 2.4vw, 1.18rem); font-weight: 700; max-width: 38em; }
+    .hb-band.leaf { background: var(--hb-leaf-soft); color: var(--hb-ink); }
+    .hb-band.leaf h3 { color: var(--hb-leaf-bright); }
+    .hb-band.leaf p { color: #c9d4b4; }
+    .hb-band.dark { background: #0c0a07; color: var(--hb-ink); }
+    .hb-band.dark h3 { color: var(--hb-leaf-bright); }
+    .hb-band.dark p { color: #cfd8bd; }
+    .hb-band.dark .flower { color: var(--hb-flower); }
+
+    /* ── 締めの CTA 帯（焦げ茶全面＋照明のグロー） ── */
+    .hb-band-cta {
+      background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(232, 154, 76, 0.14), rgba(232, 154, 76, 0) 60%), var(--hb-base);
+      color: var(--hb-white); text-align: center; padding: 80px 24px 88px;
+    }
+    .hb-band-cta .cta-big {
+      margin: 0 0 28px;
+      font-size: clamp(2.2rem, 7vw, 4.2rem);
+      font-weight: 900; line-height: 1.25;
+    }
+    .hb-cta.white {
+      background: var(--hb-white); color: var(--hb-base);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 10px 30px rgba(246, 240, 230, 0.18);
+    }
+    .hb-cta.white:active { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { max-width: 880px; margin: 0 auto; padding: 54px 24px 60px; }
+    .app-detail .hero img { max-width: 120px; max-height: 120px; object-fit: contain; border-radius: 20px; }
+    .app-detail h1 { font-size: 1.4rem; font-weight: 900; line-height: 1.4; margin: 8px 0; }
+    .app-detail .app-desc { margin: 0 0 12px; white-space: pre-wrap; color: var(--hb-ink); }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+    .app-detail .app-tag { font-size: 0.85rem; font-weight: 800; color: var(--hb-leaf-bright); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 800; }
+    .app-detail .app-links a { color: var(--hb-leaf-bright); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--hb-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .hb-foot { text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--hb-muted); padding: 0 24px 40px; }
+
+    @media (max-width: 640px) {
+      .hb-hero { min-height: 92vh; align-items: flex-end; }
+      .hb-hero::before {
+        background: linear-gradient(0deg, rgba(20, 18, 13, 0.94) 0%, rgba(20, 18, 13, 0.72) 55%, rgba(20, 18, 13, 0.12) 100%);
+      }
+      .hb-hero-inner { padding: 40px 18px 52px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hb-hero">
+    <div class="hb-hero-inner">
+      <div class="hb-hero-copy">
+        <p class="hb-appname">HANOBA</p>
+        <h2 class="hb-headline">植物の写真と、<br /><span class="hl">ひとことだけ。</span></h2>
+        <p class="hb-sub">流れてくるのは、植物の写真ばかり。正方形の写真に短いひとことを添えて置く——それだけの、植物好きのための写真SNSです。</p>
+        {% if app and app.demoUrl %}
+        <a class="hb-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">開く</a>
+        {% endif %}
+        <p class="hb-hero-note">開けばそのまま、植物のタイムラインが眺められます</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="hb-wrap">
+    <h2 class="hb-h-big">はじめかたは、<span class="hl">3つだけ。</span></h2>
+    <ol class="hb-steps">
+      <li>
+        <span class="hb-step-num">1</span>
+        <div>
+          <h3>開いて、眺める</h3>
+          <p>サイトを開けば、植物写真のタイムラインがそのまま流れています。まずは眺めるだけでも。</p>
+        </div>
+      </li>
+      <li>
+        <span class="hb-step-num">2</span>
+        <div>
+          <h3>写真を1〜4枚選ぶ</h3>
+          <p>「投稿する」から、見せたい植物の写真を1〜4枚。正方形に切り取って並べます。</p>
+        </div>
+      </li>
+      <li>
+        <span class="hb-step-num">3</span>
+        <div>
+          <h3>ひとことを添えて、投稿</h3>
+          <p>ひとことは必須です。「咲いた」「新芽が出た」——短くて十分。初投稿のあとに案内される秘密鍵（nsec）の控えだけ、忘れずに保存を。</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="hb-band leaf">
+    <div class="band-inner">
+      <h3>植物だけが、流れてくる。</h3>
+      <p>投稿できるのは植物の写真だけ。宣伝も、関係ない話題も流れません。開くたび、緑と花だけの静かなタイムラインが待っています。</p>
+    </div>
+  </section>
+
+  <section class="hb-band dark">
+    <div class="band-inner">
+      <h3>サーバーは、持っていません。</h3>
+      <p>投稿は Nostr という開かれた仕組みに乗ります。だから速く、軽く、シンプル。ここでした投稿は、姉妹サービスの mypace からも同じ姿で見えます。<span class="flower">植物好きが集まる架空の街「ハノーバ」も、人気品種の市勢調査と市民手帳で少しずつ育っています。</span></p>
+    </div>
+  </section>
+
+  <section class="hb-band-cta">
+    <p class="cta-big">あなたの植物も、<br />置いていきませんか。</p>
+    {% if app and app.demoUrl %}
+    <a class="hb-cta white" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">Hanoba を開く</a>
+    {% endif %}
+  </section>
+
+  {% if app %}
+  <main class="app-detail">
+    {% if app.icon or (app.images and app.images | length > 0) %}
+    <div class="hero">
+      {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+      {% for img in app.images %}
+      <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+      {% endfor %}
+    </div>
+    {% endif %}
+    <h1>{{ og_title }}</h1>
+    {% if app_desc %}
+    <p class="app-desc">{{ app_desc }}</p>
+    {% endif %}
+    {% if app.tags and app.tags | length > 0 %}
+    <div class="app-tags">
+      {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+      {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="app-links">
+      {% set with_articles = true %}{% include "_app_links.html" %}
+    </div>
+    <div class="app-meta">
+      {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+      {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+    </div>
+  </main>
+  {% endif %}
+  <p class="hb-foot">Hanoba — 育てて、見せる。植物だけの写真SNS。</p>
+</body>
+</html>

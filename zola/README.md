@@ -47,7 +47,7 @@ zola/
 │   ├── privacy*.md        # プライバシー記事（4言語・template = post.html・path = posts/privacy・#76）
 │   └── posts/             # ブログ記事（#10）。_index.* がセクション、{slug}[.{lang}].md が記事
 ├── data/
-│   ├── products.json      # 公開アプリ25件 + draft（title/description は ja マスター、多言語キー任意・任意の landing は下記「ランディング節」）
+│   ├── products.json      # 公開アプリ25件 + draft（title/description は ja マスター、多言語キー任意・任意の landingTemplate は下記「ランディング」）
 │   └── nostalgic_bbs.toml # 記事URLごとの Nostalgic BBS 公開ID（コメント欄用）
 ├── templates/
 │   ├── index.html         # btop パネルのポータル（自己完結・html[lang]・trans()）
@@ -61,19 +61,17 @@ zola/
 └── themes/avel            # submodule
 ```
 
-## アプリ詳細のランディング節（#78）
+## アプリ詳細のランディング（#78）
 
-per-app 詳細ページ（`templates/app.html`）に、アプリごとのランディング節（はじめかた／デモ／特徴／FAQ）を足す仕組み。データの正本は `data/products.json` の任意フィールド `landing` で、`app.html` が `load_data` で直接読む。
+各アプリの ja 詳細ページは、そのアプリ自身の世界観で作る**スタンドアロン・ランディング**（ティザー／セールスページ）になっている。llll-ll の共通様式（ナビ・パネル）は出さず、大きなビジュアルと太いタイポグラフィで「30秒眺めれば、何のアプリか・魅力・はじめかたが分かる」軽さに保つ（節は少なく、コピーは短く、仕様の網羅や長い FAQ は載せない）。ゲームはネタバレなし。
 
-- **形**: `landing: { ja: { start: { title, steps[] }, features: [{ title, body }], faq: [{ q, a }] } }`。`steps[]` の要素は文字列、またはコピペ用スニペット付きの `{ text, code }` オブジェクト。
-- **言語ポリシー（ja 先行）**: 現在は `ja` のみで、他言語は後から足す。描画は表示言語の `landing[lang]` があるときだけ＝**フォールバックなし**（`title` / `description` の ja フォールバックとは違う）。その言語の landing が無いアプリ・言語では、節もポップアップの導線ボタンも出ない。
-- **現状**: batch 1 で `agasteer` / `sasso` / `hanoba` / `3min` の4件、batch 2 で `anomaly2-corona-road` / `avel` / `chillout.nvim` / `chunkundo` / `diffai` の5件、batch 3 で `diffx` / `ear-sky` / `gitpp` / `hacker-noroshi` / `jiwa` の5件、batch 4 で `lawkit` / `machigai-salad` / `mypace` / `nostalgic` / `noun-gender` の5件、batch 5 で `orber` / `osaka-kenpo` / `riscfetch` / `sid-note` / `sync-stone` / `tail-match` / `theo-hayami` の7件を追加し、自前のランディングは計25件（`chunkundo` は後述の共通化で外れた）。うち `chillout.nvim` / `diffai` / `diffx` / `gitpp` / `lawkit` / `riscfetch` / `sync-stone` は `demoUrl` が無いため、デモ節と起動 CTA は出ず、はじめかた（インストール手順）が主役になる。`chunkundo` の共通ランディングと合わせて、掲載26件すべてのアプリにランディングが付いた。#78 で残るのは後続の英語版のみ。
-- **ランディングの共通化（#78）**: `chunkundo` は単独のランディングを持たず、`chillout.nvim` のランディング（両プラグインをカバーする統合版）を共有する。`chunkundo` のエントリには汎用フィールド `landingWith: "chillout.nvim"` を置き、`app.html` は統合先が表示言語のランディングを持つ場合だけポインタ節（`.app-landing-ref`）を出す（現状は ja のみ）。
-- **描画位置と順序**: `.app-detail` パネルの**後ろ**に、はじめかた（`start`）→ デモ（`demoUrl` があるとき）→ 特徴（`features`）→ FAQ（`faq`）→ 最下部の起動 CTA（`demoUrl` へ）の順で出す。はじめかたを上の方に置くのは #78 の要件。各節は対応データが無いとき出さない。見出し等の UI 文言は `config.toml` の `landing_start` / `landing_demo` / `landing_features` / `landing_faq` / `landing_launch`（4言語）。
-- **`.app-detail` の外に置く**: ランディングの markup は意図的に `.app-detail` の外に置く。トップのポップアップは `.app-detail` だけを抽出するので、ポップアップの中身は従来どおりコンパクトに保ち、ランディングはフルページ専用にする。
-- **ポップアップの導線ボタン**: `templates/index.html` のモーダルに `.modal-landing` ボタン（文言は `config.toml` の `modal_landing`・既定は `hidden`）がある。`static/js/app-popup.js` は fetch した詳細ページに `.app-landing` があるときだけ、その詳細ページ URL をボタンの `href` に入れて表示する（押すとフルページへ通常遷移）。自前が無く `.app-landing-ref` のリンクがある場合は、そのリンクの `href`（統合先ページ）をボタンの飛び先にする。モーダルを閉じる／別アプリへ切り替えるときは再び隠す（`href` も外す）。
-- **別のアプリに足すとき**: そのアプリの `products.json` エントリに `landing.ja` を足すだけ（内容はアプリの README／notes 等の事実から書く）。テンプレや content スタブの変更は不要で、`gen-app-pages.mjs` の再実行も不要（`landing` は `content/apps/*.md` には流れず、ビルド時に `app.html` が `products.json` から直接読む）。
-- テスト: `tests/landing.test.js`（節のガード・順序・ボタンの markup）＋ `products-data` / `config-translations` / `app-popup` の各テストの landing 検証。
+- **仕組み**: `data/products.json` の汎用フィールド `landingTemplate: "landing-<id>.html"` を持つアプリは、`gen-app-pages.mjs` が **ja ページだけ** テンプレを `templates/landing-<id>.html` に差し替える（他言語は従来どおり `app.html`）。テンプレは完全に自己完結（自前 CSS・アプリ名の直書き判定なし）で、ポップアップ互換のため `.app-detail` 断片（アイコン／画像／タイトル／説明／タグ／記事リンク／メタ）を内包する。`<meta name="x-standalone-landing" content="1">` が印で、`static/js/app-popup.js` はこのマーカーを見てトップのモーダルの導線ボタンを**別タブ**（`target="_blank" rel="noopener"`）で開く。
+- **現状（ロールアウト完了）**: 公開済み25件すべてが `landingTemplate` を持つ（machigai-salad / diffx のサンプル2件＋残り23件）。ヒーロー画像が要るアプリは `static/images/<id>/` に生成画像を置く（hanoba / anomaly2-corona-road / orber / tail-match / machigai-salad）。英語版は後続（#78 で残るのはこれだけ）。
+- **ランディングの共通化**: `chunkundo` は自前テンプレを持たず、汎用フィールド `landingWith: "chillout.nvim"` で chillout.nvim のスタンドアロンページを共有する（ページ内で chunkundo にも独立した見せ場がある）。`app.html` は統合先が ja の `landingTemplate`（または表示言語の `landing`）を持つ場合だけポインタ節（`.app-landing-ref`）を出し、統合先がスタンドアロンのときは参照アンカーに `data-standalone-target="1"` を付ける。ポップアップはこの印を見て導線ボタンを別タブで開く（印が無い参照は通常遷移）。
+- **ポップアップの導線ボタン**: `templates/index.html` のモーダルに `.modal-landing` ボタン（文言は `config.toml` の `modal_landing`・既定は `hidden`）がある。`app-popup.js` は fetch した詳細ページに (1) スタンドアロンのマーカー、(2) 均一節 `.app-landing`、(3) `.app-landing-ref` のリンク、の順で導線を探し、あればボタンを表示する。モーダルを閉じる／別アプリへ切り替えるときは再び隠し、`href` / `target` / `rel` も外す（状態を持ち越さない）。
+- **データ駆動の均一節（旧仕組み・現在は未使用）**: `app.html` には `landing: { ja: { start, features, faq } }` データから はじめかた／デモ／特徴／FAQ／起動 CTA を描く節が汎用機構として残っているが、全面ティザー化で `landing` データを持つアプリは無くなったため、現在はどのページにも描画されない。UI 文言は `config.toml` の `landing_start` / `landing_demo` / `landing_features` / `landing_faq` / `landing_launch`（4言語）。
+- **別のアプリに足すとき**: `templates/landing-<id>.html` を新規作成し（既存のスタンドアロン・テンプレを雛形に、アプリ自身のデザインで）、そのアプリの `products.json` エントリに `landingTemplate` を足して、`node scripts/gen-app-pages.mjs` を再実行し、生成された `content/apps/<id>.ja.md` を一緒にコミットする。
+- テスト: `tests/landing.test.js`（全25件のマーカー・自前デザイン・chrome 非混入・chunkundo のポインタ節・別タブ印）＋ `products-data` / `config-translations` / `app-popup` / `gen-app-pages` の各テストの landing 検証。
 
 ## Privacy と About（#76）
 

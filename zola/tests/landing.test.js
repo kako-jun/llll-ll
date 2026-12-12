@@ -13,6 +13,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // ランディング（#78）のテンプレ契約。
+// 全面ティザー化のロールアウトで、公開済み25件は全て landingTemplate のスタンドアロン・
+// テンプレ（ja のみ）になり、chunkundo だけが landingWith で chillout.nvim のページを共有する。
+// データ駆動の均一節（app.html の .app-landing）は汎用機構としてソースに残るが、
+// landing データを持つアプリはもう無いので、実ビルドではどこにも出ないことを固定する.
 // - ソース検査: index.html のモーダル導線アンカーと app.html のランディング節の置き場所・ガードを
 //   readFileSync で粗く固定する（lang-redirect.test.js / blog-infra.test.js の作法。書式には寄せない）。
 // - 実ビルド検査: テンプレは zola でしかレンダリングできないので、app-blog-links.test.js と同じく
@@ -98,6 +102,14 @@ describe("ランディング共通化の汎用性（#78・ソース）", () => {
     expect(code).not.toContain("chunkundo");
     expect(code).not.toContain("chillout");
   });
+
+  it("app-popup.js のロジック（コメント除く）に machigai-salad / diffx の直書きは無い（スタンドアロン判定はマーカー汎用）", () => {
+    const code = stripJsComments(src("static/js/app-popup.js"));
+    expect(code).not.toContain("machigai");
+    expect(code).not.toContain("diffx");
+    // スタンドアロン判定は meta マーカーだけに寄せる。
+    expect(code).toContain('meta[name="x-standalone-landing"]');
+  });
 });
 
 describe("app.html のランディング節（#78・ソース）", () => {
@@ -126,9 +138,9 @@ describe("app.html のランディング節（#78・ソース）", () => {
     expect(refIdx).toBeGreaterThanOrEqual(0);
     // .app-detail の <main> を閉じた後ろ（ネストしない）。
     expect(refIdx).toBeGreaterThan(appHtml.indexOf("</main>"));
-    // ガードは landingWith・統合先・統合先の表示言語 landing の全部が揃ったときだけ。
+    // ガードは landingWith・統合先があり、統合先の表示言語 landing か（ja の）landingTemplate が揃ったときだけ。
     expect(appHtml).toMatch(
-      /\{%\s*if app and app\.landingWith and landing_target and landing_target\.landing and landing_target\.landing\[lang\]\s*%\}/
+      /\{%\s*if app and app\.landingWith and landing_target and \(\(landing_target\.landing and landing_target\.landing\[lang\]\) or \(lang == "ja" and landing_target\.landingTemplate\)\)\s*%\}/
     );
     expect(appHtml.indexOf("app.landingWith and landing_target")).toBeLessThan(refIdx);
     expect(appHtml).toContain('href="{{ nav_prefix | safe }}/apps/{{ app.landingWith }}/"');
@@ -152,6 +164,7 @@ const hasZola =
   existsSync(join(zolaRoot, "themes/avel/theme.toml"));
 
 const landingApps = products.filter((p) => p.landing && !p.draft);
+const standaloneApps = products.filter((p) => p.landingTemplate && !p.draft);
 const prefix = { en: "", ja: "ja/", zh: "zh/", es: "es/" };
 
 describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
@@ -175,324 +188,110 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     if (work) rmSync(work, { recursive: true, force: true });
   });
 
-  it("ja: ランディング25アプリに節が出て、中身が products.json の verbatim（節の並びと CTA は demoUrl の有無で変わる）", () => {
-    expect(landingApps.map((p) => p.id).sort()).toEqual([
-      "3min",
-      "agasteer",
-      "anomaly2-corona-road",
-      "avel",
-      "chillout.nvim",
-      "diffai",
-      "diffx",
-      "ear-sky",
-      "gitpp",
-      "hacker-noroshi",
-      "hanoba",
-      "jiwa",
-      "lawkit",
-      "machigai-salad",
-      "mypace",
-      "nostalgic",
-      "noun-gender",
-      "orber",
-      "osaka-kenpo",
-      "riscfetch",
-      "sasso",
-      "sid-note",
-      "sync-stone",
-      "tail-match",
-      "theo-hayami",
-    ]);
-    for (const app of landingApps) {
-      const doc = page("ja", app.id);
-      const panels = [...doc.querySelectorAll(".app-landing")];
-      const hasDemo = typeof app.demoUrl === "string" && app.demoUrl.length > 0;
+  // ── スタンドアロン・ランディング（#78 全面ティザー化）──
+  // 各アプリ固有デザインの印: 自前 CSS のカスタムプロパティと、そのアプリだけの文言。
+  // どちらも生 HTML（<style> / <title> / 本文）に必ず残る文字列で固定する。
+  const ownDesign = {
+    "3min": ["--tm3-bg:", "営業カレンダーは、3分でできる"],
+    agasteer: ["--ag-paper:", "ノートは、自分の GitHub にある"],
+    "anomaly2-corona-road": ["--cr-bg:", "何も、起きていない"],
+    avel: ["--av-bg:", "JavaScript、ゼロ。"],
+    "chillout.nvim": ["--co-bg:", "打ちすぎを、静かな一度に", "chunkundo"],
+    diffai: ["--da-bg:", "「Binary files differ」で、終わらない"],
+    diffx: ["--dx-bg:", "意味のある変更だけを、静かに"],
+    "ear-sky": ["--es-bg:", "その歌、そう聞こえる！"],
+    gitpp: ["--gp-bg:", "リポジトリは、いくつあっても1回でいい"],
+    "hacker-noroshi": ["--hn-orange:", "ハッカーのろし"],
+    hanoba: ["--hb-base:", "植物の写真と、ひとことだけ"],
+    jiwa: ["--jw-bg:", "じわっと、文字が浮かぶ"],
+    lawkit: ["--lk-bg:", "数字の嘘は、分布に出る"],
+    "machigai-salad": ["--salad-bg:", "はじめかた"],
+    mypace: ["--mp-bg:", "急がなくていい"],
+    nostalgic: ["--ng-bg:", "あの頃のホームページの部品、ぜんぶ入り"],
+    "noun-gender": ["--ng-paper:", "太陽は、女性か、男性か"],
+    orber: ["--orb-bg:", "写真が、光の玉になる"],
+    "osaka-kenpo": ["--ok-paper:", "法律が、大阪弁でしゃべりだす"],
+    riscfetch: ["--rf-bg:", "RISC-V専用。他では、動きません"],
+    sasso: ["--ss-body:", "計算して、そろえて、消す"],
+    "sid-note": ["--sn-bg:", "その音の役割が、指板で見える"],
+    "sync-stone": ["--ss-bg:", "消える前に、紡いでおく。"],
+    "tail-match": ["--tm-bg:", "新しい家族を、待っている。"],
+    "theo-hayami": ["--st-deep:", "消えるのが、怖い。"],
+  };
 
-      // 節の並び: demoUrl が有れば はじめかた → デモ → 特徴 → FAQ、無ければデモ節が抜けて3節。
+  it("ja: スタンドアロン25件はマーカー＋自前デザインを持ち、llll-ll の chrome と均一節を持たない", () => {
+    expect(standaloneApps.map((p) => p.id).sort()).toEqual(Object.keys(ownDesign).sort());
+    expect(landingApps).toEqual([]);
+    for (const app of standaloneApps) {
+      const raw = html(`ja/apps/${app.id}/index.html`);
+      const doc = new DOMParser().parseFromString(raw, "text/html");
+      // スタンドアロンの印（ポップアップが別タブで開く判定に使う）。
       expect(
-        panels.map((p) => p.querySelector(".label")?.textContent.trim()),
-        app.id
-      ).toEqual(
-        hasDemo
-          ? [
-              trans("ja", "landing_start"),
-              trans("ja", "landing_demo"),
-              trans("ja", "landing_features"),
-              trans("ja", "landing_faq"),
-            ]
-          : [
-              trans("ja", "landing_start"),
-              trans("ja", "landing_features"),
-              trans("ja", "landing_faq"),
-            ]
-      );
-      // 最初の節の見出しは start.title（全アプリ共通で「はじめかた」）。
-      expect(panels[0].querySelector("h2")?.textContent.trim(), app.id).toBe("はじめかた");
-
-      // デモ節: demoUrl への別タブリンクで、リンク文字列そのものが URL。
-      if (hasDemo) {
-        const demoLink = panels[1].querySelector("a");
-        expect(demoLink, app.id).not.toBeNull();
-        expect(demoLink.getAttribute("href"), app.id).toBe(app.demoUrl);
-        expect(demoLink.textContent.trim(), app.id).toBe(app.demoUrl);
-        expect(demoLink.getAttribute("target"), app.id).toBe("_blank");
-        expect(demoLink.getAttribute("rel"), app.id).toContain("noopener");
+        doc.querySelector('meta[name="x-standalone-landing"]'),
+        `${app.id} marker`
+      ).not.toBeNull();
+      // llll-ll の共通 chrome は持たない。
+      expect(doc.querySelector(".app-nav"), app.id).toBeNull();
+      expect(doc.querySelectorAll(".panel").length, app.id).toBe(0);
+      expect(doc.querySelectorAll(".app-landing").length, app.id).toBe(0);
+      expect(doc.querySelectorAll(".app-landing-ref").length, app.id).toBe(0);
+      // <title> はサイト名サフィックス無しの自前文言。
+      expect(doc.title, app.id).not.toContain("llll-ll");
+      expect(doc.title.length, app.id).toBeGreaterThan(0);
+      // 自前デザインの印（CSS 変数＋固有文言）が生 HTML に残る。
+      for (const needle of ownDesign[app.id]) {
+        expect(raw, `${app.id} needle: ${needle}`).toContain(needle);
       }
-
-      // products.json の文言がそのまま出ている（ステップ・特徴・FAQ）。
-      const ja = app.landing.ja;
-      const text = doc.body.textContent;
-      expect(text, `${app.id} start.title`).toContain(ja.start.title);
-      for (const step of ja.start.steps) {
-        const parts = typeof step === "string" ? [step] : [step.text, step.code].filter(Boolean);
-        for (const part of parts) expect(text, `${app.id} step`).toContain(part);
-      }
-      for (const f of ja.features) {
-        expect(text, `${app.id} feature.title`).toContain(f.title);
-        expect(text, `${app.id} feature.body`).toContain(f.body);
-      }
-      for (const item of ja.faq) {
-        expect(text, `${app.id} faq.q`).toContain(item.q);
-        expect(text, `${app.id} faq.a`).toContain(item.a);
-      }
-
-      // 最下部 CTA: demoUrl が有るアプリだけ。demoUrl への別タブリンクで、ラベルは landing_launch。節の後ろにある。
-      const cta = doc.querySelector("a.landing-cta");
-      if (hasDemo) {
-        expect(cta, app.id).not.toBeNull();
-        expect(cta.getAttribute("href")).toBe(app.demoUrl);
-        expect(cta.getAttribute("target")).toBe("_blank");
-        expect(cta.getAttribute("rel")).toContain("noopener");
-        expect(cta.textContent).toContain(trans("ja", "landing_launch"));
-        // DOCUMENT_POSITION_FOLLOWING = 4
-        expect(panels[panels.length - 1].compareDocumentPosition(cta) & 4, app.id).toBeTruthy();
-      } else {
-        expect(cta, app.id).toBeNull();
+      // ポップアップ互換の .app-detail は保持し、タイトルと説明を含む。
+      const details = doc.querySelectorAll(".app-detail");
+      expect(details).toHaveLength(1);
+      expect(details[0].querySelector("h1").textContent, app.id).toBe(app.title.ja);
+      expect(details[0].textContent, app.id).toContain(app.description.ja);
+      // demoUrl があればページ内の導線（CTA）が指す。
+      if (app.demoUrl) {
+        expect(raw, `${app.id} demoUrl`).toContain(`href="${app.demoUrl}"`);
       }
     }
   });
 
-  it("ja: 第2弾アプリの代表文言がスポットチェックどおり出ている", () => {
-    const spotChecks = {
-      "anomaly2-corona-road": ["8分間の監視サバイバル", "1プレイはどのくらいかかりますか？"],
-      avel: ["JavaScript ゼロで瞬時に表示"],
-      "chillout.nvim": [
-        "debounce / throttle / batch の3点セット",
-        // 統合ランディング（#78）: chunkundo の特徴・FAQ も chillout.nvim のページに出る。
-        "時間ベースのチャンク化（chunkundo）",
-        "なぜ chunkundo が必要ですか？",
-        "chunkundo には chillout.nvim が必要ですか？",
-      ],
-      diffai: ["「Binary files differ」で終わらない"],
-    };
-    for (const [id, needles] of Object.entries(spotChecks)) {
-      const text = page("ja", id).body.textContent;
-      for (const needle of needles) expect(text, `${id}: ${needle}`).toContain(needle);
+  it("en/zh/es: スタンドアロン25件にもマーカーは出ない（自前テンプレは ja だけ）", () => {
+    for (const lang of ["en", "zh", "es"]) {
+      for (const app of standaloneApps) {
+        const doc = page(lang, app.id);
+        expect(
+          doc.querySelector('meta[name="x-standalone-landing"]'),
+          `${lang}/${app.id}`
+        ).toBeNull();
+        // 他言語は従来どおり app.html（共通 chrome あり）で描かれる。
+        expect(doc.querySelector(".app-nav"), `${lang}/${app.id}`).not.toBeNull();
+        expect(doc.querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);
+      }
     }
   });
 
-  it("ja: 第3弾アプリの代表文言がスポットチェックどおり出ている", () => {
-    const spotChecks = {
-      diffx: ["構造を理解する意味的 diff", "通常の diff と何が違いますか？"],
-      "ear-sky": ["カラオケ字幕で再生", "登録は必要ですか？"],
-      gitpp: ["10コマンドを並列実行", "push が勝手に走ることはありますか？"],
-      "hacker-noroshi": ["本家 Hacker News の体験をそのままに", "閲覧にアカウントは必要ですか？"],
-      jiwa: ["パイプにそのまま挟める", "出力をファイルにリダイレクトするとどうなりますか？"],
-    };
-    for (const [id, needles] of Object.entries(spotChecks)) {
-      const text = page("ja", id).body.textContent;
-      for (const needle of needles) expect(text, `${id}: ${needle}`).toContain(needle);
+  it("全アプリ・全言語で均一ランディング節 .app-landing はもう出ない（landing データは全件移行済み）", () => {
+    const all = products.filter((p) => !p.draft);
+    for (const lang of ["en", "ja", "zh", "es"]) {
+      for (const app of all) {
+        expect(
+          page(lang, app.id).querySelectorAll(".app-landing").length,
+          `${lang}/${app.id}`
+        ).toBe(0);
+      }
     }
   });
 
-  it("ja: 第4弾アプリの代表文言がスポットチェックどおり出ている", () => {
-    const spotChecks = {
-      lawkit: ["5つの統計法則を1コマンドで", "どんなデータに向いていますか？"],
-      "machigai-salad": ["画像はブラウザの外に出ない", "写真がサーバーにアップロードされることはありますか？"],
-      mypace: ["Nostr プロトコル上の分散型 SNS", "秘密鍵を失くしたらどうなりますか？"],
-      nostalgic: ["90年代の個人サイトを支えた5つの部品", "静的サイトでも使えますか？"],
-      "noun-gender": ["8言語・4,600語以上を収録", "対応している言語と性の種類は？"],
-    };
-    for (const [id, needles] of Object.entries(spotChecks)) {
-      const text = page("ja", id).body.textContent;
-      for (const needle of needles) expect(text, `${id}: ${needle}`).toContain(needle);
-    }
-  });
-
-  it("ja: 第5弾アプリの代表文言がスポットチェックどおり出ている", () => {
-    const spotChecks = {
-      orber: ["写真の色から生まれる光の玉", "写真はアップロードされますか？"],
-      "osaka-kenpo": ["5分類の法律をカバー", "なぜ大阪弁なのですか？"],
-      riscfetch: ["151の拡張をカテゴリ別に表示", "x86 や ARM のマシンでも動きますか？"],
-      "sid-note": ["TAB より具体的に見える指板表示", "ギターでも使えますか？"],
-      "sync-stone": ["日記を Markdown と ZIP でまるごと保存", "Chrome ウェブストアからインストールできますか？"],
-      "tail-match": ["全国の自治体情報をひとつに集約", "猫だけですか？"],
-      "theo-hayami": ["哲学が人格化した住人たちに業を訊く", "ゲームですか？"],
-    };
-    for (const [id, needles] of Object.entries(spotChecks)) {
-      const text = page("ja", id).body.textContent;
-      for (const needle of needles) expect(text, `${id}: ${needle}`).toContain(needle);
-    }
-  });
-
-  it("ja: {text, code} ステップは はじめかた節の中で <code> として描かれ、コード列は products.json と一致する（全アプリ）", () => {
-    for (const app of landingApps) {
-      const doc = page("ja", app.id);
-      const startPanel = doc.querySelector(".app-landing");
-      expect(startPanel, app.id).not.toBeNull();
-      const codeSteps = app.landing.ja.start.steps.filter(
-        (s) => typeof s === "object" && s.code !== undefined
-      );
-      const codes = [...startPanel.querySelectorAll(".landing-steps code")];
-      // コードはデータの出現順どおりに全部出る（文字列だけのステップには <code> が付かない）。
-      expect(codes.map((c) => c.textContent), app.id).toEqual(codeSteps.map((s) => s.code));
-      // 各コードは、そのステップのテキストと同じ <li> の中にある。
-      codes.forEach((code, i) => {
-        const li = code.closest("li");
-        expect(li, `${app.id} code[${i}] li`).not.toBeNull();
-        expect(li.textContent, `${app.id} code[${i}]`).toContain(codeSteps[i].text);
-      });
-    }
-  });
-
-  it("ja: コード列は具体値どおり（agasteer の literal pin 含む・anomaly2-corona-road はコード無し）", () => {
-    const expectedCodes = {
-      agasteer: ["https://github.com/ユーザー名/リポジトリ名"],
-      avel: [
-        "git submodule add https://github.com/kako-jun/avel themes/avel",
-        'theme = "avel"',
-      ],
-      "chillout.nvim": [
-        '{ "kako-jun/chunkundo.nvim", dependencies = { "kako-jun/chillout.nvim" } }',
-        '{ "kako-jun/chillout.nvim", config = true }',
-        'local chillout = require("chillout")\nlocal debounced = chillout.debounce(function(text) print("Input finished: " .. text) end, 300)',
-        'require("chunkundo").setup()',
-        ":ChunkUndo status",
-        ":checkhealth chillout\n:checkhealth chunkundo",
-      ],
-      diffai: [
-        "cargo install diffai",
-        "diffai model1.pt model2.pt",
-        "diffai model1.safetensors model2.safetensors --output json",
-        "diffai weights1.npy weights2.npy --epsilon 0.001",
-      ],
-      diffx: [
-        "cargo install diffx",
-        "diffx file1.json file2.json",
-        "diffx file1.json file2.json --output json",
-        "diffx dir1 dir2 -r",
-      ],
-      gitpp: [
-        "cargo install gitpp",
-        'config:\n  user.name: your-name\n  user.email: your-email@example.com\nrepos:\n  - enabled: true\n    remote: git@github.com:user/repo-a.git\n    branch: main\n    group: "projects"',
-        "gitpp pull",
-        "gitpp pull -q",
-      ],
-      jiwa: [
-        "cargo install jiwa",
-        'echo "Hello" | jiwa --fade 200ms',
-        'echo "Hello" | jiwa --fade 200ms --stagger 50ms --from "#444" --to "#fff"',
-        "cat novel.txt | jiwa --read --by paragraph",
-      ],
-      lawkit: [
-        "cargo install lawkit",
-        "lawkit benf financial_data.csv",
-        "lawkit list",
-        "lawkit analyze data.csv",
-      ],
-      nostalgic: [
-        "https://api.nostalgic.llll-ll.com/visit?action=create&url=https://yoursite.com&token=YOUR_TOKEN",
-        '<script src="https://nostalgic.llll-ll.com/components/visit.js"></script>\n<nostalgic-counter id="yoursite-a7b9c3d4" type="total" theme="dark"></nostalgic-counter>',
-      ],
-      orber: ["cargo install orber"],
-      riscfetch: ["cargo install riscfetch", "riscfetch", "riscfetch -a -e", "riscfetch -j"],
-      // 全ステップが素の文字列なので <code> は1つも出ない。
-      "anomaly2-corona-road": [],
-      "ear-sky": [],
-      "hacker-noroshi": [],
-      "machigai-salad": [],
-      mypace: [],
-      "noun-gender": [],
-      "osaka-kenpo": [],
-      "sid-note": [],
-      "sync-stone": [],
-      "tail-match": [],
-      "theo-hayami": [],
-    };
-    for (const [id, codes] of Object.entries(expectedCodes)) {
-      const startPanel = page("ja", id).querySelector(".app-landing");
-      expect(startPanel, id).not.toBeNull();
-      expect(
-        [...startPanel.querySelectorAll(".landing-steps code")].map((c) => c.textContent),
-        id
-      ).toEqual(codes);
-    }
-    // agasteer は第1弾の literal pin: コードだけでなくステップ文言も固定値で固定する。
-    expect(page("ja", "agasteer").body.textContent).toContain(
-      "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して「テスト接続」で接続を確認する"
-    );
-    // 第4弾の literal pin: コード列以外の本文断片も具体値で固定する。
-    expect(page("ja", "nostalgic").body.textContent).toContain(
-      "他のサービスも同じ形で、/{サービス}?action=create&url=…&token=… で作り、公開 ID で取得・操作する"
-    );
-    expect(page("ja", "lawkit").body.textContent).toContain(
-      "HIGH で終了コード 10、CRITICAL で 11 を返す"
-    );
-    expect(page("ja", "mypace").body.textContent).toContain(
-      "relay.damus.io や nos.lol など複数"
-    );
-    expect(page("ja", "noun-gender").body.textContent).toContain(
-      "GET /api/search?q=house&lang=de"
-    );
-    expect(page("ja", "machigai-salad").body.textContent).toContain(
-      "OpenCV.js でブラウザ内だけで完結"
-    );
-    // 第5弾の literal pin: コード列以外の本文断片も具体値で固定する。
-    expect(page("ja", "sync-stone").body.textContent).toContain(
-      "GitHub Releases から最新の sync-stone-chrome-extension.zip をダウンロードし"
-    );
-    expect(page("ja", "sync-stone").body.textContent).toContain(
-      "配布は GitHub Releases からです"
-    );
-    expect(page("ja", "riscfetch").body.textContent).toContain(
-      "Z 拡張103と S 拡張48、あわせて151の ISA 拡張に対応し"
-    );
-  });
-
-  it("ja: nostalgic の埋め込みコードはエスケープされて要素として描かれない（自動エスケープ退行ガード）", () => {
-    const doc = page("ja", "nostalgic");
-    const startPanel = doc.querySelector(".app-landing");
-    expect(startPanel, "nostalgic").not.toBeNull();
-    const steps = startPanel.querySelector(".landing-steps");
-    expect(steps, "nostalgic .landing-steps").not.toBeNull();
-    // コード文字列中の <script> / <nostalgic-counter> が実要素として解釈されていたら退行。
-    expect(steps.querySelectorAll("script").length).toBe(0);
-    expect(steps.querySelectorAll("nostalgic-counter").length).toBe(0);
-  });
-
-  it("ja: chillout.nvim の統合ランディングは demoUrl が無いので3節のみで CTA は出ない", () => {
-    const chillout = products.find((p) => p.id === "chillout.nvim");
-    expect(chillout.demoUrl).toBeUndefined();
-    const doc = page("ja", "chillout.nvim");
-    expect(doc.querySelectorAll(".app-landing")).toHaveLength(3);
-    expect(doc.querySelector(".landing-cta")).toBeNull();
-  });
-
-  it("ja: chillout.nvim ページには .app-landing があり .app-landing-ref は無い（統合する側）", () => {
-    const doc = page("ja", "chillout.nvim");
-    expect(doc.querySelectorAll(".app-landing").length).toBeGreaterThan(0);
-    expect(doc.querySelectorAll(".app-landing-ref")).toHaveLength(0);
-  });
-
-  it("ja: chunkundo ページは自前ランディングを持たず、chillout.nvim へのポインタ節が1つだけ出る", () => {
+  it("ja: chunkundo ページは自前ランディングを持たず、chillout.nvim へのポインタ節が1つだけ出て、別タブ印が付く", () => {
     const doc = page("ja", "chunkundo");
     expect(doc.querySelectorAll(".app-landing")).toHaveLength(0);
-    expect(doc.querySelector(".landing-cta")).toBeNull();
+    expect(doc.querySelector('meta[name="x-standalone-landing"]')).toBeNull();
     const refs = doc.querySelectorAll(".app-landing-ref");
     expect(refs).toHaveLength(1);
     const anchor = refs[0].querySelector("a[href]");
     expect(anchor).not.toBeNull();
     expect(anchor.getAttribute("href")).toBe("/ja/apps/chillout.nvim/");
+    // 統合先はスタンドアロン・ページなので、ポップアップが別タブで開くための印が付く。
+    expect(anchor.getAttribute("data-standalone-target")).toBe("1");
     // ポインタ節は .app-detail の外・後ろ（ポップアップに混ざらない）。
     expect(doc.querySelector(".app-detail .app-landing-ref")).toBeNull();
     const detail = doc.querySelector(".app-detail");
@@ -501,7 +300,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     expect(detail.compareDocumentPosition(refs[0]) & 4).toBeTruthy();
   });
 
-  it("en/zh/es: chunkundo ページには .app-landing も .app-landing-ref も出ない（統合先の landing が ja だけのため）", () => {
+  it("en/zh/es: chunkundo ページには .app-landing も .app-landing-ref も出ない（統合先のスタンドアロンは ja だけのため）", () => {
     for (const lang of ["en", "zh", "es"]) {
       const doc = page(lang, "chunkundo");
       expect(doc.querySelectorAll(".app-landing").length, lang).toBe(0);
@@ -509,135 +308,56 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
-  it("その他のアプリ・言語では .app-landing / .app-landing-ref のどちらも出ない", () => {
+  it("その他のアプリは無い（公開済み全件がスタンドアロンかポインタ節で到達できる）", () => {
     const others = products.filter(
-      (p) => !p.draft && !p.landing && p.id !== "chunkundo"
+      (p) => !p.draft && !p.landing && !p.landingTemplate && p.id !== "chunkundo"
     );
     expect(others).toEqual([]);
-    for (const lang of ["en", "ja", "zh", "es"]) {
-      for (const app of others) {
-        const doc = page(lang, app.id);
-        expect(doc.querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);
-        expect(doc.querySelectorAll(".app-landing-ref").length, `${lang}/${app.id}`).toBe(0);
-      }
-      // ランディング保持者も ja 以外ではどちらのマーカーも出ない。
-      for (const app of landingApps) {
-        if (lang === "ja") continue;
-        const doc = page(lang, app.id);
-        expect(doc.querySelectorAll(".app-landing-ref").length, `${lang}/${app.id}`).toBe(0);
-      }
-    }
   });
 
-  it("en/zh/es: ランディング25アプリでも .app-landing は出ない（landing は ja だけ）", () => {
-    for (const lang of ["en", "zh", "es"]) {
-      for (const app of landingApps) {
-        expect(page(lang, app.id).querySelectorAll(".app-landing").length, `${lang}/${app.id}`).toBe(0);
-      }
-    }
-  });
-
-  // theo-hayami は以前「demoUrl はあるが landing の無いアプリ」の例だったが、
-  // #78 の完走で landing を持つようになり、このテストは正の回帰ピンに反転した。
-  it("ja: theo-hayami は landing を持ち、4節と demoUrl への CTA が出る", () => {
-    const theo = products.find((p) => p.id === "theo-hayami");
-    expect(theo.demoUrl).toBe("https://theo-hayami.llll-ll.com");
-    expect(theo.landing).toBeTruthy();
-    const doc = page("ja", "theo-hayami");
-    expect(doc.querySelectorAll(".app-landing")).toHaveLength(4);
-    const cta = doc.querySelector("a.landing-cta");
-    expect(cta).not.toBeNull();
-    expect(cta.getAttribute("href")).toBe("https://theo-hayami.llll-ll.com");
-  });
-
-  it("ja: diffx はヒーロー画像と記事リンクを保持したまま、ランディング3節が追加で出る", () => {
-    const diffx = products.find((p) => p.id === "diffx");
-    const doc = page("ja", "diffx");
-    // ヒーローに products.json の画像がそのまま出ている。
-    const heroImgs = [...doc.querySelectorAll(".app-detail .hero img")].map((img) =>
-      img.getAttribute("src")
-    );
-    expect(heroImgs).toContain(diffx.images[0]);
-    // 記事リンク（Dev.to / Zenn）がラベル付きで出ている。
-    const linkByHref = new Map(
-      [...doc.querySelectorAll(".app-links a")].map((a) => [a.getAttribute("href"), a])
-    );
-    for (const article of diffx.articles) {
-      const link = linkByHref.get(article.url);
-      expect(link, article.label).toBeTruthy();
-      expect(link.textContent.trim()).toBe(article.label);
-    }
-    // demoUrl が無いのでランディングは はじめかた / 特徴 / FAQ の3節だけ。
-    expect(doc.querySelectorAll(".app-landing").length).toBe(3);
-    expect(doc.querySelector("a.landing-cta")).toBeNull();
-  });
-
-  it("ja: 公開済み全アプリは自前ランディングかポインタ節のどちらか一方だけを持つ（XOR）", () => {
-    const releasedApps = products.filter((p) => !p.draft);
-    expect(releasedApps.length).toBeGreaterThan(0);
-    for (const app of releasedApps) {
+  it("ja: 公開済み全アプリはスタンドアロンかポインタ節のどちらか一方だけを持つ（XOR）", () => {
+    const released = products.filter((p) => !p.draft);
+    expect(released).toHaveLength(26);
+    for (const app of released) {
       const doc = page("ja", app.id);
-      const hasLanding = doc.querySelectorAll(".app-landing").length > 0;
-      const hasRef = doc.querySelectorAll(".app-landing-ref").length === 1;
-      expect(hasLanding !== hasRef, app.id).toBe(true);
+      const isStandalone = doc.querySelector('meta[name="x-standalone-landing"]') !== null;
+      const refs = doc.querySelectorAll(".app-landing-ref").length;
+      // スタンドアロン（25件）はポインタ節を持たず、chunkundo だけがポインタ節1つを持つ。
+      if (app.id === "chunkundo") {
+        expect(isStandalone, app.id).toBe(false);
+        expect(refs, app.id).toBe(1);
+      } else {
+        expect(isStandalone, app.id).toBe(true);
+        expect(refs, app.id).toBe(0);
+      }
     }
   });
 
-  it("ja: riscfetch はヒーロー画像を保持したまま、ランディング3節が追加で出る", () => {
-    const riscfetch = products.find((p) => p.id === "riscfetch");
-    const doc = page("ja", "riscfetch");
-    const heroImgs = [...doc.querySelectorAll(".app-detail .hero img")].map((img) =>
-      img.getAttribute("src")
-    );
-    expect(heroImgs).toContain(riscfetch.images[0]);
-    expect(doc.querySelectorAll(".app-landing")).toHaveLength(3);
-    expect(doc.querySelector("a.landing-cta")).toBeNull();
-  });
-
-  it("ja: sid-note はヒーロー画像2件と記事リンクを保持したまま、ランディング4節が追加で出る", () => {
-    const sidNote = products.find((p) => p.id === "sid-note");
-    const doc = page("ja", "sid-note");
-    const heroImgs = [...doc.querySelectorAll(".app-detail .hero img")].map((img) =>
-      img.getAttribute("src")
-    );
-    expect(heroImgs).toContain(sidNote.images[0]);
-    expect(heroImgs).toContain(sidNote.images[1]);
-    const linkByHref = new Map(
-      [...doc.querySelectorAll(".app-links a")].map((a) => [a.getAttribute("href"), a])
-    );
-    for (const article of sidNote.articles) {
-      const link = linkByHref.get(article.url);
-      expect(link, article.label).toBeTruthy();
-      expect(link.textContent.trim()).toBe(article.label);
-    }
-    expect(doc.querySelectorAll(".app-landing")).toHaveLength(4);
-  });
-
-  it("ja: sync-stone は記事リンクを保持したまま、ランディング3節が追加で出て CTA は出ない", () => {
-    const syncStone = products.find((p) => p.id === "sync-stone");
-    const doc = page("ja", "sync-stone");
-    const linkByHref = new Map(
-      [...doc.querySelectorAll(".app-links a")].map((a) => [a.getAttribute("href"), a])
-    );
-    for (const article of syncStone.articles) {
-      const link = linkByHref.get(article.url);
-      expect(link, article.label).toBeTruthy();
-      expect(link.textContent.trim()).toBe(article.label);
-    }
-    expect(doc.querySelectorAll(".app-landing")).toHaveLength(3);
-    expect(doc.querySelector("a.landing-cta")).toBeNull();
-  });
-
-  it("ビルド済みランディングページで .app-landing は .app-detail の外・後ろにある", () => {
-    for (const app of landingApps) {
-      const doc = page("ja", app.id);
-      expect(doc.querySelector(".app-detail .app-landing"), app.id).toBeNull();
+  it("ja: diffx / riscfetch / sid-note / sync-stone のスタンドアロン版はヒーロー画像と記事リンクを保持する", () => {
+    // .app-detail 断片が products.json の素材（images / articles）をそのまま描くことの回帰ピン。
+    const heroCases = [
+      ["diffx", 1, 2],
+      ["riscfetch", 1, 0],
+      ["sid-note", 2, 1],
+      ["sync-stone", 0, 1],
+    ];
+    for (const [id, imageCount, articleCount] of heroCases) {
+      const app = products.find((p) => p.id === id);
+      const doc = page("ja", id);
       const detail = doc.querySelector(".app-detail");
-      const firstLanding = doc.querySelector(".app-landing");
-      expect(detail, app.id).not.toBeNull();
-      expect(firstLanding, app.id).not.toBeNull();
-      // DOCUMENT_POSITION_FOLLOWING = 4
-      expect(detail.compareDocumentPosition(firstLanding) & 4, app.id).toBeTruthy();
+      expect(detail, id).not.toBeNull();
+      // スタンドアロンの断片は products.images を素の <img> で描く（.app-images の
+      // ラッパは app.html 側だけ）。アイコン（.hero-icon）を除いた src 列で比べる。
+      const imgs = [...detail.querySelectorAll("img")].filter(
+        (i) => !i.classList.contains("hero-icon")
+      );
+      expect(imgs.map((i) => i.getAttribute("src")), id).toEqual(app.images);
+      expect(imgs).toHaveLength(imageCount);
+      const links = [...detail.querySelectorAll(".app-links a")];
+      const articleLinks = links.filter((a) =>
+        (app.articles || []).some((x) => x.url === a.getAttribute("href"))
+      );
+      expect(articleLinks).toHaveLength(articleCount);
     }
   });
 

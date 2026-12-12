@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+{# landing-theo-hayami.html — せおはやみ のスタンドアロン・ランディング（#78）。
+   - ティザー寄り: 叡智の星海そのもの。深い藍の星空に明朝の大きな問いをひとつ置き、
+     静けさで誘う。枠もカードも置かず、星と文字と真鍮の細線だけ。
+   - 会話劇の中身・結論には触れない。業の名は目次として単語で並べるだけ（ネタバレなし）。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "せおはやみ: 叡智の星海で業を訊く短い会話劇" %}
+  {% set og_desc = "哲学が人格化した住人たちに、人が抱え続ける業を訊く短い会話劇の読み物サイト。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>せおはやみ — 消えるのが、怖い。</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* せおはやみ自身の空気: 叡智の星海。紺墨の底に星、アイボリーの明朝、真鍮の細線だけ。 */
+    :root {
+      --st-deep: #0a0910;
+      --st-ink: #12111a;
+      --st-ivory: #f1e8d6;
+      --st-dim: #cabfa8;
+      --st-faint: #8a8069;
+      --st-gold: #b8934f;
+      --st-gold-bright: #e6c47e;
+      --st-warm: #fff6e6;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--st-deep);
+      color: var(--st-ivory);
+      font-family: "Hina Mincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", serif;
+      line-height: 2;
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+    /* ── 星海: CSS だけで敷く星々。遠景と近景の二層が、ごくゆっくり流れる ── */
+    .st-stars, .st-stars-near {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    }
+    .st-stars {
+      background-image:
+        radial-gradient(1px 1px at 12% 22%, rgba(241,232,214,.85) 50%, transparent 51%),
+        radial-gradient(1px 1px at 68% 8%, rgba(241,232,214,.6) 50%, transparent 51%),
+        radial-gradient(1px 1px at 84% 34%, rgba(230,196,126,.8) 50%, transparent 51%),
+        radial-gradient(1px 1px at 33% 47%, rgba(241,232,214,.5) 50%, transparent 51%),
+        radial-gradient(1px 1px at 52% 66%, rgba(241,232,214,.7) 50%, transparent 51%),
+        radial-gradient(1px 1px at 21% 78%, rgba(230,196,126,.55) 50%, transparent 51%),
+        radial-gradient(1px 1px at 91% 82%, rgba(241,232,214,.65) 50%, transparent 51%),
+        radial-gradient(1px 1px at 44% 90%, rgba(241,232,214,.45) 50%, transparent 51%),
+        radial-gradient(1px 1px at 6% 58%, rgba(241,232,214,.55) 50%, transparent 51%),
+        radial-gradient(1px 1px at 76% 52%, rgba(241,232,214,.4) 50%, transparent 51%);
+      animation: st-drift 140s linear infinite alternate;
+    }
+    .st-stars-near {
+      background-image:
+        radial-gradient(2px 2px at 26% 14%, rgba(255,246,230,.95) 50%, transparent 51%),
+        radial-gradient(2px 2px at 58% 38%, rgba(255,246,230,.8) 50%, transparent 51%),
+        radial-gradient(2px 2px at 88% 64%, rgba(230,196,126,.9) 50%, transparent 51%),
+        radial-gradient(2px 2px at 14% 68%, rgba(255,246,230,.75) 50%, transparent 51%),
+        radial-gradient(2px 2px at 70% 92%, rgba(255,246,230,.85) 50%, transparent 51%);
+      animation: st-twinkle 7s ease-in-out infinite alternate;
+    }
+    @keyframes st-drift { from { transform: translateY(0); } to { transform: translateY(-18px); } }
+    @keyframes st-twinkle { from { opacity: .55; } to { opacity: 1; } }
+    .st-inner { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 0 26px; }
+
+    /* ── ヒーロー: 星海に、問いをひとつ ── */
+    .st-hero { padding: 16vh 0 6vh; text-align: center; }
+    .st-place {
+      margin: 0 0 5vh; color: var(--st-gold-bright);
+      font-size: 0.95rem; letter-spacing: 0.55em; text-indent: 0.55em;
+    }
+    .st-question {
+      margin: 0; color: var(--st-warm);
+      font-size: clamp(2.6rem, 9.5vw, 5.6rem);
+      font-weight: 400; line-height: 1.5; letter-spacing: 0.06em;
+      text-shadow: 0 0 34px rgba(230,196,126,.28);
+    }
+    .st-lead {
+      margin: 5vh auto 0; max-width: 34em;
+      color: var(--st-dim); font-size: clamp(0.98rem, 2.2vw, 1.12rem);
+    }
+    .st-name {
+      margin: 7vh 0 0; font-size: 1.05rem; letter-spacing: 0.5em; text-indent: 0.5em;
+      color: var(--st-ivory);
+    }
+    .st-name small { display: block; margin-top: 6px; font-size: 0.78rem; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--st-faint); }
+
+    /* ── はじめかた: 書架の前で、三歩だけ ── */
+    .st-how { padding: 4vh 0 2vh; text-align: center; }
+    .st-how-title {
+      margin: 0 0 20px; color: var(--st-gold-bright);
+      font-size: 0.9rem; font-weight: 400; letter-spacing: 0.45em; text-indent: 0.45em;
+    }
+    .st-steps {
+      margin: 0; color: var(--st-ivory);
+      font-size: clamp(1.02rem, 2.8vw, 1.3rem); letter-spacing: 0.08em; line-height: 2.2;
+    }
+    .st-steps .st-arrow { color: var(--st-gold); margin: 0 0.7em; }
+    .st-how-note { margin: 12px 0 0; color: var(--st-faint); font-size: 0.9rem; }
+
+    /* ── 業の目次: 単語だけを、遠くの灯りのように ── */
+    .st-karma { padding: 9vh 0 3vh; text-align: center; }
+    .st-karma-words {
+      margin: 0; color: var(--st-warm);
+      font-size: clamp(1.5rem, 5.4vw, 2.7rem); line-height: 2.1; letter-spacing: 0.22em;
+      text-shadow: 0 0 22px rgba(241,232,214,.22);
+    }
+    .st-karma p { margin: 18px auto 0; max-width: 32em; color: var(--st-dim); font-size: clamp(0.95rem, 2vw, 1.05rem); }
+
+    /* ── 書架: 四つの入口を、一棚の背表紙のように一行で ── */
+    .st-shelf { padding: 8vh 0 4vh; text-align: center; }
+    .st-shelf-line {
+      margin: 0; padding: 20px 0 16px;
+      border-top: 1px solid rgba(184,147,79,.45);
+      border-bottom: 1px solid rgba(184,147,79,.45);
+      color: var(--st-ivory);
+      font-size: clamp(1rem, 3vw, 1.35rem); letter-spacing: 0.18em; line-height: 2;
+    }
+    .st-shelf-line .st-sep { color: var(--st-gold); margin: 0 0.6em; }
+    .st-shelf p { margin: 18px auto 0; max-width: 33em; color: var(--st-dim); font-size: clamp(0.95rem, 2vw, 1.05rem); }
+
+    /* ── CTA ── */
+    .st-ctas { text-align: center; padding: 5vh 0 10vh; }
+    .st-cta {
+      display: inline-block; text-decoration: none;
+      color: var(--st-gold-bright);
+      border-top: 1px solid var(--st-gold); border-bottom: 1px solid var(--st-gold);
+      padding: 14px 42px; font-size: 1.15rem; letter-spacing: 0.3em; text-indent: 0.3em;
+      transition: color .3s, border-color .3s, text-shadow .3s;
+    }
+    .st-cta:hover { color: var(--st-warm); border-color: var(--st-gold-bright); text-shadow: 0 0 18px rgba(230,196,126,.5); }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid rgba(184,147,79,.35); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; font-weight: 400; margin: 8px 0; line-height: 1.7; letter-spacing: 0.04em; }
+    .app-detail .app-desc { color: var(--st-dim); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--st-faint); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--st-gold-bright); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--st-faint); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .st-foot { color: var(--st-faint); font-size: 0.85rem; letter-spacing: 0.14em; text-align: center; padding: 18px 0 48px; margin: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .st-stars, .st-stars-near { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="st-stars" aria-hidden="true"></div>
+  <div class="st-stars-near" aria-hidden="true"></div>
+  <div class="st-inner">
+    <header class="st-hero">
+      <p class="st-place">叡智の星海</p>
+      <h2 class="st-question">消えるのが、怖い。</h2>
+      <p class="st-lead">星の海に浮かぶ書架のまちで、哲学が姿を持った住人たちが暮らしている。人が抱え続ける「業」を携えて訪ねれば、彼らは静かに、短い言葉で応えてくれる。</p>
+      <p class="st-name">せおはやみ<small>短い哲学の会話劇</small></p>
+    </header>
+
+    <section class="st-how" aria-label="はじめかた">
+      <h3 class="st-how-title">はじめかた</h3>
+      <p class="st-steps">書架から入口を選ぶ<span class="st-arrow" aria-hidden="true">→</span>業と住人を選ぶ<span class="st-arrow" aria-hidden="true">→</span>一駅ぶん読む</p>
+      <p class="st-how-note">インストールは不要。1本は、駅と駅のあいだで読み終える長さです。</p>
+    </section>
+
+    <section class="st-karma" aria-label="業の目次">
+      <p class="st-karma-words">死　嫉み　嘘　怒り<br />儲け　論破　矛盾</p>
+      <p>誰もが抱え続ける業が、ここでは目次になる。同じ業も、訊く住人が違えば、違う角度から語られます。</p>
+    </section>
+
+    <section class="st-shelf" aria-label="星海の書架">
+      <p class="st-shelf-line">本編<span class="st-sep" aria-hidden="true">／</span>住人別アンソロジー<span class="st-sep" aria-hidden="true">／</span>業別索引<span class="st-sep" aria-hidden="true">／</span>ティータイム</p>
+      <p>住人たちは、星海の書架に並ぶ本のようなもの。順に読んでも、気になる一冊から拾い読みしても。</p>
+    </section>
+
+    <div class="st-ctas">
+      <a class="st-cta" href="https://theo-hayami.llll-ll.com" target="_blank" rel="noopener noreferrer">星海の書架へ</a>
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="st-foot">せおはやみ — 星海の書架で、お待ちしています。</p>
+  </div>
+</body>
+</html>

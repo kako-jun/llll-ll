@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+{# landing-diffai.html — diffai のスタンドアロン・ランディング（#78 ロールアウト）。
+   - ティザー寄り: ヒーローそのものが「拒否」。行き止まりの一行
+     `Binary files differ` を打ち消し、生きているテンソル統計に置き換える。
+   - 研究室の暗さ（深い藍／菫）に、テンソルのシアンのグロー。diffx の緑とは別物。
+   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
+     meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
+{% set products = load_data(path="data/products.json") %}
+{% set_global app = false %}
+{% for p in products %}{% if p.id == page.extra.app_id %}{% set_global app = p %}{% endif %}{% endfor %}
+{% if app %}
+  {% set og_title = app.title[lang] | default(value=app.title.ja) %}
+  {% set app_desc = app.description[lang] | default(value=app.description.ja) %}
+  {% set og_desc = app_desc | striptags | truncate(length=160) %}
+  {% if app.images and app.images | length > 0 %}
+    {% set first_img = app.images[0] %}
+    {% if first_img is starting_with(pat="http") %}
+      {% set og_image = first_img %}
+    {% else %}
+      {% set og_image = get_url(path=first_img) %}
+    {% endif %}
+  {% else %}
+    {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+  {% endif %}
+{% else %}
+  {% set og_title = "diffai: 「Binary files differ」で終わらない" %}
+  {% set og_desc = "「Binary files differ」で終わらせず、ML モデルファイルの意味ある差分を表示する CLI。" %}
+  {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
+{% endif %}
+{% set page_url = page.permalink %}
+{% set og_url = page_url %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-standalone-landing" content="1" />
+  <title>diffai — 「Binary files differ」で、終わらない</title>
+  <meta name="description" content="{{ og_desc }}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  {% include "_seo.html" %}
+  <style>
+    /* diffai 自身の空気: 実験室の暗闇。藍と菫の底に、テンソルだけがシアンに光る。 */
+    :root {
+      --da-bg: #0a0818;
+      --da-bg2: #14102e;
+      --da-text: #e6e2f5;
+      --da-muted: #9a92bd;
+      --da-faint: #5d5680;
+      --da-glow: #22d3ee;
+      --da-violet: #a78bfa;
+      --da-magenta: #f472b6;
+      --da-amber: #fbbf24;
+      --da-line: #262048;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(1100px 520px at 78% -8%, rgba(167, 139, 250, 0.16), transparent 60%),
+        radial-gradient(900px 480px at 8% 22%, rgba(34, 211, 238, 0.09), transparent 60%),
+        linear-gradient(180deg, var(--da-bg2), var(--da-bg) 46%);
+      color: var(--da-text);
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", Consolas, Menlo, monospace;
+      line-height: 1.75;
+      font-size: 15px;
+    }
+    .da-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── ヒーロー: 拒否そのもの ── */
+    .da-hero { padding: 11vh 0 3vh; }
+    .da-kicker { color: var(--da-violet); font-size: 0.95rem; letter-spacing: 0.14em; margin: 0 0 22px; }
+    .da-dead {
+      margin: 0;
+      font-size: clamp(2.1rem, 7.4vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--da-faint);
+      text-decoration: line-through;
+      text-decoration-color: var(--da-magenta);
+      text-decoration-thickness: 0.07em;
+      opacity: 0.75;
+      word-break: break-word;
+    }
+    .da-dead-note { color: var(--da-muted); margin: 14px 0 0; font-size: clamp(0.95rem, 2vw, 1.05rem); }
+    .da-name {
+      margin: 7vh 0 0;
+      font-size: clamp(4.2rem, 17vw, 11rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+    }
+    .da-name .ai { color: var(--da-glow); text-shadow: 0 0 34px rgba(34, 211, 238, 0.45); }
+    .da-tagline {
+      margin: 24px 0 0;
+      font-size: clamp(1.5rem, 4.6vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .da-tagline .inside { color: var(--da-glow); }
+
+    /* ── 2つのコマンド行: 導入と実行を、上の方に ── */
+    .da-cmds { padding: 5vh 0 2vh; }
+    .da-cmd {
+      margin: 0 0 16px;
+      font-size: clamp(1.3rem, 4.2vw, 2.2rem);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    .da-cmd::before { content: "$ "; color: var(--da-violet); }
+    .da-cmd .file { color: var(--da-glow); }
+
+    /* ── ビート1: 生きているテンソル統計 ── */
+    .da-stats { padding: 7vh 0 3vh; }
+    .da-stats-lead {
+      margin: 0 0 26px;
+      font-size: clamp(1.4rem, 3.8vw, 2.2rem);
+      font-weight: 700; line-height: 1.55;
+    }
+    .da-stat {
+      margin: 0;
+      font-size: clamp(1.1rem, 3.2vw, 1.8rem);
+      font-weight: 700;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .da-stat .mod { color: var(--da-amber); }
+    .da-stat .add { color: var(--da-glow); }
+    .da-stat .del { color: var(--da-magenta); }
+    .da-stat .dim { color: var(--da-muted); font-weight: 400; }
+
+    /* ── ビート2: 自動分析と CI ── */
+    .da-beat { padding: 6vh 0 7vh; }
+    .da-beat .big {
+      font-size: clamp(1.4rem, 3.8vw, 2.2rem);
+      font-weight: 700; line-height: 1.6; margin: 0 0 14px;
+    }
+    .da-beat .big .lr { color: var(--da-violet); }
+    .da-beat p { color: var(--da-muted); margin: 0; max-width: 42em; }
+    .da-whisper { color: var(--da-faint); font-size: 0.9rem; margin: 20px 0 0; }
+
+    /* ── CTA ── */
+    .da-ctas { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; padding: 0 0 8vh; }
+    .da-cta {
+      display: inline-block; text-decoration: none;
+      background: var(--da-glow); color: #04222b;
+      padding: 14px 30px; font-weight: 700; font-size: 1.05rem;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.35);
+    }
+    .da-cta:hover { background: #4fdcf5; }
+    .da-cta-link { color: var(--da-violet); text-decoration: none; font-size: 1.05rem; }
+    .da-cta-link:hover { text-decoration: underline; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
+    .app-detail { border-top: 1px solid var(--da-line); padding: 40px 0 8px; }
+    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    .app-detail .app-desc { color: var(--da-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--da-muted); }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .app-detail .app-links a { color: var(--da-glow); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--da-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .da-foot { color: var(--da-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="da-inner">
+    <header class="da-hero">
+      <p class="da-kicker">diffai — ML モデルのための diff</p>
+      <p class="da-dead">Binary files differ</p>
+      <p class="da-dead-note">——通常の diff は、ここで黙る。</p>
+      <h2 class="da-name">diff<span class="ai">ai</span></h2>
+      <p class="da-tagline">モデルの<span class="inside">中身</span>を、比べる。</p>
+    </header>
+
+    <section class="da-cmds" aria-label="導入と実行">
+      <p class="da-cmd">cargo install diffai</p>
+      <p class="da-cmd">diffai <span class="file">model1.pt</span> <span class="file">model2.pt</span></p>
+    </section>
+
+    <section class="da-stats" aria-label="テンソル統計の出力例">
+      <p class="da-stats-lead">バイナリの壁の向こうで、<br />テンソルはちゃんと喋っている。</p>
+      <pre class="da-stat"><span class="mod">~ encoder.weight</span> <span class="dim">mean 0.012 → 0.031 / std 0.98 → 1.04</span>
+<span class="add">+ head.bias</span> <span class="dim">mean -0.004</span>
+<span class="del">- legacy.weight</span></pre>
+    </section>
+
+    <section class="da-beat">
+      <p class="big">学習率が <span class="lr">0.001 → 0.0005</span> に。<br />損失も精度も、自動で拾う。</p>
+      <p>「何か変わった」ではなく「何が、どれだけ変わったか」。CI には JSON で渡せます。</p>
+      <p class="da-whisper">.pt / .safetensors / .npy / .mat —— モデルの置き場は、だいたいここ。</p>
+    </section>
+
+    <div class="da-ctas">
+      {% if app and app.repositoryUrl %}
+      <a class="da-cta" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る</a>
+      {% endif %}
+      <a class="da-cta-link" href="https://crates.io/crates/diffai" target="_blank" rel="noopener noreferrer">crates.io →</a>
+    </div>
+
+    {% if app %}
+    <main class="app-detail">
+      {% if app.icon or (app.images and app.images | length > 0) %}
+      <div class="hero">
+        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
+        {% for img in app.images %}
+        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
+        {% endfor %}
+      </div>
+      {% endif %}
+      <h1>{{ og_title }}</h1>
+      {% if app_desc %}
+      <p class="app-desc">{{ app_desc }}</p>
+      {% endif %}
+      {% if app.tags and app.tags | length > 0 %}
+      <div class="app-tags">
+        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="app-links">
+        {% set with_articles = true %}{% include "_app_links.html" %}
+      </div>
+      <div class="app-meta">
+        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+      </div>
+    </main>
+    {% endif %}
+    <p class="da-foot">diffai — models differ. now you know how.</p>
+  </div>
+</body>
+</html>

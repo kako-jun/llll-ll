@@ -136,8 +136,8 @@
             "body": "自前のサーバーを持たず、投稿は Nostr に乗る。葉の場でした投稿は mypace からも見える（二重投稿ではなく、同じ投稿の別の窓）。"
           },
           {
-            "title": "本文を切らずに読めるフィード",
-            "body": "一言はフィード上で全文が読める。植物タグで絞り込みもできる。"
+            "title": "広げて全文が読めるフィード",
+            "body": "短い一言はフィード上でそのまま読め、長いものは広げれば全文が読める。植物タグで絞り込みもできる。"
           },
           {
             "title": "架空都市ハノーバを育てる仕組み",
@@ -475,10 +475,10 @@
       "es": "Sasso: Un juego de calculadora para mentes de Mensa"
     },
     "description": {
-      "ja": "隣り合う同じ数字を消していく電卓パズルゲーム。四則演算を駆使して連鎖を組み立てていく。電卓・練習・エンドレスの3モードがあり、連鎖や準備でスコア倍率が上がっていく。",
-      "en": "A calculator puzzle game where you clear adjacent matching numbers. Chain them together using the four arithmetic operations. Three modes—calculator, practice, and endless—with score multipliers that climb through chains and setups.",
-      "zh": "一款消除相邻相同数字的计算器解谜游戏。运用四则运算搭出连锁。设有计算器、练习、无尽三种模式，连锁与铺垫越多，分数倍率越高。",
-      "es": "Un juego de lógica con calculadora en el que eliminas números iguales adyacentes. Encadena jugadas usando las cuatro operaciones aritméticas. Tres modos—calculadora, práctica e infinito—con multiplicadores de puntos que suben con cadenas y preparativos."
+      "ja": "隣り合う同じ数字を消していく電卓パズルゲーム。四則演算を駆使して連鎖を組み立てていく。電卓・練習・スプリント・エンドレス・対戦の5モードがあり、連鎖や準備でスコア倍率が上がっていく。",
+      "en": "A calculator puzzle game where you clear adjacent matching numbers. Chain them together using the four arithmetic operations. Five modes—calculator, practice, sprint, endless, and battle—with score multipliers that climb through chains and setups.",
+      "zh": "一款消除相邻相同数字的计算器解谜游戏。运用四则运算搭出连锁。设有计算器、练习、冲刺、无尽、对战五种模式，连锁与铺垫越多，分数倍率越高。",
+      "es": "Un juego de lógica con calculadora en el que eliminas números iguales adyacentes. Encadena jugadas usando las cuatro operaciones aritméticas. Cinco modos—calculadora, práctica, esprint, infinito y batalla—con multiplicadores de puntos que suben con cadenas y preparativos."
     },
     "tags": [
       "OSS",
@@ -792,8 +792,11 @@
           "steps": [
             "サイトを開く。インストールもアカウント登録も不要で、ブラウザですぐ開ける",
             "GitHub で、ノート保存用のリポジトリを Private で作る",
-            "GitHub で fine-grained Personal Access Token を発行する（対象はそのリポジトリのみ、Permissions の Contents を Read and write にする）",
-            "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して Pull で接続を確認する",
+            "GitHub で fine-grained Personal Access Token を発行する（対象はそのリポジトリのみ、Permissions の Contents を Read and write にする。ファイル添付を使わない場合の手順で、添付を使うときは -media リポジトリを事前に作る等の別手順が必要）",
+            {
+              "text": "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して Pull で接続を確認する",
+              "code": "https://github.com/ユーザー名/リポジトリ名"
+            },
             "「+folder」でノート、「+file」でリーフを作って書き始める"
           ]
         },

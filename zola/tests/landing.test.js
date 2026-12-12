@@ -177,6 +177,20 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
+  it("ja: agasteer の {text, code} ステップは はじめかた節の中で <code> として描かれる", () => {
+    const doc = page("ja", "agasteer");
+    const startPanel = doc.querySelector(".app-landing");
+    expect(startPanel).not.toBeNull();
+    const code = startPanel.querySelector(".landing-steps code");
+    expect(code).not.toBeNull();
+    expect(code.textContent).toBe("https://github.com/ユーザー名/リポジトリ名");
+    // コードはそのステップの <li> の中にある（テキストと一緒に出る）。
+    expect(code.closest("li")).not.toBeNull();
+    expect(code.closest("li").textContent).toContain(
+      "右上の歯車（設定）を開き、リポジトリURLとトークンを入力して Pull で接続を確認する"
+    );
+  });
+
   it("en/zh/es: ランディング4アプリでも .app-landing は出ない（landing は ja だけ）", () => {
     for (const lang of ["en", "zh", "es"]) {
       for (const app of landingApps) {

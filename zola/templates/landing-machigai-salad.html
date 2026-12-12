@@ -172,7 +172,7 @@
       touch-action: none; cursor: pointer;
       box-shadow: 0 14px 0 rgba(0, 0, 0, 0.14);
     }
-    .flip-stage svg { display: block; width: 100%; height: auto; }
+    .flip-stage img { display: block; width: 100%; height: auto; }
     .flip-stage .scene-right { display: none; }
     .flip-stage.flipped .scene-left { display: none; }
     .flip-stage.flipped .scene-right { display: block; }
@@ -297,23 +297,8 @@
       <h2>長押しで比べる、それだけ。</h2>
       <p class="band-lead">このアプリの肝は、押している間だけ絵がパタッと替わること。まずは下の絵で試してみて。離すと元に戻る——その往復が、答え合わせのすべてです。</p>
       <div class="flip-stage" id="flipStage" role="button" aria-label="長押しで右の絵に切り替わるデモ" tabindex="0">
-        <svg class="scene-left" viewBox="0 0 640 360" aria-hidden="true">
-          <rect width="640" height="360" fill="#eaf6ff"/>
-          <circle cx="140" cy="120" r="44" fill="#ff5d47"/>
-          <circle cx="320" cy="220" r="52" fill="#ffc91f"/>
-          <path d="M440 80 q28 36 0 72 q-28 -36 0 -72" fill="#278539"/>
-          <rect x="476" y="224" width="88" height="60" rx="16" fill="#4dabf7"/>
-          <circle cx="192" cy="256" r="20" fill="#9775fa"/>
-        </svg>
-        <svg class="scene-right" viewBox="0 0 640 360" aria-hidden="true">
-          <rect width="640" height="360" fill="#eaf6ff"/>
-          <circle cx="140" cy="120" r="44" fill="#ff5d47"/>
-          <circle cx="320" cy="220" r="52" fill="#ffc91f"/>
-          <path d="M440 80 q28 36 0 72 q-28 -36 0 -72" fill="#278539"/>
-          <rect x="476" y="224" width="88" height="60" rx="16" fill="#4dabf7"/>
-          <circle cx="192" cy="256" r="20" fill="#9775fa"/>
-          <circle cx="564" cy="104" r="24" fill="#ff5d47"/>
-        </svg>
+        <img class="scene-left" src="/images/machigai-salad/demo-left.webp" alt="小エビのサラダのイラスト（左の絵）" width="1280" height="720">
+        <img class="scene-right" src="/images/machigai-salad/demo-right.webp" alt="" aria-hidden="true" width="1280" height="720">
       </div>
       <div class="flip-caption">
         <span>長押しで右の絵 / 離すと左の絵</span>

@@ -581,4 +581,14 @@ describe("products.json images / videos (#96)", () => {
       "/images/gitpp/feature-b.webp",
     ]);
   });
+
+  it("chillout.nvim は自前のスクショ3枚を持つ", () => {
+    const chillout = products.find((p) => p.id === "chillout.nvim");
+    expect(chillout).toBeTruthy();
+    expect(chillout.images).toEqual([
+      "/images/chillout.nvim/pc-top.webp",
+      "/images/chillout.nvim/feature-a.webp",
+      "/images/chillout.nvim/feature-b.webp",
+    ]);
+  });
 });

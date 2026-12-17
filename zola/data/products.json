@@ -421,7 +421,12 @@
       "OSS",
       "Web"
     ],
-    "images": [],
+    "images": [
+      "/images/hacker-noroshi/pc-top.webp",
+      "/images/hacker-noroshi/sp-top.webp",
+      "/images/hacker-noroshi/feature-a.webp",
+      "/images/hacker-noroshi/feature-b.webp"
+    ],
     "demoUrl": "https://hn.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/hacker-noroshi",
     "createdAt": "2026-02-13",

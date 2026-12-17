@@ -325,6 +325,16 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("agasteer は自前の4枚（うち feature-b はアニメ WebP）を持つ", () => {
+    const agasteer = products.find((p) => p.id === "agasteer");
+    expect(agasteer.images).toEqual([
+      "/images/agasteer/pc-top.webp",
+      "/images/agasteer/sp-top.webp",
+      "/images/agasteer/feature-a.webp",
+      "/images/agasteer/feature-b.webp",
+    ]);
+  });
+
   it("sid-note は ja 専用テンプレを持ちながらも images / articles / videos の素材を保持する", () => {
     const sidNote = products.find((p) => p.id === "sid-note");
     expect(sidNote).toBeTruthy();

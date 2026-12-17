@@ -910,7 +910,12 @@
       "OSS",
       "Web"
     ],
-    "images": [],
+    "images": [
+      "/images/nostalgic/pc-top.webp",
+      "/images/nostalgic/sp-top.webp",
+      "/images/nostalgic/feature-a.webp",
+      "/images/nostalgic/feature-b.webp"
+    ],
     "demoUrl": "https://nostalgic.llll-ll.com/",
     "repositoryUrl": "https://github.com/kako-jun/nostalgic",
     "createdAt": "2025-06-30",

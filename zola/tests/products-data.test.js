@@ -355,6 +355,16 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("sasso は自前の4枚（うち feature-a はアニメ WebP）を持つ", () => {
+    const sasso = products.find((p) => p.id === "sasso");
+    expect(sasso.images).toEqual([
+      "/images/sasso/pc-top.webp",
+      "/images/sasso/sp-top.webp",
+      "/images/sasso/feature-a.webp",
+      "/images/sasso/feature-b.webp",
+    ]);
+  });
+
   it("sid-note は ja 専用テンプレを持ちながらも images / articles / videos の素材を保持する", () => {
     const sidNote = products.find((p) => p.id === "sid-note");
     expect(sidNote).toBeTruthy();

@@ -6,8 +6,6 @@
       object-fit: contain; background: var(--bg, #000); border: 1px solid var(--border-muted, #444);
     }
     .app-detail .gallery-img[hidden] { display: none; }
-    /* JS 強化前は先頭以外を隠す（display:none の lazy 画像は読まれない＝初期表示で読むのはメイン1枚だけ）。JS 無しは <noscript> が全件を出す。 */
-    .app-detail .gallery:not(.is-enhanced) .gallery-img:not(:first-of-type) { display: none; }
     /* 強化後はメイン枠の高さを固定（画像の読込でレイアウトがずれない）。縦長・横長は contain で収める。 */
     .app-detail .gallery.is-enhanced .gallery-img { height: min(52vh, 420px); max-height: none; cursor: zoom-in; }
     .app-detail .gallery-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }

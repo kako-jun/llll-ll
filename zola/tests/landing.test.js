@@ -391,9 +391,17 @@ describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () =
     expect(galleryCode).toContain("loop.index <= 2");
   });
 
-  it("動画リンクは http か / で始まるものだけ出す", () => {
-    expect(galleryCode).toContain('starting_with(pat="http")');
+  it("動画リンクは https:// か / 始まり（// は除く）だけ出す", () => {
+    expect(galleryCode).toContain('starting_with(pat="https://")');
     expect(galleryCode).toContain('starting_with(pat="/")');
+    expect(galleryCode).toContain('starting_with(pat="//")');
+    expect(galleryCode).toContain("ok or (ok2 and not ok3)");
+  });
+
+  it("_app_gallery.html は <noscript> を持たず、_gallery_css.html は強化前の先頭以外 display:none を持たない（ポップアップ注入で全画像が出る回帰の防止）", () => {
+    expect(stripTeraComments(galleryCode)).not.toMatch(/<noscript/i);
+    expect(src("templates/_gallery_css.html")).not.toMatch(/!important/);
+    expect(src("templates/_gallery_css.html")).not.toMatch(/\.gallery:not\(\.is-enhanced\)/);
   });
 
   it("landingTemplate を持つアプリが1件以上ある（導出元の健全性）", () => {

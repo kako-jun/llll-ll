@@ -1,6 +1,4 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 // lightbox-core.js の close()（#96）。ポップアップ（.modal-overlay）の上に拡大表示を重ねたとき、
 // 拡大表示を閉じても下のポップアップの背景スクロール抑止（body.modal-open）を落とさない。
@@ -156,13 +154,6 @@ describe("ポップアップ上の拡大表示で Esc", () => {
 });
 
 describe("popstate でポップアップが閉じても拡大表示が開いていれば modal-open を残す（#96）", () => {
-  it("hideOverlay は .lightbox-overlay が開いている間は modal-open を外さない", () => {
-    const code = readFileSync(join(process.cwd(), "zola/static/js/app-popup.js"), "utf8");
-    const i = code.indexOf("function hideOverlay()");
-    const body = code.slice(i, code.indexOf("restoreFocus();", i));
-    expect(body).toMatch(/if \(!document\.querySelector\("\.lightbox-overlay:not\(\[hidden\]\)"\)\) document\.body\.classList\.remove\("modal-open"\)/);
-  });
-
   it("実動作: 拡大表示を開いたまま popstate で /（一覧）へ戻すと、ポップアップは閉じるが modal-open は残る", async () => {
     const FRAGMENT = `<main class="app-detail"><div class="gallery" data-gallery><img class="gallery-img" src="/images/a/1.webp" alt="a (1/1)" /></div></main>`;
     document.body.className = "";

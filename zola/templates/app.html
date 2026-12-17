@@ -154,6 +154,7 @@
 
     /* 詳細フラグメント本体（ポップアップが抜き出す .app-detail） */
     .app-detail { display: flex; flex-direction: column; gap: 14px; }
+    main.app-detail .app-head { margin-bottom: 0; }
     .app-detail h1 {
       margin: 0;
       color: var(--border);
@@ -244,8 +245,6 @@
     /* ランディング共通化のポインタ節（#78）。landingWith の統合先へ誘導するだけの小さなパネル。 */
     .app-landing-ref p { margin: 0; line-height: 1.7; }
 
-    @media (max-width: 600px) {
-    }
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>

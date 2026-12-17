@@ -3,6 +3,8 @@
     /* アプリ名の左に固定するアイコン（一覧カードの .card-thumb と同じ 48px・cover・枠線・背景）。 */
     .app-detail .app-head { display: flex; align-items: center; gap: 12px; }
     .app-detail .app-head h1 { margin: 0; min-width: 0; }
+    /* 名前の下の間隔。flex column の gap を持たない landing（block）用。app.html・ポップアップは gap があるので 0 に戻す。 */
+    .app-detail .app-head { margin-bottom: 14px; }
     .app-detail .app-head .app-icon {
       display: block; flex: none; width: 48px; height: 48px; object-fit: cover;
       border: 1px solid var(--border-muted, #444); background: var(--panel-bg, #111);

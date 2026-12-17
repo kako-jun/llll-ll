@@ -1059,7 +1059,12 @@
       "Web",
       "Language"
     ],
-    "images": [],
+    "images": [
+      "/images/noun-gender/pc-top.webp",
+      "/images/noun-gender/sp-top.webp",
+      "/images/noun-gender/feature-a.webp",
+      "/images/noun-gender/feature-b.webp"
+    ],
     "demoUrl": "https://noun-gender.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/noun-gender",
     "createdAt": "2025-06-27",

@@ -628,4 +628,14 @@ describe("products.json images / videos (#96)", () => {
       "/images/riscfetch/feature-b.webp",
     ]);
   });
+
+  it("noun-gender は自前の4枚を images に持つ", () => {
+    const ng = products.find((p) => p.id === "noun-gender");
+    expect(ng.images).toEqual([
+      "/images/noun-gender/pc-top.webp",
+      "/images/noun-gender/sp-top.webp",
+      "/images/noun-gender/feature-a.webp",
+      "/images/noun-gender/feature-b.webp",
+    ]);
+  });
 });

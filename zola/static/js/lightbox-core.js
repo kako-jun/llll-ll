@@ -38,7 +38,8 @@
     function close() {
       if (!isOpen) return;
       overlay.hidden = true;
-      document.body.classList.remove("modal-open");
+      // 下にポップアップ（.modal-overlay）が開いたままなら背景スクロール抑止は残す。
+      if (!document.querySelector(".modal-overlay:not([hidden])")) document.body.classList.remove("modal-open");
       isOpen = false;
       const target = lastTrigger;
       lastTrigger = null;

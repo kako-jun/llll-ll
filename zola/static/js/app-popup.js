@@ -210,6 +210,8 @@ if (typeof module !== "undefined" && module.exports) {
     if (!detail) return false;
     modalBody.innerHTML = "";
     modalBody.appendChild(document.importNode(detail, true));
+    // ギャラリー・動画の挙動を注入断片に結び直す（#96）。
+    if (window.llllGallery) window.llllGallery.init(modalBody);
     updateLandingButton(doc, href);
     return true;
   }
@@ -329,6 +331,8 @@ if (typeof module !== "undefined" && module.exports) {
   // キーボード: Esc で閉じる、Tab で focus trap（モーダル内でループ）。
   document.addEventListener("keydown", (e) => {
     if (!isOpen) return;
+    // ポップアップの上に拡大表示（.lightbox-overlay）が開いている間は、Esc / Tab は拡大表示側に任せる（#96）。
+    if (document.querySelector(".lightbox-overlay:not([hidden])")) return;
     if (e.key === "Escape") {
       closePopup();
       return;

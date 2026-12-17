@@ -409,6 +409,17 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("anomaly2-corona-road は自前のスクショ4枚（pc-top → sp-top → feature-a → feature-b）を持つ", () => {
+    const a = products.find((p) => p.id === "anomaly2-corona-road");
+    expect(a).toBeTruthy();
+    expect(a.images).toEqual([
+      "/images/anomaly2-corona-road/pc-top.webp",
+      "/images/anomaly2-corona-road/sp-top.webp",
+      "/images/anomaly2-corona-road/feature-a.webp",
+      "/images/anomaly2-corona-road/feature-b.webp",
+    ]);
+  });
+
   it("nostalgic は自前のスクショ4枚を images に持つ", () => {
     const nostalgic = products.find((p) => p.id === "nostalgic");
     expect(nostalgic).toBeTruthy();

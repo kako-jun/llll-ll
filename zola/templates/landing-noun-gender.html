@@ -23,8 +23,8 @@
     {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
   {% endif %}
 {% else %}
-  {% set og_title = "Noun Gender: 8言語の名詞の性をクイズで学ぶ" %}
-  {% set og_desc = "8言語の名詞がもつ文法的な性を学べるサイト。4,600語以上を検索でき、意味や記憶術も付く。" %}
+  {% set og_title = "Noun Gender: 意味から引く、11言語の名詞の性の辞書" %}
+  {% set og_desc = "意味から名詞の性を引ける辞書。101の意味、11言語、1,349語を、冠詞・性・複数形つきで見比べられる。" %}
   {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
 {% endif %}
 {% set page_url = page.permalink %}
@@ -256,18 +256,18 @@
       <div class="ng-steps">
         <div class="step">
           <span class="num ng-latin">1</span>
-          <span class="verb">調べる</span>
-          <span class="note">気になる単語を検索。英語でも、その言語の言葉でも。</span>
+          <span class="verb">意味から引く</span>
+          <span class="note">意味や単語を検索。気になる意味を選ぶと、11言語ぶんの語が並ぶ。</span>
         </div>
         <div class="step">
           <span class="num ng-latin">2</span>
           <span class="verb">性が<span class="f">分</span><span class="m">か</span><span class="n">る</span></span>
-          <span class="note">m / f / n と意味、それに覚えるための記憶術まで出てくる。発音も聞ける。</span>
+          <span class="note">冠詞・性（m / f / n）・複数形が色分けで並び、挿絵と例文つき。女声・男声の音声も聞ける。</span>
         </div>
         <div class="step">
           <span class="num ng-latin">3</span>
           <span class="verb">クイズで試す</span>
-          <span class="note">出てきた単語の性を当てる。連続正解が、じわじわ嬉しい。</span>
+          <span class="note">出てきた単語の性を当てる。正解か不正解かは、その場で分かる。</span>
         </div>
       </div>
     </section>
@@ -278,9 +278,9 @@
         <span class="g f">f</span><span class="lbl">女性</span>
         <span class="g n">n</span><span class="lbl">中性</span>
       </p>
-      <p class="ng-big">8言語、4,600語以上。<br />どの名詞も、このどれかを持っている。</p>
-      <p>ドイツ語とロシア語には中性まであり、ほかの6言語は男性と女性。同じ物でも言語が変われば性が変わるから、丸暗記より「調べて、当てて、覚える」が効きます。</p>
-      <p class="ng-langs">Français<span class="sep">/</span>Deutsch<span class="sep">/</span>Español<span class="sep">/</span>Italiano<span class="sep">/</span>Português<span class="sep">/</span><span lang="ru">Русский</span><span class="sep">/</span><span lang="ar">العربية</span><span class="sep">/</span><span lang="hi">हिन्दी</span></p>
+      <p class="ng-big">101の意味、11言語、1,349語。<br />どの名詞も、このどれかを持っている。</p>
+      <p>ドイツ語とロシア語には中性まであり、フランス語やスペイン語などは男性と女性。同じ物でも言語が変われば性が変わるから、意味ごとに並べて見比べるのがいちばん早い。</p>
+      <p class="ng-langs">English<span class="sep">/</span>日本語<span class="sep">/</span>中文<span class="sep">/</span>Français<span class="sep">/</span>Deutsch<span class="sep">/</span>Español<span class="sep">/</span>Italiano<span class="sep">/</span>Português<span class="sep">/</span><span lang="ru">Русский</span><span class="sep">/</span><span lang="ar">العربية</span><span class="sep">/</span><span lang="hi">हिन्दी</span></p>
     </section>
 
     <section class="ng-quiz" aria-label="クイズの例">
@@ -288,12 +288,12 @@
       <p class="q-word ng-latin">Mond</p>
       <p class="q-choices ng-latin"><span class="m">der</span><span class="sep">?</span><span class="f">die</span><span class="sep">?</span><span class="n">das</span><span class="sep">?</span></p>
       <p class="q-answer">答えは <span class="m ng-latin">der</span> Mond — 男性。なのにフランス語の <span class="ng-latin">la lune</span> は女性。</p>
-      <p>こんな裏切りが、8言語ぶん待っています。勘で当てるのも楽しいけれど、当たったり外れたりするうちに、性ごと単語が頭に残っていきます。</p>
+      <p>こんな裏切りが、11言語ぶん待っています。勘で当てるのも楽しいけれど、当たったり外れたりするうちに、性ごと単語が頭に残っていきます。</p>
     </section>
 
     <div class="ng-ctas">
       {% if app and app.demoUrl %}
-      <a class="ng-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">クイズに挑戦 →</a>
+      <a class="ng-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">意味から引いてみる →</a>
       {% endif %}
       {% if app and app.repositoryUrl %}
       <a class="ng-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る</a>

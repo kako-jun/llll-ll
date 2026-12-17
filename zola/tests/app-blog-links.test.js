@@ -192,12 +192,16 @@ describe("open だけがボタン形状（3か所で同じ・#94）", () => {
     expect(idx).toMatch(/\.modal-landing\[hidden\]\s*\{\s*display:\s*none/);
     expect(src("templates/app.html")).not.toContain("landing-cta");
   });
-  it("影・グラデーションは足していない", () => {
+  it("影・グラデーション・下線は足していない（.app-open を含むルール全体＝複数行を見る）", () => {
     for (const f of ["templates/index.html", "templates/app.html"]) {
-      const rules = src(f).match(/[^{}\n]*\.app-open[^{]*\{[^}]*\}/g) || [];
+      // セレクタに .app-open を含む { ... } ブロック全体（改行をまたぐ）を取る。
+      const rules = src(f).match(/[^{}]*\.app-open[^{}]*\{[^}]*\}/g) || [];
       expect(rules.length).toBeGreaterThan(0);
       for (const r of rules) expect(r).not.toMatch(/shadow|gradient|underline/);
     }
+  });
+  it(".card-links は折り返す（狭い幅で open + repo + blog… がはみ出さない）", () => {
+    expect(src("templates/index.html")).toMatch(/\.card-links \{[^}]*flex-wrap: wrap;/);
   });
 });
 

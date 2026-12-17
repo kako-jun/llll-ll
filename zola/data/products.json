@@ -134,7 +134,12 @@
       "OSS",
       "Web"
     ],
-    "images": [],
+    "images": [
+      "/images/orber/pc-top.webp",
+      "/images/orber/sp-top.webp",
+      "/images/orber/feature-a.webp",
+      "/images/orber/feature-b.webp"
+    ],
     "demoUrl": "https://orber.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/orber",
     "createdAt": "2026-04-27",

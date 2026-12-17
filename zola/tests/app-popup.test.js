@@ -728,6 +728,66 @@ describe("app-popup landing button (jsdom)", () => {
     expect(btn.getAttribute("rel")).toBeNull();
   });
 
+  // #94: ランディング導線は開いたとき .app-links 行（open の次）へ入り、閉じる／切替で器（.modal 直下）へ戻る。
+  describe("導線リンクの行内配置（#94）", () => {
+    const withLinks = (marker, links, landing) =>
+      `<main class="app-detail"><h1>${marker}</h1><div class="app-links">${links}</div></main>` +
+      (landing ? `<section class="panel app-landing"><h2>l</h2></section>` : "");
+    const OPEN = '<a class="app-open" href="https://x/">open</a>';
+    const REPO = '<a href="https://r/">repo</a>';
+    const map = () => ({
+      ...FIXTURES,
+      "/ja/apps/lk-open/": withLinks("a", OPEN + REPO, true),
+      "/ja/apps/lk-noopen/": withLinks("s", REPO, true),
+      "/ja/apps/lk-none/": withLinks("o", OPEN + REPO, false),
+    });
+    // フラグメントは href 単位でメモ化されるため、専用の href とカードを足す。
+    beforeAll(() => {
+      for (const h of ["lk-open", "lk-noopen", "lk-none"]) {
+        document.body.insertAdjacentHTML("beforeend", `<article class="card"><a class="card-title-link" href="/ja/apps/${h}/">t</a></article>`);
+      }
+    });
+    const row = () => modalBody().querySelector(".app-links");
+    const modalEl = () => document.querySelector(".modal");
+
+    it("L1: ランディング有りは .app-links の open の次に入る・open 無しなら先頭", async () => {
+      vi.stubGlobal("fetch", fetchRouter(map()));
+      clickCard("/ja/apps/lk-open/");
+      await flush();
+      expect(landingBtn().parentNode).toBe(row());
+      expect([...row().children].map((e) => e.className || e.textContent)).toEqual(["app-open", "modal-landing", "repo"]);
+      expect(landingBtn().hidden).toBe(false);
+      clickCard("/ja/apps/lk-noopen/");
+      await flush();
+      expect(landingBtn().parentNode).toBe(row());
+      expect(row().firstElementChild).toBe(landingBtn());
+    });
+
+    it("L2: 閉じると器（.modal 直下）へ戻り hidden・href なし", async () => {
+      vi.stubGlobal("fetch", fetchRouter(map()));
+      clickCard("/ja/apps/lk-open/");
+      await flush();
+      history.pushState({}, "", "/");
+      window.dispatchEvent(new Event("popstate"));
+      await flush();
+      expect(landingBtn()).not.toBeNull();
+      expect(landingBtn().parentNode).toBe(modalEl());
+      expect(landingBtn().hidden).toBe(true);
+      expect(landingBtn().getAttribute("href")).toBeNull();
+    });
+
+    it("L3: ランディング無しへ切り替えると行内に残らず hidden（器へ戻る）", async () => {
+      vi.stubGlobal("fetch", fetchRouter(map()));
+      clickCard("/ja/apps/lk-open/");
+      await flush();
+      clickCard("/ja/apps/lk-none/");
+      await flush();
+      expect(row().contains(landingBtn())).toBe(false);
+      expect(landingBtn().parentNode).toBe(modalEl());
+      expect(landingBtn().hidden).toBe(true);
+    });
+  });
+
   // B9 は .modal-landing を DOM から外すため、この describe の最後に置く
   // （IIFE が掴んだ要素参照は外れたノードを指すが、操作は例外にならない）。
   it("B9: .modal-landing アンカーが無いハーネスでも開閉は従来どおり動き、例外にならない", async () => {

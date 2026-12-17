@@ -677,8 +677,11 @@
       padding: 1px 6px;
     }
     /* リンクは左揃え（カードの title/desc/tags も詳細ページ/ポップアップの app-links も左。右寄せだけ浮くので統一・#14 kako-jun）。 */
-    .card-links .app-open, .modal-body .app-detail .app-links .app-open { font-weight: bold; }
-    .card-links { display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin-top: auto; }
+    .card-links .app-open, .modal-body .app-detail .app-links .app-open {
+      font-weight: bold; background: var(--border); color: var(--bg); border: 1px solid var(--border); padding: 2px 12px;
+    }
+    .card-links .app-open:hover, .modal-body .app-detail .app-links .app-open:hover { text-decoration: none; opacity: 0.9; }
+    .card-links { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 12px; margin-top: auto; }
     /* 「再構築コスト」バッジ（#51）。人力で一から作り直す場合の概算額を、緑のメーター（高価なほど濃い緑・
        赤/黄は使わない・kako-jun 指示）＋数値で控えめに示す。濃淡グリフ ░▒▓ はフォント格子化するため使わず
        CSS 単色ブロック（#48 の確定方針）。SLOC・person-months・算出方法はアプリ詳細ポップアップ（タップで開く）に出す
@@ -891,7 +894,7 @@
     .modal-body .app-detail .app-tag {
       font-size: var(--fs-sm); border: 1px solid var(--border-muted); color: var(--text-muted); padding: 1px 7px;
     }
-    .modal-body .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .modal-body .app-detail .app-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
     .modal-body .app-detail .app-meta {
       color: var(--text-muted); font-size: var(--fs-sm); display: flex; flex-wrap: wrap; gap: 1.2em;
     }
@@ -913,19 +916,8 @@
     .modal-body .app-detail .app-effort-head { color: var(--text); }
     .modal-body .app-detail .app-effort-head strong { color: var(--border); }
     .modal-body .app-detail .app-effort-link { color: var(--link); }
-    /* ランディング導線ボタン（#78）。モーダル下部に置く枠付きリンク。landing の無いアプリでは hidden のまま。
-       .modal-landing は display を持たない素の <a> だが、将来 flex 等を持たせても hidden が効くよう
-       [hidden] の明示上書きを置く（.card[hidden] と同じ cascade 対策）。 */
-    .modal-landing {
-      display: block;
-      margin-top: 1em;
-      padding: 8px 12px;
-      border: 1px solid var(--border);
-      color: var(--border);
-      font-weight: bold;
-      text-align: center;
-    }
-    .modal-landing:hover { text-decoration: none; opacity: 0.85; }
+    /* ランディング導線（#78 → #94）。repo / blog と同じ素の文字リンク。app-popup.js が landing のあるアプリだけ
+       href を入れ、詳細の .app-links 行（open の次）へ移して hidden を外す。landing なしは hidden のまま。 */
     .modal-landing[hidden] { display: none; }
 
     /* ── 日替わりトップ絵のライトボックス（#24）── アプリ詳細モーダルと同じ緑枠の見た目だが、
@@ -1255,8 +1247,8 @@
     <div class="modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="{{ trans(key='modal_aria', lang=lang) }}">
       <button type="button" class="modal-close" aria-label="{{ trans(key='modal_close_aria', lang=lang) }}">×</button>
       <div class="modal-body"></div>
-      <!-- ランディング導線（#78）。landing があるアプリのときだけ app-popup.js が href を入れて hidden を外す。
-           通常のリンク遷移＝フルページのランディングへ行くのが狙いなので、島のクリック委譲はモーダル内リンクを素通しする。 -->
+      <!-- ランディング導線（#78・#94）。landing があるアプリのときだけ app-popup.js が href を入れ、
+           詳細の .app-links 行（open の次）へ移して hidden を外す（行内の文字リンク）。通常のリンク遷移＝フルページのランディングへ。 -->
       <a class="modal-landing" href="#" hidden>{{ trans(key="modal_landing", lang=lang) }}</a>
     </div>
   </div>

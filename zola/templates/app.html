@@ -181,8 +181,11 @@
       color: var(--text-muted);
       padding: 1px 7px;
     }
-    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
-    .app-detail .app-links .app-open { font-weight: bold; }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .app-detail .app-links .app-open {
+      font-weight: bold; background: var(--border); color: var(--bg); border: 1px solid var(--border); padding: 2px 12px;
+    }
+    .app-detail .app-links .app-open:hover { text-decoration: none; opacity: 0.9; }
     .app-detail .app-meta {
       color: var(--text-muted);
       font-size: var(--fs-sm);
@@ -245,17 +248,6 @@
     .app-landing .landing-faq-a { color: var(--text-muted); }
     /* ランディング共通化のポインタ節（#78）。landingWith の統合先へ誘導するだけの小さなパネル。 */
     .app-landing-ref p { margin: 0; line-height: 1.7; }
-    /* 最下部の起動 CTA（プライマリ＝緑背景に bg 色文字・フラット）。 */
-    .landing-cta {
-      display: block;
-      text-align: center;
-      background: var(--border);
-      color: var(--bg);
-      font-weight: bold;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-    }
-    .landing-cta:hover { text-decoration: none; opacity: 0.9; }
 
     @media (max-width: 600px) {
       .app-detail .hero img { max-width: 110px; max-height: 110px; }
@@ -376,9 +368,6 @@
     </section>
     {% endif %}
 
-    {% if app.demoUrl %}
-    <a class="landing-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">{{ trans(key="landing_launch", lang=lang) }} <span class="tri">▶</span></a>
-    {% endif %}
     {% endif %}
 
     {# ランディング共通化のポインタ節（#78）: landingWith の統合先が表示言語のランディングを持つ場合だけ出す。

@@ -992,8 +992,10 @@
       "Music"
     ],
     "images": [
-      "https://storage.googleapis.com/zenn-user-upload/5f02c372318d-20250622.png",
-      "https://storage.googleapis.com/zenn-user-upload/10b0af181da2-20250622.png"
+      "/images/sid-note/pc-top.webp",
+      "/images/sid-note/sp-top.webp",
+      "/images/sid-note/feature-a.webp",
+      "/images/sid-note/feature-b.webp"
     ],
     "videos": [
       "https://youtu.be/bE_fR3AcX78",

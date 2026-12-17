@@ -298,10 +298,12 @@ describe("products.json landing (#78)", () => {
     const sidNote = products.find((p) => p.id === "sid-note");
     expect(sidNote).toBeTruthy();
     expect(hasJaLanding(sidNote)).toBe(true);
-    expect(sidNote.images).toHaveLength(2);
+    expect(sidNote.images).toHaveLength(4);
     expect(sidNote.images).toEqual([
-      "https://storage.googleapis.com/zenn-user-upload/5f02c372318d-20250622.png",
-      "https://storage.googleapis.com/zenn-user-upload/10b0af181da2-20250622.png",
+      "/images/sid-note/pc-top.webp",
+      "/images/sid-note/sp-top.webp",
+      "/images/sid-note/feature-a.webp",
+      "/images/sid-note/feature-b.webp",
     ]);
     expect(sidNote.articles).toHaveLength(1);
     expect(sidNote.articles).toEqual([

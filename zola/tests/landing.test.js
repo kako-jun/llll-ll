@@ -339,7 +339,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     const heroCases = [
       ["diffx", 1, 2],
       ["riscfetch", 1, 0],
-      ["sid-note", 2, 1],
+      ["sid-note", 4, 1],
       ["sync-stone", 0, 1],
     ];
     for (const [id, imageCount, articleCount] of heroCases) {

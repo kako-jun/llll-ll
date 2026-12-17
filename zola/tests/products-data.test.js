@@ -571,4 +571,14 @@ describe("products.json images / videos (#96)", () => {
       "/images/diffai/feature-b.webp",
     ]);
   });
+
+  it("gitpp は自前のスクショ3枚（実行結果・設定 YAML・ヘルプ）を images に持つ", () => {
+    const gitpp = products.find((p) => p.id === "gitpp");
+    expect(gitpp).toBeTruthy();
+    expect(gitpp.images).toEqual([
+      "/images/gitpp/pc-top.webp",
+      "/images/gitpp/feature-a.webp",
+      "/images/gitpp/feature-b.webp",
+    ]);
+  });
 });

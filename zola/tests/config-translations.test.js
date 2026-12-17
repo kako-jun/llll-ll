@@ -81,3 +81,45 @@ describe("config.toml translation key coverage", () => {
     }
   });
 });
+
+// ギャラリー・動画・拡大表示（#96）で使うキーが全言語にある。
+// Zola は欠落キーをエラーにせずキー名を素出しするため、非空の値まで見る。
+describe("config.toml ギャラリー用翻訳キー（#96）", () => {
+  const galleryKeys = ["video_play_aria", "lightbox_open_aria", "lightbox_aria", "modal_close_aria"];
+  const sections = {
+    en: "[translations]",
+    ja: "[languages.ja.translations]",
+    zh: "[languages.zh.translations]",
+    es: "[languages.es.translations]",
+  };
+
+  function valueOf(header, key) {
+    let inSection = false;
+    for (const raw of config.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (line.startsWith("[")) {
+        inSection = line === header;
+        continue;
+      }
+      if (!inSection) continue;
+      const m = line.match(/^([A-Za-z0-9_]+)\s*=\s*"(.*)"\s*$/);
+      if (m && m[1] === key) return m[2];
+    }
+    return null;
+  }
+
+  for (const [lang, header] of Object.entries(sections)) {
+    it(`${lang}: ギャラリー用キーが全て非空で存在する`, () => {
+      const empty = galleryKeys.filter((k) => !(valueOf(header, k) || "").trim());
+      expect(empty).toEqual([]);
+    });
+  }
+
+  it("テンプレが参照するキーは galleryKeys に含まれる（キー名の取り違え検知）", () => {
+    const tpl = readFileSync(join(__dirname, "..", "templates/_app_gallery.html"), "utf8") +
+      readFileSync(join(__dirname, "..", "templates/_gallery_js.html"), "utf8");
+    for (const k of ["video_play_aria", "lightbox_open_aria", "lightbox_aria", "modal_close_aria"]) {
+      expect(tpl, k).toContain(`trans(key='${k}'`);
+    }
+  });
+});

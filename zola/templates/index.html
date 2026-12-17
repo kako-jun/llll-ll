@@ -886,6 +886,7 @@
       max-width: 150px; max-height: 150px; object-fit: contain;
       border: 1px solid var(--border-muted); background: var(--bg);
     }
+    {% include "_gallery_css.html" %}
     .modal-body .app-detail h1 { margin: 0; color: var(--border); font-size: 1.15rem; line-height: 1.35; }
     .modal-body .app-detail h1 .title-tagline { font-weight: normal; opacity: 0.6; }
     .modal-body .app-detail .app-tag.app-tag-featured { border-color: var(--border); color: var(--border); }
@@ -1273,6 +1274,8 @@
   <!-- 詳細ポップアップの島（vanilla JS・defer）。読めなくてもタイトルリンクで素の遷移（PE）。 -->
   <script defer src="/js/app-popup.js"></script>
   <script defer src="/js/lightbox-core.js"></script>
+  <!-- アプリ紹介のギャラリー・動画の島（#96・vanilla JS・defer）。読めなくても画像は縦に並んで見える（PE）。 -->
+  <script defer src="/js/app-gallery.js"></script>
   <!-- 日替わりトップ絵の島（vanilla JS・defer）。読めなくてもサーバ既定（先頭=01）が見えたまま（PE）。 -->
   <script defer src="/js/daily-art.js"></script>
   <script defer src="/js/keyvisual-lightbox.js"></script>

@@ -369,3 +369,95 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 });
+
+// アプリ紹介のギャラリー・動画枠（#96・テンプレ文字列検査）。実描画は実ブラウザで確認済み。
+describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () => {
+  const gallery = src("templates/_app_gallery.html");
+  const landingFiles = products
+    .filter((p) => p.landingTemplate)
+    .map((p) => `templates/${p.landingTemplate}`);
+  const stripTeraComments = (s) => s.replace(/\{#[\s\S]*?#\}/g, "");
+  const galleryCode = stripTeraComments(gallery);
+
+  it("画像枠は app.images が非空のときだけ出す（0枚なら .gallery を出さない）", () => {
+    expect(galleryCode).toContain("{% if app.images and app.images | length > 0 %}");
+  });
+
+  it("画像は先頭以外だけ loading=lazy にする", () => {
+    expect(galleryCode).toContain('{% if not loop.first %} loading="lazy"{% endif %}');
+  });
+
+  it("動画枠は最大2件（loop.index <= 2）", () => {
+    expect(galleryCode).toContain("loop.index <= 2");
+  });
+
+  it("動画リンクは https:// か / 始まり（// は除く）だけ出す", () => {
+    expect(galleryCode).toContain('starting_with(pat="https://")');
+    expect(galleryCode).toContain('starting_with(pat="/")');
+    expect(galleryCode).toContain('starting_with(pat="//")');
+    expect(galleryCode).toContain("ok or (ok2 and not ok3)");
+  });
+
+  it("_app_gallery.html は <noscript> を持たず、_gallery_css.html は強化前の先頭以外 display:none を持たない（ポップアップ注入で全画像が出る回帰の防止）", () => {
+    expect(stripTeraComments(galleryCode)).not.toMatch(/<noscript/i);
+    expect(src("templates/_gallery_css.html")).not.toMatch(/!important/);
+    expect(src("templates/_gallery_css.html")).not.toMatch(/\.gallery:not\(\.is-enhanced\)/);
+  });
+
+  it("landingTemplate を持つアプリが1件以上ある（導出元の健全性）", () => {
+    expect(landingFiles.length).toBeGreaterThan(0);
+  });
+
+  it("app.html と全 landing-*.html は _app_gallery.html を include し、旧 hero の画像ループを持たない", () => {
+    for (const f of ["templates/app.html", ...landingFiles]) {
+      const code = stripTeraComments(src(f));
+      expect(code, f).toContain('{% include "_app_gallery.html" %}');
+      expect(code, f).not.toMatch(/\{% for img in app\.images %\}/);
+    }
+  });
+
+  it("index.html・app.html・全 landing-*.html は _gallery_css.html を include する", () => {
+    for (const f of ["templates/index.html", "templates/app.html", ...landingFiles]) {
+      expect(src(f), f).toContain('{% include "_gallery_css.html" %}');
+    }
+  });
+
+  it("lightbox の CSS（[hidden] 併記込み）は _lightbox_css.html にあり、app.html と全 landing-*.html が include する", () => {
+    const css = src("templates/_lightbox_css.html");
+    expect(css).toMatch(/\.lightbox-overlay\[hidden\]\s*\{\s*display:\s*none;?\s*\}/);
+    for (const f of ["templates/app.html", ...landingFiles]) {
+      expect(src(f), f).toContain('{% include "_lightbox_css.html" %}');
+    }
+  });
+
+  it("index.html は app-gallery.js を defer で読む", () => {
+    expect(indexHtml).toContain('<script defer src="/js/app-gallery.js"></script>');
+  });
+
+  it("_gallery_js.html は overlay markup と lightbox-core.js → app-gallery.js（defer・この順）を持つ", () => {
+    const js = src("templates/_gallery_js.html");
+    expect(js).toContain('class="lightbox-overlay" hidden');
+    const core = js.indexOf('<script defer src="/js/lightbox-core.js"></script>');
+    const gal = js.indexOf('<script defer src="/js/app-gallery.js"></script>');
+    expect(core).toBeGreaterThan(-1);
+    expect(gal).toBeGreaterThan(core);
+  });
+
+  it("app.html と全 landing-*.html は _gallery_js.html を </body> 直前・.app-detail の外で1回だけ include する", () => {
+    for (const f of ["templates/app.html", ...landingFiles]) {
+      const code = src(f);
+      const inc = '{% include "_gallery_js.html" %}';
+      expect(code.split(inc).length - 1, f).toBe(1);
+      expect(code.indexOf(inc), f).toBeGreaterThan(code.lastIndexOf("</main>"));
+      expect(code.indexOf(inc), f).toBeLessThan(code.lastIndexOf("</body>"));
+    }
+    // ポップアップ側（index.html）は自前の島を持つので二重に読まない。
+    expect(indexHtml).not.toContain("_gallery_js.html");
+  });
+
+  it("og:image は images の先頭（app.images[0]）を使い、無ければ footer-bg.webp にする", () => {
+    expect(appHtml).toContain("{% if app.images and app.images | length > 0 %}");
+    expect(appHtml).toContain("{% set first_img = app.images[0] %}");
+    expect(appHtml).toContain('config.base_url ~ "/images/footer-bg.webp"');
+  });
+});

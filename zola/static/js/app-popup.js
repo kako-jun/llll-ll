@@ -125,7 +125,8 @@ if (typeof module !== "undefined" && module.exports) {
   function hideOverlay() {
     if (!isOpen) return;
     overlay.hidden = true;
-    document.body.classList.remove("modal-open");
+    // 拡大表示（.lightbox-overlay）が開いたままなら背景スクロール抑止は残す（popstate で閉じた場合・#96）。
+    if (!document.querySelector(".lightbox-overlay:not([hidden])")) document.body.classList.remove("modal-open");
     hideLandingButton();
     modalBody.innerHTML = "";
     isOpen = false;
@@ -223,6 +224,8 @@ if (typeof module !== "undefined" && module.exports) {
     hideLandingButton();
     modalBody.innerHTML = "";
     modalBody.appendChild(document.importNode(detail, true));
+    // ギャラリー・動画の挙動を注入断片に結び直す（#96）。
+    if (window.llllGallery) window.llllGallery.init(modalBody);
     updateLandingButton(doc, href);
     placeLandingInLinks();
     return true;
@@ -341,8 +344,20 @@ if (typeof module !== "undefined" && module.exports) {
   });
 
   // キーボード: Esc で閉じる、Tab で focus trap（モーダル内でループ）。
+  // 拡大表示（.lightbox-overlay）が開いていたかは capture フェーズで先に記録する（#96）。
+  // lightbox-core.js のリスナーが先に走って閉じても、このキー入力ではポップアップを閉じない（登録順に依存しない）。
+  let lightboxOpenAtKeydown = false;
+  document.addEventListener(
+    "keydown",
+    () => {
+      lightboxOpenAtKeydown = !!document.querySelector(".lightbox-overlay:not([hidden])");
+    },
+    true
+  );
   document.addEventListener("keydown", (e) => {
     if (!isOpen) return;
+    // ポップアップの上に拡大表示が開いている間は、Esc / Tab は拡大表示側に任せる（#96）。
+    if (lightboxOpenAtKeydown) return;
     if (e.key === "Escape") {
       closePopup();
       return;

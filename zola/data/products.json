@@ -57,7 +57,12 @@
       "Story",
       "Game"
     ],
-    "images": [],
+    "images": [
+      "/images/theo-hayami/pc-top.webp",
+      "/images/theo-hayami/sp-top.webp",
+      "/images/theo-hayami/feature-a.webp",
+      "/images/theo-hayami/feature-b.webp"
+    ],
     "demoUrl": "https://theo-hayami.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/theo-hayami",
     "createdAt": "2026-07-10",
@@ -910,7 +915,12 @@
       "OSS",
       "Web"
     ],
-    "images": [],
+    "images": [
+      "/images/nostalgic/pc-top.webp",
+      "/images/nostalgic/sp-top.webp",
+      "/images/nostalgic/feature-a.webp",
+      "/images/nostalgic/feature-b.webp"
+    ],
     "demoUrl": "https://nostalgic.llll-ll.com/",
     "repositoryUrl": "https://github.com/kako-jun/nostalgic",
     "createdAt": "2025-06-30",

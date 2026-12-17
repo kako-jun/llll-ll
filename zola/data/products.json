@@ -913,7 +913,12 @@
       "OSS",
       "Web"
     ],
-    "images": [],
+    "images": [
+      "/images/tail-match/pc-top.webp",
+      "/images/tail-match/sp-top.webp",
+      "/images/tail-match/feature-a.webp",
+      "/images/tail-match/feature-b.webp"
+    ],
     "demoUrl": "https://tail-match.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/tail-match",
     "createdAt": "2025-06-27",

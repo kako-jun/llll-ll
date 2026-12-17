@@ -484,6 +484,17 @@ describe("products.json images / videos (#96)", () => {
     expect(missing).toEqual([]);
   });
 
+  it("theo-hayami は自前のスクリーンショット4枚を images に持つ", () => {
+    const theoHayami = products.find((p) => p.id === "theo-hayami");
+    expect(theoHayami).toBeTruthy();
+    expect(theoHayami.images).toEqual([
+      "/images/theo-hayami/pc-top.webp",
+      "/images/theo-hayami/sp-top.webp",
+      "/images/theo-hayami/feature-a.webp",
+      "/images/theo-hayami/feature-b.webp",
+    ]);
+  });
+
   it("videos は未設定か文字列配列で、長さは2以下", () => {
     const bad = withVideos.filter((p) => !Array.isArray(p.videos) || p.videos.some((s) => typeof s !== "string") || p.videos.length > 2);
     expect(bad.map((p) => p.id)).toEqual([]);

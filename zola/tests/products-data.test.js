@@ -365,6 +365,16 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("hanoba は自前の4枚（撮影用の架空データ）を持つ", () => {
+    const hanoba = products.find((p) => p.id === "hanoba");
+    expect(hanoba.images).toEqual([
+      "/images/hanoba/pc-top.webp",
+      "/images/hanoba/sp-top.webp",
+      "/images/hanoba/feature-a.webp",
+      "/images/hanoba/feature-b.webp",
+    ]);
+  });
+
   it("sid-note は ja 専用テンプレを持ちながらも images / articles / videos の素材を保持する", () => {
     const sidNote = products.find((p) => p.id === "sid-note");
     expect(sidNote).toBeTruthy();

@@ -392,7 +392,7 @@ describe("app-popup landing button (jsdom)", () => {
         <div class="modal" role="dialog" aria-modal="true" tabindex="-1">
           <button type="button" class="modal-close">×</button>
           <div class="modal-body"></div>
-          <a class="modal-landing" hidden>ランディングページへ</a>
+          <a class="modal-landing" hidden>more</a>
         </div>
       </div>
       ${cards}`;

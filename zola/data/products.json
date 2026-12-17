@@ -503,7 +503,12 @@
       "OSS",
       "Web"
     ],
-    "images": [],
+    "images": [
+      "/images/mypace/pc-top.webp",
+      "/images/mypace/sp-top.webp",
+      "/images/mypace/feature-a.webp",
+      "/images/mypace/feature-b.webp"
+    ],
     "demoUrl": "https://mypace.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/mypace",
     "createdAt": "2025-12-06",

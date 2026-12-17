@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 // lightbox-core.js の close()（#96）。ポップアップ（.modal-overlay）の上に拡大表示を重ねたとき、
 // 拡大表示を閉じても下のポップアップの背景スクロール抑止（body.modal-open）を落とさない。
@@ -150,5 +152,39 @@ describe("ポップアップ上の拡大表示で Esc", () => {
     expect(document.activeElement).toBe(close);
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
     expect(document.activeElement).toBe(document.querySelector(".lightbox"));
+  });
+});
+
+describe("popstate でポップアップが閉じても拡大表示が開いていれば modal-open を残す（#96）", () => {
+  it("hideOverlay は .lightbox-overlay が開いている間は modal-open を外さない", () => {
+    const code = readFileSync(join(process.cwd(), "zola/static/js/app-popup.js"), "utf8");
+    const i = code.indexOf("function hideOverlay()");
+    const body = code.slice(i, code.indexOf("restoreFocus();", i));
+    expect(body).toMatch(/if \(!document\.querySelector\("\.lightbox-overlay:not\(\[hidden\]\)"\)\) document\.body\.classList\.remove\("modal-open"\)/);
+  });
+
+  it("実動作: 拡大表示を開いたまま popstate で /（一覧）へ戻すと、ポップアップは閉じるが modal-open は残る", async () => {
+    const FRAGMENT = `<main class="app-detail"><div class="gallery" data-gallery><img class="gallery-img" src="/images/a/1.webp" alt="a (1/1)" /></div></main>`;
+    document.body.className = "";
+    document.body.innerHTML = `
+      <a class="card-title-link" href="/apps/a/">a</a>
+      <div class="modal-overlay" hidden><div class="modal" tabindex="-1"><button class="modal-close">x</button><div class="modal-body"></div><a class="modal-landing" hidden></a></div></div>
+      <div class="lightbox-overlay" hidden><div class="lightbox" tabindex="-1"><button class="lightbox-close">x</button><img class="lightbox-img" src="" alt="" /></div></div>`;
+    window.fetch = vi.fn(() => Promise.resolve({ ok: true, text: () => Promise.resolve(FRAGMENT) }));
+    vi.resetModules();
+    delete window.llllLightbox;
+    delete window.llllGallery;
+    await import("../static/js/app-popup.js");
+    await import("../static/js/lightbox-core.js");
+    await import("../static/js/app-gallery.js");
+    document.querySelector(".card-title-link").click();
+    await new Promise((r) => setTimeout(r, 20));
+    document.querySelector(".modal-body .gallery-img").click();
+    expect(document.querySelector(".lightbox-overlay").hidden).toBe(false);
+    window.history.replaceState({}, "", "/");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(document.querySelector(".modal-overlay").hidden).toBe(true);
+    expect(document.querySelector(".lightbox-overlay").hidden).toBe(false);
+    expect(document.body.classList.contains("modal-open")).toBe(true);
   });
 });

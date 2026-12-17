@@ -125,7 +125,8 @@ if (typeof module !== "undefined" && module.exports) {
   function hideOverlay() {
     if (!isOpen) return;
     overlay.hidden = true;
-    document.body.classList.remove("modal-open");
+    // 拡大表示（.lightbox-overlay）が開いたままなら背景スクロール抑止は残す（popstate で閉じた場合・#96）。
+    if (!document.querySelector(".lightbox-overlay:not([hidden])")) document.body.classList.remove("modal-open");
     hideLandingButton();
     modalBody.innerHTML = "";
     isOpen = false;

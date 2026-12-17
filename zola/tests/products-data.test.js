@@ -272,9 +272,12 @@ describe("products.json landing (#78)", () => {
     expect(diffx).toBeTruthy();
     expect(hasJaLanding(diffx)).toBe(true);
     expect(diffx.demoUrl).toBeUndefined();
-    // ヒーロー画像は1件だけ残る。
-    expect(diffx.images).toHaveLength(1);
-    expect(isNonEmptyString(diffx.images[0])).toBe(true);
+    // 自前のスクショ3枚（外部直リンクは残さない）。
+    expect(diffx.images).toEqual([
+      "/images/diffx/pc-top.webp",
+      "/images/diffx/feature-a.webp",
+      "/images/diffx/feature-b.webp",
+    ]);
     // 外部記事リンクは Dev.to / Zenn の2件で、各々に URL がある。
     expect(diffx.articles).toHaveLength(2);
     expect(diffx.articles.map((a) => a.label)).toEqual(["Dev.to", "Zenn"]);
@@ -345,6 +348,16 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("mypace は自前の4枚（うち feature-a はアニメ WebP）を持つ", () => {
+    const mypace = products.find((p) => p.id === "mypace");
+    expect(mypace.images).toEqual([
+      "/images/mypace/pc-top.webp",
+      "/images/mypace/sp-top.webp",
+      "/images/mypace/feature-a.webp",
+      "/images/mypace/feature-b.webp",
+    ]);
+  });
+
   it("avel は自前の4枚の静止画を持つ", () => {
     const avel = products.find((p) => p.id === "avel");
     expect(avel.images).toEqual([
@@ -362,6 +375,27 @@ describe("products.json landing (#78)", () => {
       "/images/sasso/sp-top.webp",
       "/images/sasso/feature-a.webp",
       "/images/sasso/feature-b.webp",
+    ]);
+  });
+
+  it("hanoba は自前の4枚（撮影用の架空データ）を持つ", () => {
+    const hanoba = products.find((p) => p.id === "hanoba");
+    expect(hanoba.images).toEqual([
+      "/images/hanoba/pc-top.webp",
+      "/images/hanoba/sp-top.webp",
+      "/images/hanoba/feature-a.webp",
+      "/images/hanoba/feature-b.webp",
+    ]);
+  });
+
+  it("hacker-noroshi は自前の4枚のスクショ（pc-top → sp-top → feature-a → feature-b）を持つ", () => {
+    const hn = products.find((p) => p.id === "hacker-noroshi");
+    expect(hn).toBeTruthy();
+    expect(hn.images).toEqual([
+      "/images/hacker-noroshi/pc-top.webp",
+      "/images/hacker-noroshi/sp-top.webp",
+      "/images/hacker-noroshi/feature-a.webp",
+      "/images/hacker-noroshi/feature-b.webp",
     ]);
   });
 
@@ -385,6 +419,17 @@ describe("products.json landing (#78)", () => {
     expect(sidNote.videos).toEqual([
       "https://youtu.be/bE_fR3AcX78",
       "https://youtu.be/MatsIe3Pgoc",
+    ]);
+  });
+
+  it("anomaly2-corona-road は自前のスクショ4枚（pc-top → sp-top → feature-a → feature-b）を持つ", () => {
+    const a = products.find((p) => p.id === "anomaly2-corona-road");
+    expect(a).toBeTruthy();
+    expect(a.images).toEqual([
+      "/images/anomaly2-corona-road/pc-top.webp",
+      "/images/anomaly2-corona-road/sp-top.webp",
+      "/images/anomaly2-corona-road/feature-a.webp",
+      "/images/anomaly2-corona-road/feature-b.webp",
     ]);
   });
 
@@ -495,5 +540,16 @@ describe("products.json images / videos (#96)", () => {
       for (const v of p.videos) if (parseVideo(v) === null) bad.push(`${p.id}: ${v}`);
     }
     expect(bad).toEqual([]);
+  });
+
+  it("ear-sky は自前の4枚（PC・スマホ・アニメ字幕・投稿フォーム）を images に持つ", () => {
+    const earSky = products.find((p) => p.id === "ear-sky");
+    expect(earSky).toBeTruthy();
+    expect(earSky.images).toEqual([
+      "/images/ear-sky/pc-top.webp",
+      "/images/ear-sky/sp-top.webp",
+      "/images/ear-sky/feature-a.webp",
+      "/images/ear-sky/feature-b.webp",
+    ]);
   });
 });

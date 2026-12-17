@@ -215,7 +215,12 @@
       "OSS",
       "Theme"
     ],
-    "images": [],
+    "images": [
+      "/images/avel/pc-top.webp",
+      "/images/avel/sp-top.webp",
+      "/images/avel/feature-a.webp",
+      "/images/avel/feature-b.webp"
+    ],
     "demoUrl": "https://avel.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/avel",
     "createdAt": "2026-06-11",

@@ -388,6 +388,17 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("anomaly2-corona-road は自前のスクショ4枚（pc-top → sp-top → feature-a → feature-b）を持つ", () => {
+    const a = products.find((p) => p.id === "anomaly2-corona-road");
+    expect(a).toBeTruthy();
+    expect(a.images).toEqual([
+      "/images/anomaly2-corona-road/pc-top.webp",
+      "/images/anomaly2-corona-road/sp-top.webp",
+      "/images/anomaly2-corona-road/feature-a.webp",
+      "/images/anomaly2-corona-road/feature-b.webp",
+    ]);
+  });
+
   it("sync-stone は ja 専用テンプレを持ちながらも articles の素材を保持し、images は空で demoUrl は持たない", () => {
     const syncStone = products.find((p) => p.id === "sync-stone");
     expect(syncStone).toBeTruthy();

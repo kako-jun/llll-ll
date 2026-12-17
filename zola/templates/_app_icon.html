@@ -1,0 +1,3 @@
+{# _app_icon.html — アプリ名(h1)の左に固定するアイコン（Issue #96）。<div class="app-head"> の中で h1 の直前に置く。
+   ギャラリー・動画の有無に関わらず常に名前の左（一覧カードの .card-thumb と同じ 48px・cover）。アイコンが無いアプリは何も出さない。呼び出し側が app を持つこと。 #}
+{% if app.icon %}<img class="app-icon" src="{{ app.icon | safe }}" alt="" width="48" height="48" loading="lazy" />{% endif %}

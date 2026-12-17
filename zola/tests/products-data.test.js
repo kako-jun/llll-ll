@@ -304,6 +304,17 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("3min は自前スクショ4枚を images に持つ", () => {
+    const threeMin = products.find((p) => p.id === "3min");
+    expect(threeMin).toBeTruthy();
+    expect(threeMin.images).toEqual([
+      "/images/3min/pc-top.webp",
+      "/images/3min/sp-top.webp",
+      "/images/3min/feature-a.webp",
+      "/images/3min/feature-b.webp",
+    ]);
+  });
+
   it("osaka-kenpo は自前の4枚を持つ", () => {
     const ok = products.find((p) => p.id === "osaka-kenpo");
     expect(ok.images).toEqual([

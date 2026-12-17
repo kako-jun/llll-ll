@@ -749,7 +749,9 @@
       "CLI"
     ],
     "images": [
-      "https://raw.githubusercontent.com/kako-jun/riscfetch/main/assets/screenshot.webp"
+      "/images/riscfetch/pc-top.webp",
+      "/images/riscfetch/feature-a.webp",
+      "/images/riscfetch/feature-b.webp"
     ],
     "repositoryUrl": "https://github.com/kako-jun/riscfetch",
     "createdAt": "2025-11-19",

@@ -78,13 +78,36 @@ zola/
 
 `data/products.json` の `images` / `videos` は、ポップアップと詳細ページ（`/apps/{id}/`・ja の `landing-*.html` も同じ部品）に出る。描画は `templates/_app_gallery.html`（見た目は `_gallery_css.html`）、挙動は `static/js/app-gallery.js`。
 
-- **見た目**: アイコンは小さく別扱い。画像が1枚以上あれば「大きな1枚（メイン）＋サムネ列」（1枚だけならサムネ列なし）。メインのクリックで共有ライトボックス（`lightbox-core.js`）に拡大し、閉じるとポップアップに戻る。JS が無くても画像は縦に並んで見える。ja の landing 単体ページも `_gallery_js.html`（拡大の器＋`lightbox-core.js`→`app-gallery.js`）を `</body>` 前で include するので、サムネ・拡大・動画ファサードが効く（拡大の CSS は `_lightbox_css.html`）。画像0枚・動画なしのアプリは従来と同じ表示。
+- **見た目**: アイコンはアプリ名（h1）の左に固定（一覧カードの `.card-thumb` と同じ 48px・cover。`_app_icon.html`＋`.app-head`）で、ギャラリー・動画は名前の下。画像が1枚以上あれば「大きな1枚（メイン）＋サムネ列」（1枚だけならサムネ列なし）。メインのクリックで共有ライトボックス（`lightbox-core.js`）に拡大し、閉じるとポップアップに戻る。JS が無くても画像は縦に並んで見える。ja の landing 単体ページも `_gallery_js.html`（拡大の器＋`lightbox-core.js`→`app-gallery.js`）を `</body>` 前で include するので、サムネ・拡大・動画ファサードが効く（拡大の CSS は `_lightbox_css.html`）。画像0枚・動画なしのアプリは従来と同じ表示。
 - **`images`**: 先頭が og:image を兼ねる（Web は PC 版トップ、CLI はメイン画面）。枚数の目安は Web 4・CLI 3。2枚目以降は lazy 読み込み。
 - **サムネ規約**: ローカル `/images/<id>/foo.webp` のサムネは `/images/<id>/foo-thumb.webp`（`thumbUrl`）。外部 URL はサムネ無しでメイン画像で代替する。**ローカル画像は必ず `-thumb.webp` を用意する**（`products-data` のテストで必須）。無い場合も描画エラーにはならずメインで代替するが、サムネ列でフル解像度を読んでしまう。専用サムネが無い2枚目以降の画像（外部 URL・GIF/PNG/JPG）は、サムネ列に画像を出さず番号ボタンだけ出し、選んだときに初めて読み込む。1枚目は専用サムネが無くても lazy で読む。
 - **画像の予算**（小さい容量ですぐ表示するため）: メイン webp は幅1200px以内・目標100KB以下、サムネは幅320px以内・目標15KB以下、1アプリの静止画合計は約500KB以内。画像は `static/images/<id>/` に webp で置く。生成例: `magick in.png -resize 1200x -quality 80 foo.webp && magick in.png -resize 320x -quality 75 foo-thumb.webp`（cwebp でも可）。
 - **アニメ画像**: 紹介動画でない「画面の動き」は、アニメ画像を売りの画面の枠の中身として `images` に入れる（枠は増やさない）。推奨はアニメ WebP、目標は幅640px以内・5秒以内・約10fps・300KB以下。GIF も使えるが予算のため WebP を優先。サムネは静止画の `-thumb.webp`（アニメにしない）。変換例: `ffmpeg -i in.mp4 -vf "fps=10,scale=640:-1" -loop 0 -quality 70 foo.webp`。
 - **`videos`**（最大2件）: YouTube（`youtu.be/…` / `youtube.com/watch?v=…`）は枠だけ出し、押すと youtube-nocookie の iframe に差し替える（押すまで外部通信なし）。`.mp4` / `.webm` は `<video controls preload="none">`。動画 URL は `https://` かサイト内の `/…` パスだけ（`http://` と `//host` は無視）。それ以外の URL は無視する。メイン下に別枠で並べる方式（サムネ列に混ぜないほうが、静止画と動画の操作が混ざらず単純）。
 - 拡大表示中は Esc / 背景クリックで拡大だけが閉じる（ポップアップは残る）。
+
+## アプリの QR コード（#102）
+
+アプリ紹介のポップアップとランディングに、そのアプリを開く URL（`demoUrl`）の QR を出す。共通部品は `templates/_app_qr.html`（`_app_gallery.html` と同じ方式で、`app.html` と全 `landing-<id>.<lang>.html` の `.app-detail` が include する。ポップアップは `.app-detail` を取り込むので自動で出る）。
+
+- **出す規則（データ駆動）**: `demoUrl` が `https://` で、ホストが `*.llll-ll.com` のアプリだけ。`demoUrl` が無い（CLI・ライブラリ）や外部ホスト（jiwa=crates.io 等）には何も出ない。products.json にフラグは持たない。生成スクリプトとテンプレは同じ規則（`isQrTarget`）。
+- **画像**: `static/images/qr/<id>.png`（黒 on 透明の PNG）。フッターの `.share-qr`（#36）と同じく CSS `mask` にして背景色で塗る。同名で上書きすれば差し替わる（自作のアイコン入り QR ができたら、黒 on 透明に直して同名で置く）。
+- **色**: 部品は `var(--app-qr-color, currentColor)` で塗る。ポップアップ（`index.html`）と `app.html` は `var(--border)`（ダーク明緑／ライト濃緑）。各ランディングは自分の `.app-detail .app-qr { --app-qr-color: … }` で渡す（既定はそのランディングの `.app-links a` と同じアクセント色＝背景との対比が確認済みの色）。
+- **スマホ幅でも隠さない**（別の人のスマホで読み取るため）。サイズは 112px 固定・`max-width: 100%`。注: 反転 QR（明 on 暗）は zbar 系で読めない端末がある（フッター QR と同じ制約。ダークは新しめ端末向け、ライトは全端末可）。
+- **a11y**: mask は画像でないので `role="img"` ＋ `aria-label`（`config.toml` の `qr_aria` ＋ URL）。
+
+### 作る・差し替える
+
+`node scripts/gen-app-qr.mjs`（`zola/` で。依存は devDependencies の `qrcode`・`sharp`）:
+
+| 操作 | コマンド |
+|---|---|
+| 対象一覧と画像の有無 | `--list` |
+| 画像が無い対象を生成 | （引数なし） |
+| 指定アプリを生成（上書き） | `<id> ...` |
+| 既存 QR（黒 on 白・白 on 透明）を mask 用に変換して置く | `convert <id> <src>` |
+
+生成は 3min の QR 機能（react-qrcode-logo）に合わせた見た目: ecLevel H・丸ドット・丸角の finder・中央にアプリのアイコン（`icon` を単色化。写真風で単色化できないアイコンはロゴ無し）。既存の QR がある（アプリ側のリポで作った中央アイコン入り）アプリは、生成せず `convert` で流用する。どれを流用・生成したかは Issue #102 の結果コメントを参照。テスト（`tests/app-qr.test.js`）が全対象の画像の実在と、画像をデコードして `demoUrl` と一致することを固定する。
 
 ## Privacy と About（#76）
 

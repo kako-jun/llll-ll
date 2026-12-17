@@ -161,13 +161,13 @@
 
     /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
     .app-detail { border-top: 1px solid rgba(184,147,79,.35); padding: 40px 0 8px; }
-    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
     .app-detail h1 { font-size: 1.15rem; font-weight: 400; margin: 8px 0; line-height: 1.7; letter-spacing: 0.04em; }
     .app-detail .app-desc { color: var(--st-dim); margin: 0 0 10px; white-space: pre-wrap; }
     .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
     .app-detail .app-tag { font-size: 0.8rem; color: var(--st-faint); }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
     .app-detail .app-links a { color: var(--st-gold-bright); }
+    .app-detail .app-qr { --app-qr-color: var(--st-gold-bright); }
     .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--st-faint); display: flex; gap: 1.2em; flex-wrap: wrap; }
     .st-foot { color: var(--st-faint); font-size: 0.85rem; letter-spacing: 0.14em; text-align: center; padding: 18px 0 48px; margin: 0; }
 
@@ -211,8 +211,8 @@
 
     {% if app %}
     <main class="app-detail">
+      <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
       {% include "_app_gallery.html" %}
-      <h1>{{ og_title }}</h1>
       {% if app_desc %}
       <p class="app-desc">{{ app_desc }}</p>
       {% endif %}
@@ -225,6 +225,7 @@
       <div class="app-links">
         {% set with_articles = true %}{% include "_app_links.html" %}
       </div>
+      {% include "_app_qr.html" %}
       <div class="app-meta">
         {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
         {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}

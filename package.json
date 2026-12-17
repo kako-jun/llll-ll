@@ -10,8 +10,11 @@
     "zola:sync-comments": "cd zola && node scripts/sync-nostalgic-bbs.mjs"
   },
   "devDependencies": {
+    "@undecaf/zbar-wasm": "^0.11.0",
     "@vitest/coverage-v8": "^4.1.6",
     "jsdom": "^29.1.1",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
     "vitest": "^4.1.6"
   }
 }

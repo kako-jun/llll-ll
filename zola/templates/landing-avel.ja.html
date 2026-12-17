@@ -106,13 +106,13 @@
 
     /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
     .app-detail { border-top: 1px solid var(--av-line); padding: 40px 0 8px; }
-    .app-detail .hero img { max-width: 150px; max-height: 150px; object-fit: contain; }
     .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
     .app-detail .app-desc { color: var(--av-muted); margin: 0 0 10px; white-space: pre-wrap; }
     .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
     .app-detail .app-tag { font-size: 0.8rem; color: var(--av-muted); }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
     .app-detail .app-links a { color: var(--av-link); }
+    .app-detail .app-qr { --app-qr-color: var(--av-link); }
     .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--av-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
     .av-foot { color: var(--av-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
     {% include "_lightbox_css.html" %}
@@ -155,8 +155,8 @@
 
     {% if app %}
     <main class="app-detail">
+      <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
       {% include "_app_gallery.html" %}
-      <h1>{{ og_title }}</h1>
       {% if app_desc %}
       <p class="app-desc">{{ app_desc }}</p>
       {% endif %}
@@ -169,6 +169,7 @@
       <div class="app-links">
         {% set with_articles = true %}{% include "_app_links.html" %}
       </div>
+      {% include "_app_qr.html" %}
       <div class="app-meta">
         {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
         {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}

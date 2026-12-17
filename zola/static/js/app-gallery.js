@@ -111,25 +111,42 @@ if (typeof module !== "undefined" && module.exports) {
       btn.className = "gallery-thumb";
       btn.setAttribute("aria-label", img.alt);
       btn.setAttribute("aria-current", i === 0 ? "true" : "false");
-      const t = document.createElement("img");
       const full = img.getAttribute("src");
-      t.alt = "";
-      t.decoding = "async";
-      // サムネが無い（404）／外部URLのときはメイン画像で代替する（描画エラーにしない）。
-      t.addEventListener("error", () => {
-        if (t.getAttribute("src") !== full) {
-          t.loading = "lazy";
-          t.src = full;
-        }
-      });
-      t.src = thumbUrl(full);
-      btn.appendChild(t);
+      // 専用サムネが無い（外部URL・gif/png/jpg 等で thumbUrl が元と同じ）2枚目以降は、サムネ用に元画像を読むことになる。
+      // 重い画像を開いた瞬間に全部読まないよう、選ばれるまで src を設定せず番号だけ出す（#96）。
+      if (i > 0 && thumbUrl(full) === full) {
+        btn.textContent = String(i + 1);
+        btn.setAttribute("data-thumb-pending", full);
+      } else {
+        btn.appendChild(makeThumb(full));
+      }
       btn.addEventListener("click", () => select(i));
       li.appendChild(btn);
       list.appendChild(li);
       return btn;
     });
+    function makeThumb(full) {
+      const t = document.createElement("img");
+      t.alt = "";
+      t.decoding = "async";
+      // サムネが無い（404）ときはメイン画像で代替する（描画エラーにしない）。
+      t.addEventListener("error", () => {
+        if (t.getAttribute("src") !== full) {
+          t.setAttribute("loading", "lazy");
+          t.src = full;
+        }
+      });
+      if (thumbUrl(full) === full) t.setAttribute("loading", "lazy");
+      t.src = thumbUrl(full);
+      return t;
+    }
     function select(n) {
+      const pending = buttons[n].getAttribute("data-thumb-pending");
+      if (pending) {
+        buttons[n].removeAttribute("data-thumb-pending");
+        buttons[n].textContent = "";
+        buttons[n].appendChild(makeThumb(pending));
+      }
       imgs.forEach((img, i) => {
         img.hidden = i !== n;
         buttons[i].setAttribute("aria-current", i === n ? "true" : "false");

@@ -236,3 +236,36 @@ describe("動画: 対応形式だけ埋め込みに置き換える", () => {
     expect(document.querySelector(".gallery-video-box")).toBeNull();
   });
 });
+
+describe("ギャラリー: 専用サムネが無い画像は選ばれるまで読まない（#96）", () => {
+  it("先頭は lazy 付きで即読み込み、2枚目以降の gif・外部URL はサムネの src を設定せず番号だけ出す", async () => {
+    await setup(
+      galleryHtml(["/images/a/1.gif", "/images/a/2.gif", "https://example.com/3.png", "/images/a/4.webp"]) + OVERLAY,
+    );
+    const ts = thumbs();
+    // 先頭（メイン）は従来どおり読む。専用サムネが無いので lazy。
+    const first = ts[0].querySelector("img");
+    expect(first.getAttribute("src")).toBe("/images/a/1.gif");
+    expect(first.getAttribute("loading")).toBe("lazy");
+    // 2・3枚目: img が無く、番号のみ。元画像を即時に読まない。
+    expect(ts[1].querySelector("img")).toBeNull();
+    expect(ts[1].textContent).toBe("2");
+    expect(ts[2].querySelector("img")).toBeNull();
+    expect(ts[2].textContent).toBe("3");
+    // 4枚目は専用サムネ（-thumb.webp）を普通に読む。
+    expect(ts[3].querySelector("img").getAttribute("src")).toBe("/images/a/4-thumb.webp");
+    // 非選択のメインは hidden（lazy で読まれない）。
+    expect(mains().map((m) => m.hidden)).toEqual([false, true, true, true]);
+  });
+
+  it("選択した時に初めてサムネ img が作られ、lazy・decoding=async になる", async () => {
+    await setup(galleryHtml(["/images/a/1.gif", "/images/a/2.gif"]) + OVERLAY);
+    thumbs()[1].click();
+    const t = thumbs()[1].querySelector("img");
+    expect(t).not.toBeNull();
+    expect(t.getAttribute("src")).toBe("/images/a/2.gif");
+    expect(t.getAttribute("loading")).toBe("lazy");
+    expect(t.decoding).toBe("async");
+    expect(thumbs()[1].hasAttribute("data-thumb-pending")).toBe(false);
+  });
+});

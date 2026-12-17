@@ -82,7 +82,16 @@ zola/
 - **ポリシーは実装の事実だけを書く。** 次を足す・変えるときは4言語の本文と最終更新日を直す。
   - 外部への通信: Cloudflare（配信と Web Analytics。Analytics はリポ内に無く、本番の配信時に差し込まれる）/ Nostalgic（訪問カウンタ・掲示板・記事コメント画像）/ Google Fonts（Nostalgic の掲示板コンポーネントが読み込む）/ Nostr relay（`mypace_relays`）/ YouTube（`youtube` ショートコード）/ アプリ画像（GitHub と Google。`data/products.json` の `images`）
   - ブラウザ保存: `localStorage` の `llll-ll` 1 つだけ（JSON `{theme, lang}`・読み書きは `static/js/prefs.js`。旧キーの移行はしない・#82）
-- 広告は未掲載。本文には Cookie の開示とオプトアウトの案内だけを置く（広告コード・`ads.txt` は未設置）。広告やアフィリエイトリンクを入れるときは表示を見直す。
+- 広告は未掲載。本文には Cookie の開示とオプトアウトの案内だけを置く。広告やアフィリエイトリンクを入れるときは表示を見直す。
+
+## AdSense のサイト確認（#76）
+
+- AdSense の「サイト」に `llll-ll.com` を登録する。[サイト確認の公式手順](https://support.google.com/adsense/answer/12169212?hl=ja)
+- 実際のパブリッシャー ID が分かったら、AdSense の画面で案内される [ads.txt スニペット](https://support.google.com/adsense/answer/12171612?hl=ja) を `static/ads.txt` に保存する。これが公開 ID の正本で、通常の Zola ビルドで `/ads.txt` に配信される。
+- `templates/index.html` はこのファイル内の Google の直接販売者レコードから ID を取得し、4言語のホームページの `<head>` に所有権確認用 `google-adsense-account` メタタグを出す。実際のレコードが用意されるまではファイル・タグともに配信されない。
+- 本番反映後に `https://llll-ll.com/ads.txt` とホームページの HTML を確認し、AdSense のサイト審査の状況を確認する。
+- 広告掲載を始める段階で、掲載ページと広告配置を決めて広告コードを追加し、[Google の同意管理要件](https://support.google.com/adsense/answer/13554116?hl=ja)への対応を確認する。
+- `*.llll-ll.com` の個々のアプリ（現在 `products.json` に掲載している17サブドメイン）は別リポジトリ・別デプロイである。AdSense のサイト管理上は `llll-ll.com` でまとめて管理し、実際の広告コード・各アプリの開示は掲載対象のサービス側で整備する。[サブドメインの管理について](https://support.google.com/adsense/answer/12170421?hl=ja)
 
 ## visits 訪問カウンタ（#8）
 

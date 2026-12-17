@@ -12,6 +12,18 @@
 <html lang="{{ lang }}">
 <head>
   <meta charset="utf-8" />
+  {# AdSense の所有権確認（#76）。実際の公開 ID は static/ads.txt を正本とする。#}
+  {% set ads_txt = load_data(path="static/ads.txt", format="plain", required=false) %}
+  {% if ads_txt %}
+    {% for line in ads_txt | split(pat="\n") %}
+      {% set record = line | trim %}
+      {% set publisher_id = record | regex_replace(pattern="^google[.]com[[:blank:]]*,[[:blank:]]*(pub-[0-9]{16})[[:blank:]]*,[[:blank:]]*DIRECT[[:blank:]]*,[[:blank:]]*f08c47fec0942fa0$", rep="$1") %}
+      {% if publisher_id != record %}
+        <meta name="google-adsense-account" content="ca-{{ publisher_id }}" />
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
   <script>
     // 言語自動転送（#41）: 英語ルート(/) でのみ発火。QR の着地点をユーザー言語へ送る。
     // 保存言語(localStorage 'llll-ll' の JSON.lang)を優先し、未設定/未対応値のときだけ navigator.language で判定して保存する。

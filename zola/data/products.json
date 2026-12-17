@@ -634,7 +634,12 @@
       "OSS",
       "Web"
     ],
-    "images": [],
+    "images": [
+      "/images/agasteer/pc-top.webp",
+      "/images/agasteer/sp-top.webp",
+      "/images/agasteer/feature-a.webp",
+      "/images/agasteer/feature-b.webp"
+    ],
     "demoUrl": "https://agasteer.llll-ll.com/",
     "repositoryUrl": "https://github.com/kako-jun/agasteer",
     "createdAt": "2025-11-20",

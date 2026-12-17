@@ -166,6 +166,7 @@
     .app-detail .app-tag { font-size: .8rem; color: var(--ss-muted); }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
     .app-detail .app-links a { color: var(--ss-thread); }
+    .app-detail .app-qr { --app-qr-color: var(--ss-thread); }
     .app-detail .app-meta { margin-top: 10px; font-size: .8rem; color: var(--ss-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
     .ss-foot { color: var(--ss-faint); font-size: .85rem; text-align: center; padding: 18px 0 44px; margin: 0; letter-spacing: .14em; }
     {% include "_lightbox_css.html" %}
@@ -233,6 +234,7 @@ tags: [...]
       <div class="app-links">
         {% set with_articles = true %}{% include "_app_links.html" %}
       </div>
+      {% include "_app_qr.html" %}
       <div class="app-meta">
         {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
         {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}

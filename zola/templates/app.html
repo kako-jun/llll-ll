@@ -182,6 +182,7 @@
       font-weight: bold; background: var(--border); color: var(--bg); border: 1px solid var(--border); padding: 2px 12px;
     }
     .app-detail .app-links .app-open:hover { text-decoration: none; opacity: 0.9; }
+    .app-detail .app-qr { --app-qr-color: var(--border); }
     .app-detail .app-meta {
       color: var(--text-muted);
       font-size: var(--fs-sm);
@@ -279,6 +280,8 @@
           <div class="app-links">
             {% set with_articles = true %}{% include "_app_links.html" %}
           </div>
+
+          {% include "_app_qr.html" %}
 
           <div class="app-meta">
             {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}

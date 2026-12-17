@@ -892,6 +892,8 @@
       font-size: var(--fs-sm); border: 1px solid var(--border-muted); color: var(--text-muted); padding: 1px 7px;
     }
     .modal-body .app-detail .app-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    /* QR（#102）: ポップアップ内は緑（フッター .share-qr と同じ var(--border)＝ダーク明緑／ライト濃緑）。骨格は _app_qr.html。 */
+    .modal-body .app-detail .app-qr { --app-qr-color: var(--border); }
     .modal-body .app-detail .app-meta {
       color: var(--text-muted); font-size: var(--fs-sm); display: flex; flex-wrap: wrap; gap: 1.2em;
     }

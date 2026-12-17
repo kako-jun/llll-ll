@@ -86,6 +86,29 @@ zola/
 - **`videos`**（最大2件）: YouTube（`youtu.be/…` / `youtube.com/watch?v=…`）は枠だけ出し、押すと youtube-nocookie の iframe に差し替える（押すまで外部通信なし）。`.mp4` / `.webm` は `<video controls preload="none">`。動画 URL は `https://` かサイト内の `/…` パスだけ（`http://` と `//host` は無視）。それ以外の URL は無視する。メイン下に別枠で並べる方式（サムネ列に混ぜないほうが、静止画と動画の操作が混ざらず単純）。
 - 拡大表示中は Esc / 背景クリックで拡大だけが閉じる（ポップアップは残る）。
 
+## アプリの QR コード（#102）
+
+アプリ紹介のポップアップとランディングに、そのアプリを開く URL（`demoUrl`）の QR を出す。共通部品は `templates/_app_qr.html`（`_app_gallery.html` と同じ方式で、`app.html` と全 `landing-<id>.<lang>.html` の `.app-detail` が include する。ポップアップは `.app-detail` を取り込むので自動で出る）。
+
+- **出す規則（データ駆動）**: `demoUrl` が `https://` で、ホストが `*.llll-ll.com` のアプリだけ。`demoUrl` が無い（CLI・ライブラリ）や外部ホスト（jiwa=crates.io 等）には何も出ない。products.json にフラグは持たない。生成スクリプトとテンプレは同じ規則（`isQrTarget`）。
+- **画像**: `static/images/qr/<id>.png`（黒 on 透明の PNG）。フッターの `.share-qr`（#36）と同じく CSS `mask` にして背景色で塗る。同名で上書きすれば差し替わる（自作のアイコン入り QR ができたら、黒 on 透明に直して同名で置く）。
+- **色**: 部品は `var(--app-qr-color, currentColor)` で塗る。ポップアップ（`index.html`）と `app.html` は `var(--border)`（ダーク明緑／ライト濃緑）。各ランディングは自分の `.app-detail .app-qr { --app-qr-color: … }` で渡す（既定はそのランディングの `.app-links a` と同じアクセント色＝背景との対比が確認済みの色）。
+- **スマホ幅でも隠さない**（別の人のスマホで読み取るため）。サイズは 112px 固定・`max-width: 100%`。注: 反転 QR（明 on 暗）は zbar 系で読めない端末がある（フッター QR と同じ制約。ダークは新しめ端末向け、ライトは全端末可）。
+- **a11y**: mask は画像でないので `role="img"` ＋ `aria-label`（`config.toml` の `qr_aria` ＋ URL）。
+
+### 作る・差し替える
+
+`node scripts/gen-app-qr.mjs`（`zola/` で。依存は devDependencies の `qrcode`・`sharp`）:
+
+| 操作 | コマンド |
+|---|---|
+| 対象一覧と画像の有無 | `--list` |
+| 画像が無い対象を生成 | （引数なし） |
+| 指定アプリを生成（上書き） | `<id> ...` |
+| 既存 QR（黒 on 白・白 on 透明）を mask 用に変換して置く | `convert <id> <src>` |
+
+生成は 3min の QR 機能（react-qrcode-logo）に合わせた見た目: ecLevel H・丸ドット・丸角の finder・中央にアプリのアイコン（`icon` を単色化。写真風で単色化できないアイコンはロゴ無し）。既存の QR がある（アプリ側のリポで作った中央アイコン入り）アプリは、生成せず `convert` で流用する。どれを流用・生成したかは Issue #102 の結果コメントを参照。テスト（`tests/app-qr.test.js`）が全対象の画像の実在と、画像をデコードして `demoUrl` と一致することを固定する。
+
 ## Privacy と About（#76）
 
 - **Privacy** は記事（`post.html`）。`content/privacy[.{lang}].md` に置き、front matter の `path`（en は `posts/privacy`、ほかは `{lang}/posts/privacy`。`path` は言語接頭辞が付かないので各言語で書く）で URL を `/[{lang}/]posts/privacy/` にしている。`content/posts/` の外（ルート直下）に置くので、`posts` セクションの一覧（トップのブログパネル・archive・`/posts/`）・Atom フィード・前後ナビ・タグには出ない。コメント欄（Nostalgic）は `sync-nostalgic-bbs.mjs` が `content/posts/` だけを見るため付かない。sitemap には出る。日付・タグは付けない。

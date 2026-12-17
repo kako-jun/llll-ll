@@ -214,6 +214,7 @@
     .app-detail .app-tag { font-size: 0.8rem; color: var(--co-muted); }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
     .app-detail .app-links a { color: var(--co-lua); }
+    .app-detail .app-qr { --app-qr-color: var(--co-lua); }
     .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--co-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
     .co-foot { color: var(--co-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
 
@@ -281,6 +282,7 @@
       <div class="app-links">
         {% set with_articles = true %}{% include "_app_links.html" %}
       </div>
+      {% include "_app_qr.html" %}
       <div class="app-meta">
         {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
         {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}

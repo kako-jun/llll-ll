@@ -304,6 +304,16 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("machigai-salad は自前の4枚（うち feature-a はアニメ WebP）を持つ", () => {
+    const ms = products.find((p) => p.id === "machigai-salad");
+    expect(ms.images).toEqual([
+      "/images/machigai-salad/pc-top.webp",
+      "/images/machigai-salad/sp-top.webp",
+      "/images/machigai-salad/feature-a.webp",
+      "/images/machigai-salad/feature-b.webp",
+    ]);
+  });
+
   it("3min は自前スクショ4枚を images に持つ", () => {
     const threeMin = products.find((p) => p.id === "3min");
     expect(threeMin).toBeTruthy();
@@ -332,6 +342,16 @@ describe("products.json landing (#78)", () => {
       "/images/agasteer/sp-top.webp",
       "/images/agasteer/feature-a.webp",
       "/images/agasteer/feature-b.webp",
+    ]);
+  });
+
+  it("avel は自前の4枚の静止画を持つ", () => {
+    const avel = products.find((p) => p.id === "avel");
+    expect(avel.images).toEqual([
+      "/images/avel/pc-top.webp",
+      "/images/avel/sp-top.webp",
+      "/images/avel/feature-a.webp",
+      "/images/avel/feature-b.webp",
     ]);
   });
 

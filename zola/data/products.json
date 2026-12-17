@@ -575,7 +575,11 @@
       "OSS",
       "Plugin"
     ],
-    "images": [],
+    "images": [
+      "/images/chillout.nvim/pc-top.webp",
+      "/images/chillout.nvim/feature-a.webp",
+      "/images/chillout.nvim/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/chillout.nvim",
     "createdAt": "2025-12-02",
     "updatedAt": "2025-12-02",

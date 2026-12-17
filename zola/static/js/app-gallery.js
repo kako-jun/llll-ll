@@ -42,6 +42,8 @@ function youtubeEmbedUrl(id) {
  */
 function parseVideo(url) {
   if (typeof url !== "string" || !url) return null;
+  // プロトコル相対（//host/…）は https として解釈されてしまうので受理しない。
+  if (url.startsWith("//")) return null;
   let u;
   try {
     u = new URL(url, "https://example.invalid");

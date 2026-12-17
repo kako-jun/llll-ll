@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from "vitest";
 import { appHrefFromPath, createFragmentFetcher } from "../static/js/app-popup.js";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // appHrefFromPath は popstate ハンドラが「現在 URL がアプリ詳細か」を判定する純粋関数（DOM 非依存）。
 // /apps/{id}/ 形式だけを対象にし、正規化した href（先頭/末尾スラッシュ付き）を返す。
@@ -804,5 +807,31 @@ describe("app-popup landing button (jsdom)", () => {
     await flush();
     expect(overlay().hidden).toBe(false);
     expect(modalBody().textContent).toContain("/ja/apps/orber/");
+  });
+});
+
+// ギャラリー連携（#96・ソース検査）。app-popup.js 本体は IIFE で jsdom 実行が重いので、
+// 配線の順序・ガードだけをソースで固定する。
+describe("app-popup.js のギャラリー連携（#96・ソース）", () => {
+  const code = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "..", "static/js/app-popup.js"),
+    "utf8",
+  );
+
+  it("keydown ハンドラは拡大表示が開いている間 early return し、Escape 判定より前にある", () => {
+    const guard = code.indexOf('document.querySelector(".lightbox-overlay:not([hidden])")');
+    const escape = code.indexOf('e.key === "Escape"');
+    expect(guard).toBeGreaterThan(-1);
+    expect(escape).toBeGreaterThan(-1);
+    expect(guard).toBeLessThan(escape);
+    expect(code).toMatch(/if \(document\.querySelector\("\.lightbox-overlay:not\(\[hidden\]\)"\)\) return;/);
+  });
+
+  it("断片の注入後に window.llllGallery.init(modalBody) を呼び、未定義ガードがある", () => {
+    const inject = code.indexOf("modalBody.appendChild(document.importNode(detail, true));");
+    const call = code.indexOf("window.llllGallery.init(modalBody)");
+    expect(inject).toBeGreaterThan(-1);
+    expect(call).toBeGreaterThan(inject);
+    expect(code).toMatch(/if \(window\.llllGallery\) window\.llllGallery\.init\(modalBody\)/);
   });
 });

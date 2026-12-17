@@ -369,3 +369,70 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 });
+
+// アプリ紹介のギャラリー・動画枠（#96・テンプレ文字列検査）。実描画は実ブラウザで確認済み。
+describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () => {
+  const gallery = src("templates/_app_gallery.html");
+  const landingFiles = products
+    .filter((p) => p.landingTemplate)
+    .map((p) => `templates/${p.landingTemplate}`);
+  const stripTeraComments = (s) => s.replace(/\{#[\s\S]*?#\}/g, "");
+  const galleryCode = stripTeraComments(gallery);
+
+  it("画像枠は app.images が非空のときだけ出す（0枚なら .gallery を出さない）", () => {
+    expect(galleryCode).toContain("{% if app.images and app.images | length > 0 %}");
+  });
+
+  it("画像は先頭以外だけ loading=lazy にする", () => {
+    expect(galleryCode).toContain('{% if not loop.first %} loading="lazy"{% endif %}');
+  });
+
+  it("動画枠は最大2件（loop.index <= 2）", () => {
+    expect(galleryCode).toContain("loop.index <= 2");
+  });
+
+  it("動画リンクは http か / で始まるものだけ出す", () => {
+    expect(galleryCode).toContain('starting_with(pat="http")');
+    expect(galleryCode).toContain('starting_with(pat="/")');
+  });
+
+  it("landingTemplate を持つアプリが1件以上ある（導出元の健全性）", () => {
+    expect(landingFiles.length).toBeGreaterThan(0);
+  });
+
+  it("app.html と全 landing-*.html は _app_gallery.html を include し、旧 hero の画像ループを持たない", () => {
+    for (const f of ["templates/app.html", ...landingFiles]) {
+      const code = stripTeraComments(src(f));
+      expect(code, f).toContain('{% include "_app_gallery.html" %}');
+      expect(code, f).not.toMatch(/\{% for img in app\.images %\}/);
+    }
+  });
+
+  it("index.html・app.html・全 landing-*.html は _gallery_css.html を include する", () => {
+    for (const f of ["templates/index.html", "templates/app.html", ...landingFiles]) {
+      expect(src(f), f).toContain('{% include "_gallery_css.html" %}');
+    }
+  });
+
+  it("app.html は .lightbox-overlay[hidden]{display:none} を併記する", () => {
+    expect(appHtml).toMatch(/\.lightbox-overlay\[hidden\]\s*\{\s*display:\s*none;?\s*\}/);
+  });
+
+  it("index.html は app-gallery.js を defer で読む", () => {
+    expect(indexHtml).toContain('<script defer src="/js/app-gallery.js"></script>');
+  });
+
+  it("app.html は lightbox-core.js と app-gallery.js を defer で読み、lightbox-core.js が先", () => {
+    const core = appHtml.indexOf('<script defer src="/js/lightbox-core.js"></script>');
+    const gal = appHtml.indexOf('<script defer src="/js/app-gallery.js"></script>');
+    expect(core).toBeGreaterThan(-1);
+    expect(gal).toBeGreaterThan(-1);
+    expect(core).toBeLessThan(gal);
+  });
+
+  it("og:image は images の先頭（app.images[0]）を使い、無ければ footer-bg.webp にする", () => {
+    expect(appHtml).toContain("{% if app.images and app.images | length > 0 %}");
+    expect(appHtml).toContain("{% set first_img = app.images[0] %}");
+    expect(appHtml).toContain('config.base_url ~ "/images/footer-bg.webp"');
+  });
+});

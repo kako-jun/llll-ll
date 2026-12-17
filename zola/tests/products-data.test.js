@@ -553,6 +553,25 @@ describe("products.json images / videos (#96)", () => {
     ]);
   });
 
+  it("lawkit は実行結果の自前スクショ3枚を images に持つ", () => {
+    const lawkit = products.find((p) => p.id === "lawkit");
+    expect(lawkit.images).toEqual([
+      "/images/lawkit/pc-top.webp",
+      "/images/lawkit/feature-a.webp",
+      "/images/lawkit/feature-b.webp",
+    ]);
+  });
+
+  it("diffai は自前の3枚（実行例・全体出力・YAML 出力）を images に持つ", () => {
+    const diffai = products.find((p) => p.id === "diffai");
+    expect(diffai).toBeTruthy();
+    expect(diffai.images).toEqual([
+      "/images/diffai/pc-top.webp",
+      "/images/diffai/feature-a.webp",
+      "/images/diffai/feature-b.webp",
+    ]);
+  });
+
   it("gitpp は自前のスクショ3枚（実行結果・設定 YAML・ヘルプ）を images に持つ", () => {
     const gitpp = products.find((p) => p.id === "gitpp");
     expect(gitpp).toBeTruthy();

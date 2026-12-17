@@ -819,7 +819,11 @@
       "CLI",
       "Data"
     ],
-    "images": [],
+    "images": [
+      "/images/diffai/pc-top.webp",
+      "/images/diffai/feature-a.webp",
+      "/images/diffai/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/diffai",
     "createdAt": "2025-07-12",
     "updatedAt": "2024-12-15",
@@ -857,7 +861,11 @@
       "CLI",
       "Data"
     ],
-    "images": [],
+    "images": [
+      "/images/lawkit/pc-top.webp",
+      "/images/lawkit/feature-a.webp",
+      "/images/lawkit/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/lawkit",
     "createdAt": "2025-07-09",
     "updatedAt": "2024-12-20",

@@ -343,10 +343,20 @@ if (typeof module !== "undefined" && module.exports) {
   });
 
   // キーボード: Esc で閉じる、Tab で focus trap（モーダル内でループ）。
+  // 拡大表示（.lightbox-overlay）が開いていたかは capture フェーズで先に記録する（#96）。
+  // lightbox-core.js のリスナーが先に走って閉じても、このキー入力ではポップアップを閉じない（登録順に依存しない）。
+  let lightboxOpenAtKeydown = false;
+  document.addEventListener(
+    "keydown",
+    () => {
+      lightboxOpenAtKeydown = !!document.querySelector(".lightbox-overlay:not([hidden])");
+    },
+    true
+  );
   document.addEventListener("keydown", (e) => {
     if (!isOpen) return;
-    // ポップアップの上に拡大表示（.lightbox-overlay）が開いている間は、Esc / Tab は拡大表示側に任せる（#96）。
-    if (document.querySelector(".lightbox-overlay:not([hidden])")) return;
+    // ポップアップの上に拡大表示が開いている間は、Esc / Tab は拡大表示側に任せる（#96）。
+    if (lightboxOpenAtKeydown) return;
     if (e.key === "Escape") {
       closePopup();
       return;

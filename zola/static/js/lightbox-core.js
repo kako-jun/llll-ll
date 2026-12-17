@@ -54,6 +54,12 @@
     });
     document.addEventListener("keydown", (e) => {
       if (isOpen && e.key === "Escape") close();
+      // 簡易フォーカストラップ（背面へ Tab が抜けないよう、× とダイアログ本体の2点を行き来する）。
+      if (isOpen && e.key === "Tab") {
+        e.preventDefault();
+        if (closeBtn && document.activeElement !== closeBtn) closeBtn.focus();
+        else if (lightbox) lightbox.focus();
+      }
     });
 
     const controller = { open, close };

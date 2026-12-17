@@ -818,13 +818,15 @@ describe("app-popup.js のギャラリー連携（#96・ソース）", () => {
     "utf8",
   );
 
-  it("keydown ハンドラは拡大表示が開いている間 early return し、Escape 判定より前にある", () => {
-    const guard = code.indexOf('document.querySelector(".lightbox-overlay:not([hidden])")');
+  it("拡大表示の開閉は capture フェーズで先に記録し、keydown ハンドラはそれを見て early return する（登録順に依存しない）", () => {
+    const rec = code.indexOf('lightboxOpenAtKeydown = !!document.querySelector(".lightbox-overlay:not([hidden])")');
+    const guard = code.indexOf("if (lightboxOpenAtKeydown) return;");
     const escape = code.indexOf('e.key === "Escape"');
-    expect(guard).toBeGreaterThan(-1);
-    expect(escape).toBeGreaterThan(-1);
-    expect(guard).toBeLessThan(escape);
-    expect(code).toMatch(/if \(document\.querySelector\("\.lightbox-overlay:not\(\[hidden\]\)"\)\) return;/);
+    expect(rec).toBeGreaterThan(-1);
+    expect(guard).toBeGreaterThan(rec);
+    expect(escape).toBeGreaterThan(guard);
+    // 記録用リスナーは capture（第3引数 true）。
+    expect(code).toMatch(/lightboxOpenAtKeydown = [^;]+;\s*\},\s*true\s*\)/);
   });
 
   it("断片の注入後に window.llllGallery.init(modalBody) を呼び、未定義ガードがある", () => {

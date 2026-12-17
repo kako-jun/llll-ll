@@ -79,3 +79,76 @@ describe("lightbox-core close(): フォーカス", () => {
     expect(document.activeElement).toBe(trigger);
   });
 });
+
+// app-popup.js と lightbox-core.js を両方読み、拡大表示中の Esc 1回で拡大だけ閉じてポップアップは残る（#96）。
+// リスナー登録順が逆でも成立すること。
+describe("ポップアップ上の拡大表示で Esc", () => {
+  const FRAGMENT = `<main class="app-detail"><div class="gallery" data-gallery><img class="gallery-img" src="/images/a/1.webp" alt="a (1/2)" /><img class="gallery-img" src="/images/a/2.webp" alt="a (2/2)" /><noscript><style>.app-detail .gallery .gallery-img{display:block!important}</style></noscript></div></main>`;
+
+  // 各テストで読み直すたびに document へ積まれるリスナーが残ると、前のモジュールインスタンスが干渉する。記録して外す。
+  const added = [];
+  const origAdd = document.addEventListener.bind(document);
+  beforeEach(() => {
+    document.addEventListener = (type, fn, opts) => {
+      added.push([type, fn, opts]);
+      return origAdd(type, fn, opts);
+    };
+  });
+  afterEach(() => {
+    document.addEventListener = origAdd;
+    for (const [t, f, o] of added.splice(0)) document.removeEventListener(t, f, o);
+  });
+
+  async function run(order) {
+    document.body.className = "";
+    document.body.innerHTML = `
+      <a class="card-title-link" href="/apps/a/">a</a>
+      <div class="modal-overlay" hidden><div class="modal" tabindex="-1"><button class="modal-close">x</button><div class="modal-body"></div><a class="modal-landing" hidden></a></div></div>
+      <div class="lightbox-overlay" hidden><div class="lightbox" tabindex="-1"><button class="lightbox-close">x</button><img class="lightbox-img" src="" alt="" /></div></div>`;
+    window.fetch = vi.fn(() => Promise.resolve({ ok: true, text: () => Promise.resolve(FRAGMENT) }));
+    vi.resetModules();
+    delete window.llllLightbox;
+    delete window.llllGallery;
+    const loadPopup = () => import("../static/js/app-popup.js");
+    const loadCore = () => import("../static/js/lightbox-core.js");
+    const loadGal = () => import("../static/js/app-gallery.js");
+    if (order === "popup-first") {
+      await loadPopup();
+      await loadCore();
+    } else {
+      await loadCore();
+      // lightbox-core のリスナーは最初の open() で登録されるので、先に1度開閉してから app-popup を読む。
+      window.llllLightbox.bindImageTrigger({ trigger: document.createElement("img"), overlay: document.querySelector(".lightbox-overlay") });
+      await loadPopup();
+    }
+    await loadGal();
+    document.querySelector(".card-title-link").click();
+    await new Promise((r) => setTimeout(r, 20));
+  }
+
+  for (const order of ["popup-first", "core-first"]) {
+    it(`${order}: 注入後も全画像は表示されず（先頭以外 hidden）、Esc でライトボックスだけ閉じる`, async () => {
+      await run(order);
+      const imgs = Array.from(document.querySelectorAll(".modal-body .gallery-img"));
+      expect(imgs.map((i) => i.hidden)).toEqual([false, true]);
+      // 注入断片に noscript の <style> があっても強制表示規則が生きていないこと（本テンプレは持たない）。
+      imgs[0].click();
+      const lb = document.querySelector(".lightbox-overlay");
+      const modal = document.querySelector(".modal-overlay");
+      expect(lb.hidden).toBe(false);
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      expect(lb.hidden).toBe(true);
+      expect(modal.hidden).toBe(false);
+    });
+  }
+
+  it("拡大表示中の Tab は背面へ抜けず、× とダイアログ本体の間を行き来する", async () => {
+    await run("popup-first");
+    document.querySelector(".modal-body .gallery-img").click();
+    const close = document.querySelector(".lightbox-close");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    expect(document.activeElement).toBe(close);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    expect(document.activeElement).toBe(document.querySelector(".lightbox"));
+  });
+});

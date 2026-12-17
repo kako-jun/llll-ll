@@ -90,6 +90,7 @@ Zola's standard multi-language setup with `default_language = "en"`:
 - `tetris.js` — the header-panel Tetris toy (pure grid logic is exported for tests)
 - `apps-filter.js` — client-side filter/search over the app grid
 - `app-popup.js` — fetches the `.app-detail` fragment from `app.html` into the detail popup (with hover/focus/press prefetch + per-href in-memory memoization so first opens are instant; #53). Also shows the modal's `.modal-landing` button — pointing at the detail URL — only when the fetched page has a landing section (`.app-landing`, from the optional per-language `landing` field in `products.json`; #78, see `zola/README.md` "ランディング節")
+- `app-gallery.js` — screenshot gallery (one large image + thumbnail row, enlarge via the shared lightbox) and video facades inside `.app-detail` (popup and detail page); pure helpers `thumbUrl` / `parseVideo` / `youtubeEmbedUrl` are exported for tests (#96, see `zola/README.md` "アプリ紹介の画像・動画")
 - `daily-art.js` / `keyvisual-lightbox.js` — "art of today" rotation + image lightbox
 - `lang-pref.js` — language preference persistence (works with the #41 redirect)
 - `visits-counter.js` — Nostalgic visit counter injection

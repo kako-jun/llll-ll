@@ -118,14 +118,14 @@ if (typeof module !== "undefined" && module.exports) {
         btn.textContent = String(i + 1);
         btn.setAttribute("data-thumb-pending", full);
       } else {
-        btn.appendChild(makeThumb(full));
+        btn.appendChild(makeThumb(full, i));
       }
       btn.addEventListener("click", () => select(i));
       li.appendChild(btn);
       list.appendChild(li);
       return btn;
     });
-    function makeThumb(full) {
+    function makeThumb(full, index) {
       const t = document.createElement("img");
       t.alt = "";
       t.decoding = "async";
@@ -134,6 +134,11 @@ if (typeof module !== "undefined" && module.exports) {
         if (t.getAttribute("src") !== full) {
           t.setAttribute("loading", "lazy");
           t.src = full;
+        } else {
+          // 元画像自体が読めないとき: 壊れた画像枠を残さず、番号ボタンの表示に戻す（aria-label は維持）。
+          const b = t.parentNode;
+          t.remove();
+          if (b) b.textContent = String(index + 1);
         }
       });
       if (thumbUrl(full) === full) t.setAttribute("loading", "lazy");
@@ -145,7 +150,7 @@ if (typeof module !== "undefined" && module.exports) {
       if (pending) {
         buttons[n].removeAttribute("data-thumb-pending");
         buttons[n].textContent = "";
-        buttons[n].appendChild(makeThumb(pending));
+        buttons[n].appendChild(makeThumb(pending, n));
       }
       imgs.forEach((img, i) => {
         img.hidden = i !== n;

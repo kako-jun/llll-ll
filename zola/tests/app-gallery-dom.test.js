@@ -269,3 +269,15 @@ describe("ギャラリー: 専用サムネが無い画像は選ばれるまで�
     expect(thumbs()[1].hasAttribute("data-thumb-pending")).toBe(false);
   });
 });
+
+describe("ギャラリー: pending サムネの読み込み失敗（#96）", () => {
+  it("選択後に error になったら壊れた img を取り除き、番号表示と aria-label に戻す", async () => {
+    await setup(galleryHtml(["/images/a/1.gif", "/images/a/2.gif"]) + OVERLAY);
+    thumbs()[1].click();
+    const t = thumbs()[1].querySelector("img");
+    t.dispatchEvent(new Event("error"));
+    expect(thumbs()[1].querySelector("img")).toBeNull();
+    expect(thumbs()[1].textContent).toBe("2");
+    expect(thumbs()[1].getAttribute("aria-label")).toBe("App (2/2)");
+  });
+});

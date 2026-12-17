@@ -600,4 +600,15 @@ describe("products.json images / videos (#96)", () => {
       "/images/sync-stone/feature-b.webp",
     ]);
   });
+
+  it("chunkundo は自前のスクショ3枚（標準 undo との対比・段階的な undo・コマンド一覧）を images に持つ", () => {
+    const chunkundo = products.find((p) => p.id === "chunkundo");
+    expect(chunkundo).toBeTruthy();
+    expect(chunkundo.landingWith).toBe("chillout.nvim");
+    expect(chunkundo.images).toEqual([
+      "/images/chunkundo/pc-top.webp",
+      "/images/chunkundo/feature-a.webp",
+      "/images/chunkundo/feature-b.webp",
+    ]);
+  });
 });

@@ -616,7 +616,11 @@
       "OSS",
       "Plugin"
     ],
-    "images": [],
+    "images": [
+      "/images/chunkundo/pc-top.webp",
+      "/images/chunkundo/feature-a.webp",
+      "/images/chunkundo/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/chunkundo.nvim",
     "createdAt": "2025-12-02",
     "updatedAt": "2025-01-12",

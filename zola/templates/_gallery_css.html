@@ -1,5 +1,12 @@
     /* ギャラリー・動画（#96）。_app_gallery.html の見た目。app.html / index.html（ポップアップ）/ landing-*.html が <style> 内で include する。
        色は各ページの変数を使う（landing は変数が無いので既定値を持つ）。 */
+    /* アプリ名の左に固定するアイコン（一覧カードの .card-thumb と同じ 48px・cover・枠線・背景）。 */
+    .app-detail .app-head { display: flex; align-items: center; gap: 12px; }
+    .app-detail .app-head h1 { margin: 0; min-width: 0; }
+    .app-detail .app-head .app-icon {
+      display: block; flex: none; width: 48px; height: 48px; object-fit: cover;
+      border: 1px solid var(--border-muted, #444); background: var(--panel-bg, #111);
+    }
     .app-detail .gallery { display: flex; flex-direction: column; gap: 10px; }
     .app-detail .gallery-img {
       display: block; width: 100%; max-height: min(60vh, 520px);

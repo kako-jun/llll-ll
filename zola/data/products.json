@@ -383,7 +383,12 @@
       "Web",
       "Music"
     ],
-    "images": [],
+    "images": [
+      "/images/ear-sky/pc-top.webp",
+      "/images/ear-sky/sp-top.webp",
+      "/images/ear-sky/feature-a.webp",
+      "/images/ear-sky/feature-b.webp"
+    ],
     "demoUrl": "https://ear-sky.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/ear-sky",
     "createdAt": "2026-03-28",

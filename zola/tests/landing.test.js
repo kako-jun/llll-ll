@@ -340,7 +340,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       ["diffx", 3, 2],
       ["riscfetch", 3, 0],
       ["sid-note", 4, 1],
-      ["sync-stone", 0, 1],
+      ["sync-stone", 3, 1],
     ];
     for (const [id, imageCount, articleCount] of heroCases) {
       const app = products.find((p) => p.id === id);

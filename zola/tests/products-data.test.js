@@ -444,12 +444,11 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
-  it("sync-stone は ja 専用テンプレを持ちながらも articles の素材を保持し、images は空で demoUrl は持たない", () => {
+  it("sync-stone は ja 専用テンプレを持ちながらも articles の素材を保持し、demoUrl は持たない", () => {
     const syncStone = products.find((p) => p.id === "sync-stone");
     expect(syncStone).toBeTruthy();
     expect(hasJaLanding(syncStone)).toBe(true);
     expect(syncStone.demoUrl).toBeUndefined();
-    expect(syncStone.images).toHaveLength(0);
     expect(syncStone.articles).toHaveLength(1);
     expect(syncStone.articles).toEqual([
       { label: "Zenn", url: "https://zenn.dev/kako_jun/scraps/38ef9ae285ed5b" },
@@ -579,6 +578,37 @@ describe("products.json images / videos (#96)", () => {
       "/images/gitpp/pc-top.webp",
       "/images/gitpp/feature-a.webp",
       "/images/gitpp/feature-b.webp",
+    ]);
+  });
+
+  it("chillout.nvim は自前のスクショ3枚を持つ", () => {
+    const chillout = products.find((p) => p.id === "chillout.nvim");
+    expect(chillout).toBeTruthy();
+    expect(chillout.images).toEqual([
+      "/images/chillout.nvim/pc-top.webp",
+      "/images/chillout.nvim/feature-a.webp",
+      "/images/chillout.nvim/feature-b.webp",
+    ]);
+  });
+
+  it("sync-stone は自前のスクショ3枚（拡張ポップアップの進捗・記事情報・書き出された Markdown）を images に持つ", () => {
+    const syncStone = products.find((p) => p.id === "sync-stone");
+    expect(syncStone).toBeTruthy();
+    expect(syncStone.images).toEqual([
+      "/images/sync-stone/pc-top.webp",
+      "/images/sync-stone/feature-a.webp",
+      "/images/sync-stone/feature-b.webp",
+    ]);
+  });
+
+  it("chunkundo は自前のスクショ3枚（標準 undo との対比・段階的な undo・コマンド一覧）を images に持つ", () => {
+    const chunkundo = products.find((p) => p.id === "chunkundo");
+    expect(chunkundo).toBeTruthy();
+    expect(chunkundo.landingWith).toBe("chillout.nvim");
+    expect(chunkundo.images).toEqual([
+      "/images/chunkundo/pc-top.webp",
+      "/images/chunkundo/feature-a.webp",
+      "/images/chunkundo/feature-b.webp",
     ]);
   });
 

@@ -579,7 +579,11 @@
       "OSS",
       "Plugin"
     ],
-    "images": [],
+    "images": [
+      "/images/chillout.nvim/pc-top.webp",
+      "/images/chillout.nvim/feature-a.webp",
+      "/images/chillout.nvim/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/chillout.nvim",
     "createdAt": "2025-12-02",
     "updatedAt": "2025-12-02",
@@ -616,7 +620,11 @@
       "OSS",
       "Plugin"
     ],
-    "images": [],
+    "images": [
+      "/images/chunkundo/pc-top.webp",
+      "/images/chunkundo/feature-a.webp",
+      "/images/chunkundo/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/chunkundo.nvim",
     "createdAt": "2025-12-02",
     "updatedAt": "2025-01-12",
@@ -779,7 +787,11 @@
       "OSS",
       "Extension"
     ],
-    "images": [],
+    "images": [
+      "/images/sync-stone/pc-top.webp",
+      "/images/sync-stone/feature-a.webp",
+      "/images/sync-stone/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/sync-stone",
     "articles": [
       {

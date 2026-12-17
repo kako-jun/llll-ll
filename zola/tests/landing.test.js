@@ -337,8 +337,8 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
   it("ja: diffx / riscfetch / sid-note / sync-stone のスタンドアロン版はヒーロー画像と記事リンクを保持する", () => {
     // .app-detail 断片が products.json の素材（images / articles）をそのまま描くことの回帰ピン。
     const heroCases = [
-      ["diffx", 1, 2],
-      ["riscfetch", 1, 0],
+      ["diffx", 3, 2],
+      ["riscfetch", 3, 0],
       ["sid-note", 4, 1],
       ["sync-stone", 0, 1],
     ];

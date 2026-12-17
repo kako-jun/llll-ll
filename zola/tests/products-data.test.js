@@ -291,10 +291,7 @@ describe("products.json landing (#78)", () => {
     expect(riscfetch).toBeTruthy();
     expect(hasJaLanding(riscfetch)).toBe(true);
     expect(riscfetch.demoUrl).toBeUndefined();
-    expect(riscfetch.images).toHaveLength(1);
-    expect(riscfetch.images).toEqual([
-      "https://raw.githubusercontent.com/kako-jun/riscfetch/main/assets/screenshot.webp",
-    ]);
+    expect(riscfetch.images).toHaveLength(3);
   });
 
   it("orber は自前の4枚（うち feature-b はアニメ WebP）を持つ", () => {
@@ -579,6 +576,16 @@ describe("products.json images / videos (#96)", () => {
       "/images/gitpp/pc-top.webp",
       "/images/gitpp/feature-a.webp",
       "/images/gitpp/feature-b.webp",
+    ]);
+  });
+
+  it("riscfetch は自前のスクショ3枚（実行結果・全拡張の一覧・別ボード）を images に持ち、外部 URL を直リンクしない", () => {
+    const riscfetch = products.find((p) => p.id === "riscfetch");
+    expect(riscfetch).toBeTruthy();
+    expect(riscfetch.images).toEqual([
+      "/images/riscfetch/pc-top.webp",
+      "/images/riscfetch/feature-a.webp",
+      "/images/riscfetch/feature-b.webp",
     ]);
   });
 });

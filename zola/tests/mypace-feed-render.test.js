@@ -27,7 +27,7 @@ const MODULE_PATH = "../static/js/mypace-feed.js";
 
 // 実 config.toml の値（zola/config.toml）に一致させる。
 const PUBKEY = "6f87b1ba22d8a659070008af6d5f3fe1d711e0162c65d8961728d04fb8657bfc";
-const RELAYS = ["wss://relay.damus.io", "wss://nos.lol", "wss://relay.primal.net"];
+const RELAYS = ["wss://nostr-keep-relay.kako-jun.workers.dev", "wss://nostr.mom", "wss://relay.nostr.wirednet.jp", "wss://yabu.me"];
 const POST_BASE = "https://mypace.llll-ll.com/post/";
 const SUB_ID = "llll-ll-mypace";
 const EMPTY_TEXT = "mypace の最新のつぶやきを取得できませんでした。";
@@ -169,9 +169,9 @@ afterEach(() => {
 
 describe("mypace-feed WebSocket render (jsdom)", () => {
   describe("1. 正常描画", () => {
-    it("3 relay が EOSE まで返すと .mypace-note が limit 件・本文は textContent（HTML 注入されない）", async () => {
+    it("4 relay が EOSE まで返すと .mypace-note が limit 件・本文は textContent（HTML 注入されない）", async () => {
       await setupAndImport(feedMarkup());
-      expect(wsInstances.length).toBe(3);
+      expect(wsInstances.length).toBe(4);
 
       // relay0/1 は同じノート群、relay2 は別ノート。limit=3 なので新しい順に3件。
       const a = ev(hexId(1), "alpha", 1000);
@@ -185,10 +185,11 @@ describe("mypace-feed WebSocket render (jsdom)", () => {
       wsInstances[1].fireEvent(b); // 重複（dedupe される）
       wsInstances[1].fireEvent(c);
       wsInstances[2].fireEvent(d);
-      // 各 relay が EOSE → 3つ目で settledCount==expected==3 → finish() 同期描画。
+      // 各 relay が EOSE → 4つ目で settledCount==expected==4 → finish() 同期描画。
       wsInstances[0].fireEose();
       wsInstances[1].fireEose();
       wsInstances[2].fireEose();
+      wsInstances[3].fireEose();
       await flush();
 
       const n = notes();
@@ -349,6 +350,7 @@ describe("mypace-feed WebSocket render (jsdom)", () => {
         wsInstances[0].fireError();
         wsInstances[1].fireError();
         wsInstances[2].fireClose();
+        wsInstances[3].fireError();
       }).not.toThrow();
       await flush();
 

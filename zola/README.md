@@ -156,7 +156,7 @@ bbs パネルは **Nostalgic BBS の Web コンポーネント**を埋め込む�
 mypace パネルは **Nostr から最新ノートを取得して btop 黒×緑で自前描画**する（案C。公式 `mypace-card` は iframe で `theme=light` 既定＝世界観を壊すため不採用）。
 
 - `static/js/mypace-feed.js` が `.mypace-feed` の `data-*`（`config.toml [extra]` 由来）を読み、`mypace_relays` の各 relay に WebSocket 接続 → `["REQ",sub,{authors:[mypace_pubkey_hex],kinds:[1],limit}]` → 最新 `mypace_note_limit` 件を描画。
-- **pubkey は hex 固定値**（npub をデコード済み・島では bech32 不要）。relays は `relay.damus.io`/`nos.lol`/`relay.primal.net`（ノート実在を確認した3つ）。relay が REQ フィルタを無視した場合に備え、**採用は `kind:1` かつ本人 `pubkey` のイベントだけ**にガードする。
+- **pubkey は hex 固定値**（npub をデコード済み・島では bech32 不要）。relays は `nostr-keep-relay.kako-jun.workers.dev`/`nostr.mom`/`relay.nostr.wirednet.jp`/`yabu.me`（2026-12-17 に本人の kind:1 実在を実測した4つ。damus/nos.lol/primal は0件）。relay が REQ フィルタを無視した場合に備え、**採用は `kind:1` かつ本人 `pubkey` のイベントだけ**にガードする。
 - **各つぶやきはクリックでその投稿へ**（案2）= `https://mypace.llll-ll.com/post/<event.id(hex)>`（`mypace_post_url_base`）。id が 64桁hex のときだけ `<a>` 化。「続きを見る」リンクは置かない。
 - **本文は textContent**（innerHTML 禁止＝XSS/世界観防止）、CSS line-clamp で数行 truncate。**相対時刻（"1d" 等）は本文の右に横並び**（改行せず1行分節約）。
 - **取得できなかったとき（#68）**: 全 relay 失敗・タイムアウト・0件・WebSocket 非対応では、読み込みスピナー（`.mypace-load`）を外し、静的な「取得できませんでした」表示（`.mypace-empty`）に切り替える。文言は `config.toml` の `mypace_empty`（4言語）を `data-mypace-empty` 経由で受け取る。JS 無効時は島が動かないため従来どおりスピナーのまま（PE）。

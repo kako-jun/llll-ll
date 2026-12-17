@@ -272,9 +272,12 @@ describe("products.json landing (#78)", () => {
     expect(diffx).toBeTruthy();
     expect(hasJaLanding(diffx)).toBe(true);
     expect(diffx.demoUrl).toBeUndefined();
-    // ヒーロー画像は1件だけ残る。
-    expect(diffx.images).toHaveLength(1);
-    expect(isNonEmptyString(diffx.images[0])).toBe(true);
+    // 自前のスクショ3枚（外部直リンクは残さない）。
+    expect(diffx.images).toEqual([
+      "/images/diffx/pc-top.webp",
+      "/images/diffx/feature-a.webp",
+      "/images/diffx/feature-b.webp",
+    ]);
     // 外部記事リンクは Dev.to / Zenn の2件で、各々に URL がある。
     expect(diffx.articles).toHaveLength(2);
     expect(diffx.articles.map((a) => a.label)).toEqual(["Dev.to", "Zenn"]);

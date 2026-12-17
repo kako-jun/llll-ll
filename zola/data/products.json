@@ -450,7 +450,12 @@
       "Web",
       "Game"
     ],
-    "images": [],
+    "images": [
+      "/images/sasso/pc-top.webp",
+      "/images/sasso/sp-top.webp",
+      "/images/sasso/feature-a.webp",
+      "/images/sasso/feature-b.webp"
+    ],
     "demoUrl": "https://sasso.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/sasso",
     "createdAt": "2025-12-10",

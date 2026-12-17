@@ -79,7 +79,8 @@ describe("テンプレの include と見た目の契約", () => {
   it("QR は .app-detail の右下の角に絶対配置（#116）: 72px・行を作らない・重なり避けの padding-right・全ページ同じ部品", () => {
     for (const f of ["app.html", ...landings]) expect(tpl(f).split('{% include "_app_qr.html" %}').length, f).toBe(2);
     const css = tpl("_app_qr.html");
-    expect(css).toMatch(/\.app-detail:has\(> \.app-qr\) \{ position: relative; \}/);
+    expect(css).toMatch(/\n  \.app-detail \{ position: relative; \}/); // 位置の基準は :has() に依存させない
+    expect(css).not.toMatch(/:has\(> \.app-qr\) \{ position/);
     expect(css).toMatch(/position: absolute; right: 0; bottom: 0;/);
     expect(css).toMatch(/width: 72px; height: 72px;/);
     expect(css).toMatch(/> :is\(\.app-tags, \.app-links, \.app-meta, \.app-effort\) \{ padding-right: 84px; \}/);

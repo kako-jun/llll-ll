@@ -252,6 +252,7 @@
     @media (prefers-reduced-motion: reduce) {
       .es-onair { animation: none; }
     }
+    {% include "_gallery_css.html" %}
   </style>
 </head>
 <body>
@@ -333,14 +334,7 @@
 
   {% if app %}
   <main class="app-detail">
-    {% if app.icon or (app.images and app.images | length > 0) %}
-    <div class="hero">
-      {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
-      {% for img in app.images %}
-      <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
-      {% endfor %}
-    </div>
-    {% endif %}
+          {% include "_app_gallery.html" %}
     <h1>{{ og_title }}</h1>
     {% if app_desc %}
     <p class="app-desc">{{ app_desc }}</p>

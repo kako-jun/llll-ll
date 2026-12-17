@@ -1,0 +1,36 @@
+    /* ギャラリー・動画（#96）。_app_gallery.html の見た目。app.html / index.html（ポップアップ）/ landing-*.html が <style> 内で include する。
+       色は各ページの変数を使う（landing は変数が無いので既定値を持つ）。 */
+    .app-detail .gallery { display: flex; flex-direction: column; gap: 10px; }
+    .app-detail .gallery-img {
+      display: block; width: 100%; max-height: min(60vh, 520px);
+      object-fit: contain; background: var(--bg, #000); border: 1px solid var(--border-muted, #444);
+    }
+    .app-detail .gallery-img[hidden] { display: none; }
+    /* 強化後はメイン枠の高さを固定（画像の読込でレイアウトがずれない）。縦長・横長は contain で収める。 */
+    .app-detail .gallery.is-enhanced .gallery-img { height: min(52vh, 420px); max-height: none; cursor: zoom-in; }
+    .app-detail .gallery-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .app-detail .gallery-thumb {
+      display: block; width: 72px; height: 56px; padding: 0; cursor: pointer;
+      background: var(--bg, #000); border: 1px solid var(--border-muted, #444);
+    }
+    .app-detail .gallery-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .app-detail .gallery-thumb[aria-current="true"] { border-color: var(--border, #4c4); }
+    .app-detail .gallery-thumb:focus-visible { outline: 2px solid var(--border, #4c4); outline-offset: 1px; }
+    .app-detail .gallery-videos { display: flex; flex-direction: column; gap: 10px; }
+    .app-detail .gallery-video-link { word-break: break-all; font-size: var(--fs-sm, 0.8rem); }
+    .app-detail .gallery-video-box {
+      position: relative; width: 100%; max-width: 720px; aspect-ratio: 16 / 9;
+      background: #000; border: 1px solid var(--border-muted, #444);
+    }
+    .app-detail .gallery-video-box iframe, .app-detail .gallery-video-box video {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    }
+    .app-detail .gallery-video-play {
+      position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; cursor: pointer;
+      background: transparent; border: 0; color: var(--border, #4c4); font-size: 2rem;
+    }
+    .app-detail .gallery-video-play:focus-visible { outline: 2px solid var(--border, #4c4); outline-offset: -3px; }
+    @media (max-width: 600px) {
+      .app-detail .gallery.is-enhanced .gallery-img { height: min(46vh, 360px); }
+      .app-detail .gallery-thumb { width: 60px; height: 48px; }
+    }

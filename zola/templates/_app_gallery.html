@@ -1,0 +1,25 @@
+{# _app_gallery.html — アイコン・スクリーンショット・動画の枠（Issue #96）。app.html と全 landing-*.html が include する
+   （ポップアップは .app-detail 断片を抜き出すので、断片に出るこの部品を1か所に持つ）。呼び出し側が app・og_title・lang を持つこと。
+   - アイコンは従来どおり小さく別扱い（.hero）。画像0枚・動画0件なら従来と同じ出力。
+   - 画像は .gallery に全件を縦に出す（JS 無しでもそのまま見える＝PE）。app-gallery.js が1枚表示＋サムネ列に強化する。
+     先頭以外は loading=lazy。サムネは JS が `-thumb.webp` 規約で導出する。アニメ WebP / GIF もそのまま img で動く。
+   - 動画（最大2件）は a.gallery-video-link を出し、app-gallery.js が対応形式だけファサード（クリックで読込）に置き換える。 #}
+{% if app.icon %}
+<div class="hero">
+  <img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />
+</div>
+{% endif %}
+{% if app.images and app.images | length > 0 %}
+<div class="gallery" data-gallery data-enlarge-label="{{ trans(key='lightbox_open_aria', lang=lang) }}">
+  {% for img in app.images %}
+  <img class="gallery-img" src="{{ img | safe }}" alt="{{ og_title }} ({{ loop.index }}/{{ app.images | length }})" decoding="async"{% if not loop.first %} loading="lazy"{% endif %} />
+  {% endfor %}
+</div>
+{% endif %}
+{% if app.videos and app.videos | length > 0 %}
+<div class="gallery-videos" data-play-label="{{ trans(key='video_play_aria', lang=lang) }}" data-video-title="{{ og_title }}">
+  {% for v in app.videos %}{% if loop.index <= 2 %}{% set ok = v is starting_with(pat="http") %}{% set ok2 = v is starting_with(pat="/") %}{% if ok or ok2 %}
+  <a class="gallery-video-link" href="{{ v | safe }}" data-video-url="{{ v | safe }}" target="_blank" rel="noopener noreferrer">{{ v }}</a>
+  {% endif %}{% endif %}{% endfor %}
+</div>
+{% endif %}

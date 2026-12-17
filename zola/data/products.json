@@ -177,7 +177,12 @@
       "OSS",
       "Web"
     ],
-    "images": [],
+    "images": [
+      "/images/machigai-salad/pc-top.webp",
+      "/images/machigai-salad/sp-top.webp",
+      "/images/machigai-salad/feature-a.webp",
+      "/images/machigai-salad/feature-b.webp"
+    ],
     "demoUrl": "https://machigai-salad.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/machigai-salad",
     "createdAt": "2025-07-10",

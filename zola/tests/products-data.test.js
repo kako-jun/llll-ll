@@ -375,6 +375,16 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("hanoba は自前の4枚（撮影用の架空データ）を持つ", () => {
+    const hanoba = products.find((p) => p.id === "hanoba");
+    expect(hanoba.images).toEqual([
+      "/images/hanoba/pc-top.webp",
+      "/images/hanoba/sp-top.webp",
+      "/images/hanoba/feature-a.webp",
+      "/images/hanoba/feature-b.webp",
+    ]);
+  });
+
   it("hacker-noroshi は自前の4枚のスクショ（pc-top → sp-top → feature-a → feature-b）を持つ", () => {
     const hn = products.find((p) => p.id === "hacker-noroshi");
     expect(hn).toBeTruthy();
@@ -406,6 +416,17 @@ describe("products.json landing (#78)", () => {
     expect(sidNote.videos).toEqual([
       "https://youtu.be/bE_fR3AcX78",
       "https://youtu.be/MatsIe3Pgoc",
+    ]);
+  });
+
+  it("anomaly2-corona-road は自前のスクショ4枚（pc-top → sp-top → feature-a → feature-b）を持つ", () => {
+    const a = products.find((p) => p.id === "anomaly2-corona-road");
+    expect(a).toBeTruthy();
+    expect(a.images).toEqual([
+      "/images/anomaly2-corona-road/pc-top.webp",
+      "/images/anomaly2-corona-road/sp-top.webp",
+      "/images/anomaly2-corona-road/feature-a.webp",
+      "/images/anomaly2-corona-road/feature-b.webp",
     ]);
   });
 

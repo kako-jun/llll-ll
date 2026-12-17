@@ -18,7 +18,12 @@
       "Web",
       "Game"
     ],
-    "images": [],
+    "images": [
+      "/images/anomaly2-corona-road/pc-top.webp",
+      "/images/anomaly2-corona-road/sp-top.webp",
+      "/images/anomaly2-corona-road/feature-a.webp",
+      "/images/anomaly2-corona-road/feature-b.webp"
+    ],
     "demoUrl": "https://anomaly2.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/anomaly2-corona-road",
     "createdAt": "2026-12-02",
@@ -101,7 +106,12 @@
       "Web",
       "Social"
     ],
-    "images": [],
+    "images": [
+      "/images/hanoba/pc-top.webp",
+      "/images/hanoba/sp-top.webp",
+      "/images/hanoba/feature-a.webp",
+      "/images/hanoba/feature-b.webp"
+    ],
     "demoUrl": "https://hanoba.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/hanoba",
     "createdAt": "2026-06-20",

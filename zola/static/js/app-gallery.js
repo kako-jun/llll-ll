@@ -19,8 +19,8 @@ const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 function thumbUrl(src) {
   if (typeof src !== "string") return "";
   if (src.charAt(0) !== "/" || src.charAt(1) === "/") return src;
-  const m = src.match(/^([^?#]*?)(?<!-thumb)\.webp([?#].*)?$/i);
-  if (!m) return src;
+  const m = src.match(/^([^?#]*?)\.webp([?#].*)?$/i);
+  if (!m || /-thumb$/i.test(m[1])) return src;
   return m[1] + "-thumb.webp" + (m[2] || "");
 }
 
@@ -38,7 +38,7 @@ function youtubeEmbedUrl(id) {
  * 動画 URL の種別判定（純粋関数）。
  * @param {string} url
  * @returns {{kind:"youtube", id:string, embedUrl:string}|{kind:"file", src:string, mime:string}|null}
- *          対応外（YouTube 以外の外部サイト・不正 URL・非 http(s)）は null。
+ *          対応外（YouTube 以外の外部サイト・不正 URL・https 以外）は null。
  */
 function parseVideo(url) {
   if (typeof url !== "string" || !url) return null;
@@ -50,7 +50,8 @@ function parseVideo(url) {
   } catch (e) {
     return null;
   }
-  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  // https のみ（http は https ページで mixed content になる）。相対パスは https 基準で解決されるので通る。
+  if (u.protocol !== "https:") return null;
   const host = u.hostname.replace(/^www\./, "").replace(/^m\./, "");
   let id = null;
   if (host === "youtu.be") {
@@ -116,7 +117,10 @@ if (typeof module !== "undefined" && module.exports) {
       t.decoding = "async";
       // サムネが無い（404）／外部URLのときはメイン画像で代替する（描画エラーにしない）。
       t.addEventListener("error", () => {
-        if (t.getAttribute("src") !== full) t.src = full;
+        if (t.getAttribute("src") !== full) {
+          t.loading = "lazy";
+          t.src = full;
+        }
       });
       t.src = thumbUrl(full);
       btn.appendChild(t);

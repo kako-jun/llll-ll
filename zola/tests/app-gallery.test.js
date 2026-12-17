@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { thumbUrl, youtubeEmbedUrl, parseVideo } from "../static/js/app-gallery.js";
 
 // app-gallery.js の純粋関数（#96）。DOM は app-gallery-dom.test.js 側。
@@ -101,5 +103,21 @@ describe("parseVideo: 動画 URL の種別判定", () => {
   });
   it.each(["", null, undefined, 123, "not a url"])("不正な入力 (%s) は null", (v) => {
     expect(parseVideo(v)).toBeNull();
+  });
+});
+
+describe("#96 レビュー指摘: thumbUrl の後読み非依存・parseVideo は https のみ", () => {
+  it("thumbUrl: 既に -thumb のものは変えず、通常の webp は -thumb にする（後読みを使わない）", () => {
+    expect(thumbUrl("/images/a/x-thumb.webp")).toBe("/images/a/x-thumb.webp");
+    expect(thumbUrl("/images/a/x.webp?v=1")).toBe("/images/a/x-thumb.webp?v=1");
+    expect(thumbUrl("/images/a/x-thumb.webp#h")).toBe("/images/a/x-thumb.webp#h");
+    expect(readFileSync(join(process.cwd(), "zola/static/js/app-gallery.js"), "utf8")).not.toContain("(?<");
+  });
+  it("parseVideo: http の mp4・YouTube は null、https と相対パスは通る", () => {
+    expect(parseVideo("http://example.com/a.mp4")).toBeNull();
+    expect(parseVideo("http://youtu.be/dQw4w9WgXcQ")).toBeNull();
+    expect(parseVideo("https://example.com/a.mp4")).toEqual({ kind: "file", src: "https://example.com/a.mp4", mime: "video/mp4" });
+    expect(parseVideo("/images/a/clip.webm").kind).toBe("file");
+    expect(parseVideo("//evil.example/a.mp4")).toBeNull();
   });
 });

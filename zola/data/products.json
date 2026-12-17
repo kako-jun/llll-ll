@@ -360,7 +360,11 @@
       "OSS",
       "CLI"
     ],
-    "images": [],
+    "images": [
+      "/images/gitpp/pc-top.webp",
+      "/images/gitpp/feature-a.webp",
+      "/images/gitpp/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/gitpp",
     "createdAt": "2026-04-03",
     "updatedAt": "2026-04-13",

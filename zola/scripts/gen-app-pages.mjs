@@ -24,7 +24,7 @@
 //   - 冪等。products.json を変えたら再実行し、生成された content/apps/*.md をコミットする。
 //   - products.json に無くなった id の古い *.md（全言語）は掃除する（_index*.md は残す）。
 
-import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -64,7 +64,14 @@ export function landingTemplateName(id, lang) {
  *  言語の固定はしない（翻訳版はファイルを置くだけで有効になる）。dir はテスト用に差し替え可。 */
 export function resolveTemplate(app, lang, dir = templatesDir) {
   const name = landingTemplateName(app.id, lang);
-  return existsSync(join(dir, name)) ? name : "app.html";
+  // 0 バイトのファイルは「無し」扱い（app.html の load_data(required=false) も空は falsy で、判定を揃える）。
+  let size = 0;
+  try {
+    size = statSync(join(dir, name)).size;
+  } catch {
+    // ファイル無し
+  }
+  return size > 0 ? name : "app.html";
 }
 
 /** 1アプリ × 1言語分の frontmatter スタブを組み立てる。

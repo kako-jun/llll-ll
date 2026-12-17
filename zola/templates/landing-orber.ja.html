@@ -2,7 +2,7 @@
 {# landing-orber.ja.html — orber のスタンドアロン・ランディング（#78 サンプル群）。
    - ティザー寄り: ページ自体が orber の出力そのもの。暗い藍の闇に、写真の色を
      抜いた光の玉がゆっくり漂う。枠もカードも置かず、光と余白だけで売る。
-   - ja ページ専用テンプレ（templates/landing-orber.ja.html の有無で割り当て・#100）（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

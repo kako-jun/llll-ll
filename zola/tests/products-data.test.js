@@ -5,9 +5,6 @@ import { fileURLToPath } from "node:url";
 // JSON はテストファイル基準で Vite が解決・パースする（jsdom 下では import.meta.url が
 // file:// にならず fs+URL が使えないため、直接 import が確実）。
 import products from "../data/products.json";
-import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseVideo } from "../static/js/app-gallery.js";
 
 // products.json は4言語サイト（en/ja/zh/es）のデータ正本。

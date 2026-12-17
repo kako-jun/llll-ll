@@ -71,6 +71,7 @@ zola/
 - **ポップアップの導線リンク**（#94）: `templates/index.html` のモーダルに `.modal-landing` リンク（文言は全言語で `more` 固定（翻訳キーなし・#97）・既定は `hidden`）がある。`app-popup.js` は fetch した詳細ページに (1) スタンドアロンのマーカー、(2) 均一節 `.app-landing`、(3) `.app-landing-ref` のリンク、の順で導線を探し、あればリンクを表示して `.app-links` 行の open の次（open が無ければ先頭）へ移す。モーダルを閉じる／別アプリへ切り替えるときは再び隠し、`href` / `target` / `rel` を外して器（`.modal` 直下）へ戻す（状態を持ち越さない）。独立ランディングテンプレ（`landing-*.<lang>.html`）の詳細ページの open は #94 の対象外（アプリ固有デザインを持つため）。
 - **データ駆動の均一節（旧仕組み・現在は未使用）**: `app.html` には `landing: { ja: { start, features, faq } }` データから はじめかた／デモ／特徴／FAQを描く節が汎用機構として残っているが、全面ティザー化で `landing` データを持つアプリは無くなったため、現在はどのページにも描画されない。UI 文言は `config.toml` の `landing_start` / `landing_demo` / `landing_features` / `landing_faq`（4言語）。
 - **別のアプリ・別の言語に足すとき**: `templates/landing-<id>.<lang>.html` を新規作成するだけ（既存のスタンドアロン・テンプレを雛形に、アプリ自身のデザインで。翻訳版は既存の `.ja.html` を複製して訳す）。そのあと `node scripts/gen-app-pages.mjs` を再実行し、生成された `content/apps/<id>.<lang>.md`（`template` が変わる）を一緒にコミットする。`products.json` の編集は不要。
+- **規約の注意**: 0 バイトの `landing-<id>.<lang>.html` は「無し」扱い（gen の判定と `app.html` の `load_data(required=false)` を揃えるため）。`zola serve` 中にテンプレを**新規追加・削除**すると、追加直後の再ビルドで `Template ... not found` になる・描画が古いままになることがある（`templates/landing-*` の追加削除は serve が確実には追従しない。2026-12-17 実測）。**追加・削除したら `zola serve` を再起動**する（既存テンプレの中身の編集は追従する）。
 - テスト: `tests/landing.test.js`（全25件のマーカー・自前デザイン・chrome 非混入・chunkundo のポインタ節・別タブ印）＋ `products-data` / `config-translations` / `app-popup` / `gen-app-pages` の各テストの landing 検証。
 
 ## アプリ紹介の画像・動画（#96）

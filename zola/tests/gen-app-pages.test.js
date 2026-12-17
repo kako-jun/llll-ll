@@ -133,6 +133,11 @@ describe("renderPage path", () => {
       expect(renderPage(app, "ja", dir)).toContain('template = "app.html"');
     });
 
+    it("0 バイトのファイルは無し扱い（app.html 側の load_data と判定を揃える）", () => {
+      writeFileSync(join(dir, "landing-demo-app.ja.html"), "");
+      expect(resolveTemplate(app, "ja", dir)).toBe("app.html");
+    });
+
     it("別アプリ・言語無しのファイルには誤マッチしない", () => {
       writeFileSync(join(dir, "landing-other.ja.html"), "x");
       writeFileSync(join(dir, "landing-demo-app.html"), "x");

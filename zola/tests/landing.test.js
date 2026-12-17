@@ -4,6 +4,7 @@ import {
   cpSync,
   existsSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -375,9 +376,9 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
 // アプリ紹介のギャラリー・動画枠（#96・テンプレ文字列検査）。実描画は実ブラウザで確認済み。
 describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () => {
   const gallery = src("templates/_app_gallery.html");
-  const landingFiles = products
-    .filter((p) => p.landingTemplate)
-    .map((p) => `templates/${p.landingTemplate}`);
+  const landingFiles = readdirSync(join(zolaRoot, "templates"))
+    .filter((f) => /^landing-.+\.ja\.html$/.test(f))
+    .map((f) => `templates/${f}`);
   const stripTeraComments = (s) => s.replace(/\{#[\s\S]*?#\}/g, "");
   const galleryCode = stripTeraComments(gallery);
 
@@ -406,8 +407,8 @@ describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () =
     expect(src("templates/_gallery_css.html")).not.toMatch(/\.gallery:not\(\.is-enhanced\)/);
   });
 
-  it("landingTemplate を持つアプリが1件以上ある（導出元の健全性）", () => {
-    expect(landingFiles.length).toBeGreaterThan(0);
+  it("landing-*.ja.html が25件ある（導出元の健全性）", () => {
+    expect(landingFiles).toHaveLength(25);
   });
 
   it("app.html と全 landing-*.html は _app_gallery.html を include し、旧 hero の画像ループを持たない", () => {

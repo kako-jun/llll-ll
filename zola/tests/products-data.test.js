@@ -549,4 +549,14 @@ describe("products.json images / videos (#96)", () => {
       "/images/ear-sky/feature-b.webp",
     ]);
   });
+
+  it("diffai は自前の3枚（実行例・全体出力・YAML 出力）を images に持つ", () => {
+    const diffai = products.find((p) => p.id === "diffai");
+    expect(diffai).toBeTruthy();
+    expect(diffai.images).toEqual([
+      "/images/diffai/pc-top.webp",
+      "/images/diffai/feature-a.webp",
+      "/images/diffai/feature-b.webp",
+    ]);
+  });
 });

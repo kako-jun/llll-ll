@@ -365,6 +365,17 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("hacker-noroshi は自前の4枚のスクショ（pc-top → sp-top → feature-a → feature-b）を持つ", () => {
+    const hn = products.find((p) => p.id === "hacker-noroshi");
+    expect(hn).toBeTruthy();
+    expect(hn.images).toEqual([
+      "/images/hacker-noroshi/pc-top.webp",
+      "/images/hacker-noroshi/sp-top.webp",
+      "/images/hacker-noroshi/feature-a.webp",
+      "/images/hacker-noroshi/feature-b.webp",
+    ]);
+  });
+
   it("sid-note は ja 専用テンプレを持ちながらも images / articles / videos の素材を保持する", () => {
     const sidNote = products.find((p) => p.id === "sid-note");
     expect(sidNote).toBeTruthy();

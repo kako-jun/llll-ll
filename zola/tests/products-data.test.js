@@ -335,6 +335,16 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("avel は自前の4枚の静止画を持つ", () => {
+    const avel = products.find((p) => p.id === "avel");
+    expect(avel.images).toEqual([
+      "/images/avel/pc-top.webp",
+      "/images/avel/sp-top.webp",
+      "/images/avel/feature-a.webp",
+      "/images/avel/feature-b.webp",
+    ]);
+  });
+
   it("sid-note は ja 専用テンプレを持ちながらも images / articles / videos の素材を保持する", () => {
     const sidNote = products.find((p) => p.id === "sid-note");
     expect(sidNote).toBeTruthy();

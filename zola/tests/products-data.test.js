@@ -375,6 +375,17 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("hacker-noroshi は自前の4枚のスクショ（pc-top → sp-top → feature-a → feature-b）を持つ", () => {
+    const hn = products.find((p) => p.id === "hacker-noroshi");
+    expect(hn).toBeTruthy();
+    expect(hn.images).toEqual([
+      "/images/hacker-noroshi/pc-top.webp",
+      "/images/hacker-noroshi/sp-top.webp",
+      "/images/hacker-noroshi/feature-a.webp",
+      "/images/hacker-noroshi/feature-b.webp",
+    ]);
+  });
+
   it("sid-note は ja 専用テンプレを持ちながらも images / articles / videos の素材を保持する", () => {
     const sidNote = products.find((p) => p.id === "sid-note");
     expect(sidNote).toBeTruthy();
@@ -395,6 +406,17 @@ describe("products.json landing (#78)", () => {
     expect(sidNote.videos).toEqual([
       "https://youtu.be/bE_fR3AcX78",
       "https://youtu.be/MatsIe3Pgoc",
+    ]);
+  });
+
+  it("nostalgic は自前のスクショ4枚を images に持つ", () => {
+    const nostalgic = products.find((p) => p.id === "nostalgic");
+    expect(nostalgic).toBeTruthy();
+    expect(nostalgic.images).toEqual([
+      "/images/nostalgic/pc-top.webp",
+      "/images/nostalgic/sp-top.webp",
+      "/images/nostalgic/feature-a.webp",
+      "/images/nostalgic/feature-b.webp",
     ]);
   });
 
@@ -472,6 +494,17 @@ describe("products.json images / videos (#96)", () => {
     expect(missing).toEqual([]);
   });
 
+  it("theo-hayami は自前のスクリーンショット4枚を images に持つ", () => {
+    const theoHayami = products.find((p) => p.id === "theo-hayami");
+    expect(theoHayami).toBeTruthy();
+    expect(theoHayami.images).toEqual([
+      "/images/theo-hayami/pc-top.webp",
+      "/images/theo-hayami/sp-top.webp",
+      "/images/theo-hayami/feature-a.webp",
+      "/images/theo-hayami/feature-b.webp",
+    ]);
+  });
+
   it("videos は未設定か文字列配列で、長さは2以下", () => {
     const bad = withVideos.filter((p) => !Array.isArray(p.videos) || p.videos.some((s) => typeof s !== "string") || p.videos.length > 2);
     expect(bad.map((p) => p.id)).toEqual([]);
@@ -483,5 +516,16 @@ describe("products.json images / videos (#96)", () => {
       for (const v of p.videos) if (parseVideo(v) === null) bad.push(`${p.id}: ${v}`);
     }
     expect(bad).toEqual([]);
+  });
+
+  it("ear-sky は自前の4枚（PC・スマホ・アニメ字幕・投稿フォーム）を images に持つ", () => {
+    const earSky = products.find((p) => p.id === "ear-sky");
+    expect(earSky).toBeTruthy();
+    expect(earSky.images).toEqual([
+      "/images/ear-sky/pc-top.webp",
+      "/images/ear-sky/sp-top.webp",
+      "/images/ear-sky/feature-a.webp",
+      "/images/ear-sky/feature-b.webp",
+    ]);
   });
 });

@@ -1,5 +1,5 @@
 +++
-title = "Noun Gender: 8言語の名詞の性をクイズで学ぶ"
+title = "Noun Gender: 意味から引く、11言語の名詞の性の辞書"
 path = "ja/apps/noun-gender"
 template = "landing-noun-gender.html"
 

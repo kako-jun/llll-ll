@@ -959,16 +959,16 @@
   {
     "id": "noun-gender",
     "title": {
-      "en": "Noun Gender: Learn noun gender in eight languages through quizzes",
-      "ja": "Noun Gender: 8言語の名詞の性をクイズで学ぶ",
-      "zh": "Noun Gender: 用测验学习八种语言的名词性别",
-      "es": "Noun Gender: Aprende el género de los sustantivos en ocho idiomas con cuestionarios"
+      "en": "Noun Gender: Look up the gender of nouns by meaning, in 11 languages",
+      "ja": "Noun Gender: 意味から引く、11言語の名詞の性の辞書",
+      "zh": "Noun Gender: 按词义查询 11 种语言的名词性别",
+      "es": "Noun Gender: Busca el género de los sustantivos por significado en 11 idiomas"
     },
     "description": {
-      "ja": "8言語の名詞がもつ文法的な性を学べるサイト。4,600語以上を英語か対象言語で検索でき、意味や記憶術も付く。性を当てるクイズや発音再生、11言語の UI もそなえている。",
-      "en": "A site for learning the grammatical gender of nouns across eight languages. Search over 4,600 words in English or the target language, with meanings and mnemonics included. It also has gender-guessing quizzes, pronunciation playback, and an 11-language UI.",
-      "zh": "一个学习八种语言名词语法性别的网站。可用英语或目标语言检索超过 4,600 个词，附带词义与记忆法。还设有猜性别测验、发音播放和 11 种语言的界面。",
-      "es": "Un sitio para aprender el género gramatical de los sustantivos en ocho idiomas. Busca más de 4.600 palabras en inglés o en la lengua de destino, con significados y reglas mnemotécnicas. Incluye cuestionarios para adivinar el género, reproducción de la pronunciación y una interfaz en 11 idiomas."
+      "ja": "意味から名詞の性を引ける辞書。101の意味ごとに、英語・日本語・中国語・フランス語・ドイツ語・スペイン語・イタリア語・ポルトガル語・ロシア語・アラビア語・ヒンディー語の1,349語を並べ、冠詞・性（m/f/n/mf）・複数形を色分けで見比べられる。意味の近さ、挿絵、例文、女声・男声の音声、検索、辞書言語の絞り込み、性を当てるクイズ（正誤はその場で表示）、ダークテーマもそなえる。UI は日本語と英語。",
+      "en": "A dictionary for looking up noun gender by meaning. For each of 101 meanings, it lines up 1,349 words across English, Japanese, Chinese, French, German, Spanish, Italian, Portuguese, Russian, Arabic and Hindi, with article, gender (m/f/n/mf) and plural color-coded side by side. It also has related-meaning links, illustrations, example sentences, female and male voice audio, search, filtering by dictionary language, a gender-guessing quiz with instant right/wrong feedback, and a dark theme. The UI is in Japanese and English.",
+      "zh": "一部按词义查询名词性别的词典。围绕 101 个词义，并列英语、日语、中文、法语、德语、西班牙语、意大利语、葡萄牙语、俄语、阿拉伯语、印地语共 1,349 个词，冠词、性（m/f/n/mf）和复数形用颜色区分，便于对照。还有词义的远近关系、插图、例句、女声与男声发音、检索、按词典语言筛选、即时显示对错的猜性别测验，以及深色主题。界面为日语和英语。",
+      "es": "Un diccionario para buscar el género de los sustantivos por significado. Para cada uno de los 101 significados reúne 1.349 palabras en inglés, japonés, chino, francés, alemán, español, italiano, portugués, ruso, árabe e hindi, con artículo, género (m/f/n/mf) y plural en colores para compararlos. Incluye cercanía entre significados, ilustraciones, frases de ejemplo, audio con voz femenina y masculina, búsqueda, filtro por idioma del diccionario, un cuestionario para adivinar el género con acierto o error al instante y tema oscuro. La interfaz está en japonés e inglés."
     },
     "tags": [
       "OSS",
@@ -979,7 +979,7 @@
     "demoUrl": "https://noun-gender.llll-ll.com",
     "repositoryUrl": "https://github.com/kako-jun/noun-gender",
     "createdAt": "2025-06-27",
-    "updatedAt": "2025-01-18",
+    "updatedAt": "2026-12-17",
     "featured": false,
     "icon": "/images/apps/noun-gender.webp",
     "effort": {

@@ -345,6 +345,16 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("mypace は自前の4枚（うち feature-a はアニメ WebP）を持つ", () => {
+    const mypace = products.find((p) => p.id === "mypace");
+    expect(mypace.images).toEqual([
+      "/images/mypace/pc-top.webp",
+      "/images/mypace/sp-top.webp",
+      "/images/mypace/feature-a.webp",
+      "/images/mypace/feature-b.webp",
+    ]);
+  });
+
   it("avel は自前の4枚の静止画を持つ", () => {
     const avel = products.find((p) => p.id === "avel");
     expect(avel.images).toEqual([

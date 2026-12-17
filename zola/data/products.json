@@ -322,7 +322,11 @@
       "OSS",
       "CLI"
     ],
-    "images": [],
+    "images": [
+      "/images/jiwa/pc-top.webp",
+      "/images/jiwa/feature-a.webp",
+      "/images/jiwa/feature-b.webp"
+    ],
     "demoUrl": "https://crates.io/crates/jiwa",
     "repositoryUrl": "https://github.com/kako-jun/jiwa",
     "createdAt": "2026-05-29",

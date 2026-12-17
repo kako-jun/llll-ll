@@ -581,4 +581,14 @@ describe("products.json images / videos (#96)", () => {
       "/images/gitpp/feature-b.webp",
     ]);
   });
+
+  it("jiwa は自前のスクショ3枚（浮かび上がり・アニメ・ヘルプ）を images に持つ", () => {
+    const jiwa = products.find((p) => p.id === "jiwa");
+    expect(jiwa).toBeTruthy();
+    expect(jiwa.images).toEqual([
+      "/images/jiwa/pc-top.webp",
+      "/images/jiwa/feature-a.webp",
+      "/images/jiwa/feature-b.webp",
+    ]);
+  });
 });

@@ -111,7 +111,7 @@ describe("config.toml ギャラリー用翻訳キー（#96）", () => {
 
   it("テンプレが参照するキーは galleryKeys に含まれる（キー名の取り違え検知）", () => {
     const tpl = readFileSync(join(__dirname, "..", "templates/_app_gallery.html"), "utf8") +
-      readFileSync(join(__dirname, "..", "templates/app.html"), "utf8");
+      readFileSync(join(__dirname, "..", "templates/_gallery_js.html"), "utf8");
     for (const k of ["video_play_aria", "lightbox_open_aria", "lightbox_aria", "modal_close_aria"]) {
       expect(tpl, k).toContain(`trans(key='${k}'`);
     }

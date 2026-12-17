@@ -221,6 +221,7 @@
     @media (prefers-reduced-motion: reduce) {
       .co-caret { animation: none; }
     }
+    {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 </head>
@@ -289,5 +290,6 @@
     {% endif %}
     <p class="co-foot">chillout.nvim — 打つのをやめたら、一度だけ。:checkhealth chillout</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

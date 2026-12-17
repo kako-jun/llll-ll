@@ -1,0 +1,10 @@
+    /* 拡大表示（#96）。共有ライトボックス（lightbox-core.js が開閉）の見た目。index.html は自前で持つので、app.html と landing-*.html が <style> 内で include する。
+       landing は変数を持たないので既定値を添える。 */
+    .lightbox-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 12px; }
+    .lightbox-overlay[hidden] { display: none; }
+    .lightbox { position: relative; background: var(--panel-bg, #1e1e1e); border: 2px solid var(--border, #4c4); padding: 1.2em; max-width: 92vw; max-height: 90vh; display: flex; align-items: center; justify-content: center; }
+    .lightbox-close { position: absolute; top: 8px; right: 10px; background: none; border: none; color: var(--border, #4c4); font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0; z-index: 1; }
+    .lightbox-close:focus:not(:focus-visible) { outline: none; }
+    .lightbox:focus { outline: none; }
+    .lightbox-img { display: block; max-width: 90vw; max-height: 85vh; object-fit: contain; }
+    body.modal-open { overflow: hidden; }

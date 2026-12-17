@@ -169,6 +169,7 @@
     @media (prefers-reduced-motion: reduce) {
       .mp-star { animation: none; }
     }
+    {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 </head>
@@ -234,5 +235,6 @@
     {% endif %}
     <p class="mp-foot">MY PACE — あなたのペースを、待っています。</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

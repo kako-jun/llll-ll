@@ -197,6 +197,7 @@
     @media (prefers-reduced-motion: reduce) {
       .ss-digits .pair { animation: none; }
     }
+    {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 </head>
@@ -280,5 +281,6 @@
     {% endif %}
     <p class="ss-foot">sasso — 消える数字を、仕組め。</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

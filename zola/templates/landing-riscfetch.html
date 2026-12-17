@@ -183,6 +183,7 @@
     @media (prefers-reduced-motion: reduce) {
       .rf-caret { animation: none; }
     }
+    {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 </head>
@@ -260,5 +261,6 @@
     {% endif %}
     <p class="rf-foot">riscfetch — RISC-V only. No exceptions.</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

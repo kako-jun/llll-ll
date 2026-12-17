@@ -14,6 +14,7 @@
   {% for img in app.images %}
   <img class="gallery-img" src="{{ img | safe }}" alt="{{ og_title }} ({{ loop.index }}/{{ app.images | length }})" decoding="async"{% if not loop.first %} loading="lazy"{% endif %} />
   {% endfor %}
+  <noscript><style>.app-detail .gallery .gallery-img { display: block !important; }</style></noscript>
 </div>
 {% endif %}
 {% if app.videos and app.videos | length > 0 %}

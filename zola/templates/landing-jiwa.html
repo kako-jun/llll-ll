@@ -158,6 +158,7 @@
     @media (prefers-reduced-motion: reduce) {
       .jw-headline .ch, .jw-lead { animation: none; opacity: 1; filter: none; transform: none; }
     }
+    {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 </head>
@@ -217,5 +218,6 @@
     {% endif %}
     <p class="jw-foot">jiwa — text, emerging slowly.</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

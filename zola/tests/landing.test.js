@@ -414,20 +414,37 @@ describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () =
     }
   });
 
-  it("app.html は .lightbox-overlay[hidden]{display:none} を併記する", () => {
-    expect(appHtml).toMatch(/\.lightbox-overlay\[hidden\]\s*\{\s*display:\s*none;?\s*\}/);
+  it("lightbox の CSS（[hidden] 併記込み）は _lightbox_css.html にあり、app.html と全 landing-*.html が include する", () => {
+    const css = src("templates/_lightbox_css.html");
+    expect(css).toMatch(/\.lightbox-overlay\[hidden\]\s*\{\s*display:\s*none;?\s*\}/);
+    for (const f of ["templates/app.html", ...landingFiles]) {
+      expect(src(f), f).toContain('{% include "_lightbox_css.html" %}');
+    }
   });
 
   it("index.html は app-gallery.js を defer で読む", () => {
     expect(indexHtml).toContain('<script defer src="/js/app-gallery.js"></script>');
   });
 
-  it("app.html は lightbox-core.js と app-gallery.js を defer で読み、lightbox-core.js が先", () => {
-    const core = appHtml.indexOf('<script defer src="/js/lightbox-core.js"></script>');
-    const gal = appHtml.indexOf('<script defer src="/js/app-gallery.js"></script>');
+  it("_gallery_js.html は overlay markup と lightbox-core.js → app-gallery.js（defer・この順）を持つ", () => {
+    const js = src("templates/_gallery_js.html");
+    expect(js).toContain('class="lightbox-overlay" hidden');
+    const core = js.indexOf('<script defer src="/js/lightbox-core.js"></script>');
+    const gal = js.indexOf('<script defer src="/js/app-gallery.js"></script>');
     expect(core).toBeGreaterThan(-1);
-    expect(gal).toBeGreaterThan(-1);
-    expect(core).toBeLessThan(gal);
+    expect(gal).toBeGreaterThan(core);
+  });
+
+  it("app.html と全 landing-*.html は _gallery_js.html を </body> 直前・.app-detail の外で1回だけ include する", () => {
+    for (const f of ["templates/app.html", ...landingFiles]) {
+      const code = src(f);
+      const inc = '{% include "_gallery_js.html" %}';
+      expect(code.split(inc).length - 1, f).toBe(1);
+      expect(code.indexOf(inc), f).toBeGreaterThan(code.lastIndexOf("</main>"));
+      expect(code.indexOf(inc), f).toBeLessThan(code.lastIndexOf("</body>"));
+    }
+    // ポップアップ側（index.html）は自前の島を持つので二重に読まない。
+    expect(indexHtml).not.toContain("_gallery_js.html");
   });
 
   it("og:image は images の先頭（app.images[0]）を使い、無ければ footer-bg.webp にする", () => {

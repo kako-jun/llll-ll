@@ -265,6 +265,7 @@
     @media (prefers-reduced-motion: reduce) {
       .salad-mascot { animation: none; }
     }
+    {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 </head>
@@ -426,5 +427,6 @@
       stage.addEventListener("blur", off);
     })();
   </script>
+{% include "_gallery_js.html" %}
 </body>
 </html>

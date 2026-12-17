@@ -195,6 +195,7 @@
     @media (prefers-reduced-motion: reduce) {
       .dx-caret { animation: none; }
     }
+    {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 </head>
@@ -298,5 +299,6 @@
     {% endif %}
     <p class="dx-foot">diffx — compares meaning, not text.</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

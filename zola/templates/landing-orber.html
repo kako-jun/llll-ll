@@ -215,6 +215,7 @@
     @media (prefers-reduced-motion: reduce) {
       .orb-orb { animation: none; }
     }
+    {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 </head>
@@ -301,5 +302,6 @@
     {% endif %}
     <p class="orb-foot">orber — 写真の色が、玉になって漂う。</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

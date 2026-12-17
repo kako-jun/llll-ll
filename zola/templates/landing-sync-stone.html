@@ -169,6 +169,7 @@
     .app-detail .app-links a { color: var(--ss-thread); }
     .app-detail .app-meta { margin-top: 10px; font-size: .8rem; color: var(--ss-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
     .ss-foot { color: var(--ss-faint); font-size: .85rem; text-align: center; padding: 18px 0 44px; margin: 0; letter-spacing: .14em; }
+    {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 </head>
@@ -241,5 +242,6 @@ tags: [...]
     {% endif %}
     <p class="ss-foot">SyncStone — 星紡のメモワール。日記は、残した人のものになる。</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

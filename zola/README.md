@@ -77,7 +77,7 @@ zola/
 
 `data/products.json` の `images` / `videos` は、ポップアップと詳細ページ（`/apps/{id}/`・ja の `landing-*.html` も同じ部品）に出る。描画は `templates/_app_gallery.html`（見た目は `_gallery_css.html`）、挙動は `static/js/app-gallery.js`。
 
-- **見た目**: アイコンは小さく別扱い。画像が1枚以上あれば「大きな1枚（メイン）＋サムネ列」（1枚だけならサムネ列なし）。メインのクリックで共有ライトボックス（`lightbox-core.js`）に拡大し、閉じるとポップアップに戻る。JS が無くても画像は縦に並んで見える。画像0枚・動画なしのアプリは従来と同じ表示。
+- **見た目**: アイコンは小さく別扱い。画像が1枚以上あれば「大きな1枚（メイン）＋サムネ列」（1枚だけならサムネ列なし）。メインのクリックで共有ライトボックス（`lightbox-core.js`）に拡大し、閉じるとポップアップに戻る。JS が無くても画像は縦に並んで見える。ja の landing 単体ページも `_gallery_js.html`（拡大の器＋`lightbox-core.js`→`app-gallery.js`）を `</body>` 前で include するので、サムネ・拡大・動画ファサードが効く（拡大の CSS は `_lightbox_css.html`）。画像0枚・動画なしのアプリは従来と同じ表示。
 - **`images`**: 先頭が og:image を兼ねる（Web は PC 版トップ、CLI はメイン画面）。枚数の目安は Web 4・CLI 3。2枚目以降は lazy 読み込み。
 - **サムネ規約**: ローカル `/images/<id>/foo.webp` のサムネは `/images/<id>/foo-thumb.webp`（`thumbUrl`）。外部 URL・サムネ無し（404）はメイン画像で代替する。
 - **画像の予算**（小さい容量ですぐ表示するため）: メイン webp は幅1200px以内・目標100KB以下、サムネは幅320px以内・目標15KB以下、1アプリの静止画合計は約500KB以内。画像は `static/images/<id>/` に webp で置く。生成例: `magick in.png -resize 1200x -quality 80 foo.webp && magick in.png -resize 320x -quality 75 foo-thumb.webp`（cwebp でも可）。

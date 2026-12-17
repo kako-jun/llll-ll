@@ -304,6 +304,17 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("3min は自前スクショ4枚を images に持つ", () => {
+    const threeMin = products.find((p) => p.id === "3min");
+    expect(threeMin).toBeTruthy();
+    expect(threeMin.images).toEqual([
+      "/images/3min/pc-top.webp",
+      "/images/3min/sp-top.webp",
+      "/images/3min/feature-a.webp",
+      "/images/3min/feature-b.webp",
+    ]);
+  });
+
   it("sid-note は ja 専用テンプレを持ちながらも images / articles / videos の素材を保持する", () => {
     const sidNote = products.find((p) => p.id === "sid-note");
     expect(sidNote).toBeTruthy();

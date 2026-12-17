@@ -596,7 +596,12 @@
       "OSS",
       "Web"
     ],
-    "images": [],
+    "images": [
+      "/images/3min/pc-top.webp",
+      "/images/3min/sp-top.webp",
+      "/images/3min/feature-a.webp",
+      "/images/3min/feature-b.webp"
+    ],
     "demoUrl": "https://3min.llll-ll.com/",
     "repositoryUrl": "https://github.com/kako-jun/3min",
     "createdAt": "2025-11-29",

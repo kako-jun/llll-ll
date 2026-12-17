@@ -881,11 +881,7 @@
     /* ポップアップ内に注入される .app-detail（app.html のフラグメント）の最低限の体裁。
        詳細スタイルは app.html 側が持つが、注入断片には届かないのでここで主要要素だけ寄せる。 */
     .modal-body .app-detail { display: flex; flex-direction: column; gap: 14px; padding-right: 0.6em; }
-    .modal-body .app-detail .hero { display: flex; flex-wrap: wrap; gap: 10px; }
-    .modal-body .app-detail .hero img {
-      max-width: 150px; max-height: 150px; object-fit: contain;
-      border: 1px solid var(--border-muted); background: var(--bg);
-    }
+    .modal-body .app-detail .app-head { margin-bottom: 0; }
     {% include "_gallery_css.html" %}
     .modal-body .app-detail h1 { margin: 0; color: var(--border); font-size: 1.15rem; line-height: 1.35; }
     .modal-body .app-detail h1 .title-tagline { font-weight: normal; opacity: 0.6; }

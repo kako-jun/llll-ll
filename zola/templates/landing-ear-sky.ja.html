@@ -239,7 +239,6 @@
 
     /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
     .app-detail { max-width: 880px; margin: 0 auto; padding: 52px 24px 56px; }
-    .app-detail .hero img { max-width: 130px; max-height: 130px; object-fit: contain; }
     .app-detail h1 { font-size: 1.3rem; font-weight: 900; margin: 8px 0; line-height: 1.45; }
     .app-detail .app-desc { color: var(--es-ink); margin: 0 0 10px; white-space: pre-wrap; }
     .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
@@ -335,8 +334,8 @@
 
   {% if app %}
   <main class="app-detail">
+    <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
     {% include "_app_gallery.html" %}
-    <h1>{{ og_title }}</h1>
     {% if app_desc %}
     <p class="app-desc">{{ app_desc }}</p>
     {% endif %}

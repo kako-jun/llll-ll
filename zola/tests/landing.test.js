@@ -348,9 +348,9 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       const detail = doc.querySelector(".app-detail");
       expect(detail, id).not.toBeNull();
       // スタンドアロンの断片は products.images を素の <img> で描く（.app-images の
-      // ラッパは app.html 側だけ）。アイコン（.hero-icon）を除いた src 列で比べる。
+      // ラッパは app.html 側だけ）。アイコン（.app-icon）を除いた src 列で比べる。
       const imgs = [...detail.querySelectorAll("img")].filter(
-        (i) => !i.classList.contains("hero-icon")
+        (i) => !i.classList.contains("app-icon")
       );
       expect(imgs.map((i) => i.getAttribute("src")), id).toEqual(app.images);
       expect(imgs).toHaveLength(imageCount);
@@ -417,6 +417,26 @@ describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () =
       expect(code, f).toContain('{% include "_app_gallery.html" %}');
       expect(code, f).not.toMatch(/\{% for img in app\.images %\}/);
     }
+  });
+
+  it("アイコンはアプリ名 h1 の左に固定（.app-head 内で _app_icon.html が h1 の直前・ギャラリーは h1 の後ろ）", () => {
+    for (const f of ["templates/app.html", ...landingFiles]) {
+      const code = stripTeraComments(src(f));
+      const icon = code.indexOf('{% include "_app_icon.html" %}');
+      const h1 = code.indexOf("<h1>");
+      const gal = code.indexOf('{% include "_app_gallery.html" %}');
+      expect(icon, f).toBeGreaterThan(-1);
+      expect(code, f).toMatch(/<div class="app-head">\{% include "_app_icon\.html" %\}<h1>/);
+      expect(icon, f).toBeLessThan(h1);
+      expect(gal, f).toBeGreaterThan(code.indexOf("</h1></div>"));
+    }
+    expect(stripTeraComments(src("templates/_app_gallery.html"))).not.toContain("app.icon");
+  });
+
+  it("_gallery_css.html に .app-icon の 48px・cover 規則（一覧カードの .card-thumb と同じ見た目）がある", () => {
+    const css = src("templates/_gallery_css.html");
+    expect(css).toMatch(/\.app-detail \.app-head \.app-icon\s*\{[^}]*width:\s*48px;\s*height:\s*48px;\s*object-fit:\s*cover/);
+    expect(css).toMatch(/\.app-detail \.app-head\s*\{[^}]*display:\s*flex/);
   });
 
   it("index.html・app.html・全 landing-*.html は _gallery_css.html を include する", () => {

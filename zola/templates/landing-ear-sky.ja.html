@@ -246,6 +246,7 @@
     .app-detail .app-tag { font-size: 0.82rem; font-weight: 800; color: var(--es-red-deep); }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 800; }
     .app-detail .app-links a { color: var(--es-blue); }
+    .app-detail .app-qr { --app-qr-color: var(--es-blue); }
     .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--es-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
     .es-foot { text-align: center; color: var(--es-muted); font-size: 0.85rem; font-weight: 700; padding: 0 24px 42px; margin: 0; }
 
@@ -349,6 +350,7 @@
     <div class="app-links">
       {% set with_articles = true %}{% include "_app_links.html" %}
     </div>
+    {% include "_app_qr.html" %}
     <div class="app-meta">
       {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
       {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}

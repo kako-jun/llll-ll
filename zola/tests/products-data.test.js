@@ -304,6 +304,16 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("osaka-kenpo は自前の4枚を持つ", () => {
+    const ok = products.find((p) => p.id === "osaka-kenpo");
+    expect(ok.images).toEqual([
+      "/images/osaka-kenpo/pc-top.webp",
+      "/images/osaka-kenpo/sp-top.webp",
+      "/images/osaka-kenpo/feature-a.webp",
+      "/images/osaka-kenpo/feature-b.webp",
+    ]);
+  });
+
   it("sid-note は ja 専用テンプレを持ちながらも images / articles / videos の素材を保持する", () => {
     const sidNote = products.find((p) => p.id === "sid-note");
     expect(sidNote).toBeTruthy();

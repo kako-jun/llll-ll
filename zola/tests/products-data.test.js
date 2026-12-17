@@ -552,4 +552,13 @@ describe("products.json images / videos (#96)", () => {
       "/images/ear-sky/feature-b.webp",
     ]);
   });
+
+  it("lawkit は実行結果の自前スクショ3枚を images に持つ", () => {
+    const lawkit = products.find((p) => p.id === "lawkit");
+    expect(lawkit.images).toEqual([
+      "/images/lawkit/pc-top.webp",
+      "/images/lawkit/feature-a.webp",
+      "/images/lawkit/feature-b.webp",
+    ]);
+  });
 });

@@ -388,6 +388,17 @@ describe("products.json landing (#78)", () => {
     ]);
   });
 
+  it("nostalgic は自前のスクショ4枚を images に持つ", () => {
+    const nostalgic = products.find((p) => p.id === "nostalgic");
+    expect(nostalgic).toBeTruthy();
+    expect(nostalgic.images).toEqual([
+      "/images/nostalgic/pc-top.webp",
+      "/images/nostalgic/sp-top.webp",
+      "/images/nostalgic/feature-a.webp",
+      "/images/nostalgic/feature-b.webp",
+    ]);
+  });
+
   it("sync-stone は ja 専用テンプレを持ちながらも articles の素材を保持し、images は空で demoUrl は持たない", () => {
     const syncStone = products.find((p) => p.id === "sync-stone");
     expect(syncStone).toBeTruthy();

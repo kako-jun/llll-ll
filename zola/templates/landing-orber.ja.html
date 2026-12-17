@@ -215,6 +215,8 @@
     @media (prefers-reduced-motion: reduce) {
       .orb-orb { animation: none; }
     }
+    {% include "_lightbox_css.html" %}
+    {% include "_gallery_css.html" %}
   </style>
 </head>
 <body>
@@ -278,14 +280,7 @@
 
     {% if app %}
     <main class="app-detail">
-      {% if app.icon or (app.images and app.images | length > 0) %}
-      <div class="hero">
-        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
-        {% for img in app.images %}
-        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
-        {% endfor %}
-      </div>
-      {% endif %}
+      {% include "_app_gallery.html" %}
       <h1>{{ og_title }}</h1>
       {% if app_desc %}
       <p class="app-desc">{{ app_desc }}</p>
@@ -307,5 +302,6 @@
     {% endif %}
     <p class="orb-foot">orber — 写真の色が、玉になって漂う。</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

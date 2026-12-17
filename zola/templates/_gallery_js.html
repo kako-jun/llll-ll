@@ -1,0 +1,10 @@
+{# _gallery_js.html — 拡大表示の器とギャラリーの島（#96）。app.html と全 landing-*.html が </body> 直前（.app-detail の外）で include する。
+   index.html は自前のライトボックスと島を持つので include しない。lightbox-core.js が先（app-gallery.js が window.llllLightbox を使う）。 #}
+  <div class="lightbox-overlay" hidden>
+    <div class="lightbox" role="dialog" aria-modal="true" tabindex="-1" aria-label="{{ trans(key='lightbox_aria', lang=lang) }}">
+      <button type="button" class="lightbox-close" aria-label="{{ trans(key='modal_close_aria', lang=lang) }}">×</button>
+      <img class="lightbox-img" src="" alt="" />
+    </div>
+  </div>
+  <script defer src="/js/lightbox-core.js"></script>
+  <script defer src="/js/app-gallery.js"></script>

@@ -144,6 +144,11 @@ Note: The font families above describe the retired React `src/` SPA (Noto via Go
 - Triangle pointer: two-layer (outer border in `var(--primary-color)`, inner fill in `var(--input-background)`)
 - Scrollbar: custom styled, width 20px, thumb `var(--primary-color)`, hover `var(--link-color)`, border-radius 10px
 
+### App Gallery (popup / detail page)
+
+- Large main image (fixed-height box, `object-fit: contain`, `--border-muted` frame) + thumbnail row (72x56, current = `--border` frame). Tap/click/Enter on the main image enlarges it in the shared lightbox.
+- Videos sit in a 16:9 `#000` box below, with a green `▶` facade for YouTube. No new colors or fonts.
+
 ### Theme Toggle
 
 - Switch: 50x24px, border-radius 2px

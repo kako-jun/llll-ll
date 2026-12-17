@@ -5,6 +5,10 @@ import { fileURLToPath } from "node:url";
 // JSON はテストファイル基準で Vite が解決・パースする（jsdom 下では import.meta.url が
 // file:// にならず fs+URL が使えないため、直接 import が確実）。
 import products from "../data/products.json";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseVideo } from "../static/js/app-gallery.js";
 
 // products.json は4言語サイト（en/ja/zh/es）のデータ正本。
 // #14 で日本語(ja)を master にした。en/zh/es の title/description は省略可で、
@@ -306,7 +310,7 @@ describe("products.json landing (#78)", () => {
     expect(sidNote.articles).toEqual([
       { label: "Zenn", url: "https://zenn.dev/kako_jun/articles/00dde8f9a28524" },
     ]);
-    // videos はテンプレートが参照していないため、データレベルでのみ保持を固定する。
+    // videos は _app_gallery.html が最大2件まで参照する（YouTube はファサードで埋め込み）。データ保持もここで固定する。
     expect(sidNote.videos).toHaveLength(2);
     expect(sidNote.videos).toEqual([
       "https://youtu.be/bE_fR3AcX78",
@@ -339,5 +343,65 @@ describe("products.json landing (#78)", () => {
       expect(riscfetch.description[lang], lang).toContain(phrase);
       expect(riscfetch.description[lang], lang).not.toContain("147");
     }
+  });
+});
+
+// ギャラリー・動画のデータ契約（#96）。
+describe("products.json images / videos (#96)", () => {
+  const staticRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "static");
+  const withImages = products.filter((p) => p.images !== undefined);
+  const withVideos = products.filter((p) => p.videos !== undefined);
+  const isLocalImage = (s) => s.startsWith("/");
+
+  it("images は未設定か文字列配列", () => {
+    const bad = withImages.filter((p) => !Array.isArray(p.images) || p.images.some((s) => typeof s !== "string" || !s));
+    expect(bad.map((p) => p.id)).toEqual([]);
+  });
+
+  it("images の要素は /images/<id>/… の webp・gif・png か https:// の URL", () => {
+    const bad = [];
+    for (const p of withImages) {
+      for (const s of p.images) {
+        const ok = /^https:\/\//.test(s) || new RegExp(`^/images/${p.id.replace(/[.]/g, "\\.")}/.+\\.(webp|gif|png)$`).test(s);
+        if (!ok) bad.push(`${p.id}: ${s}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("ローカル画像（/images/…）は static 配下に実在する", () => {
+    const missing = [];
+    for (const p of withImages) {
+      for (const s of p.images.filter(isLocalImage)) {
+        if (!existsSync(join(staticRoot, s.split(/[?#]/)[0]))) missing.push(`${p.id}: ${s}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("ローカルの foo.webp（-thumb でないもの）には foo-thumb.webp が実在する", () => {
+    const missing = [];
+    for (const p of withImages) {
+      for (const s of p.images.filter(isLocalImage)) {
+        const path = s.split(/[?#]/)[0];
+        if (!/\.webp$/i.test(path) || /-thumb\.webp$/i.test(path)) continue;
+        const thumb = path.replace(/\.webp$/i, "-thumb.webp");
+        if (!existsSync(join(staticRoot, thumb))) missing.push(`${p.id}: ${thumb}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("videos は未設定か文字列配列で、長さは2以下", () => {
+    const bad = withVideos.filter((p) => !Array.isArray(p.videos) || p.videos.some((s) => typeof s !== "string") || p.videos.length > 2);
+    expect(bad.map((p) => p.id)).toEqual([]);
+  });
+
+  it("videos の各要素は parseVideo が受理する形式（YouTube か mp4/webm）", () => {
+    const bad = [];
+    for (const p of withVideos) {
+      for (const v of p.videos) if (parseVideo(v) === null) bad.push(`${p.id}: ${v}`);
+    }
+    expect(bad).toEqual([]);
   });
 });

@@ -57,7 +57,7 @@ zola/
 │   ├── archive.html       # 年別アーカイブ /[{lang}/]archive/
 │   ├── tags/              # タグ一覧 /[{lang}/]tags/ とタグ別 /[{lang}/]tags/{name}/
 │   └── 404.html           # avel base 非継承の自前 404
-├── static/js/             # vanilla JS の島（defer・PE）: prefs / theme-toggle / tetris / apps-filter / app-popup / daily-art / visits-counter / mypace-feed
+├── static/js/             # vanilla JS の島（defer・PE）: prefs / theme-toggle / tetris / apps-filter / app-popup / app-gallery / daily-art / visits-counter / mypace-feed
 └── themes/avel            # submodule
 ```
 
@@ -73,6 +73,18 @@ zola/
 - **別のアプリ・別の言語に足すとき**: `templates/landing-<id>.<lang>.html` を新規作成するだけ（既存のスタンドアロン・テンプレを雛形に、アプリ自身のデザインで。翻訳版は既存の `.ja.html` を複製して訳す）。そのあと `node scripts/gen-app-pages.mjs` を再実行し、生成された `content/apps/<id>.<lang>.md`（`template` が変わる）を一緒にコミットする。`products.json` の編集は不要。
 - テスト: `tests/landing.test.js`（全25件のマーカー・自前デザイン・chrome 非混入・chunkundo のポインタ節・別タブ印）＋ `products-data` / `config-translations` / `app-popup` / `gen-app-pages` の各テストの landing 検証。
 
+## アプリ紹介の画像・動画（#96）
+
+`data/products.json` の `images` / `videos` は、ポップアップと詳細ページ（`/apps/{id}/`・ja の `landing-*.html` も同じ部品）に出る。描画は `templates/_app_gallery.html`（見た目は `_gallery_css.html`）、挙動は `static/js/app-gallery.js`。
+
+- **見た目**: アイコンは小さく別扱い。画像が1枚以上あれば「大きな1枚（メイン）＋サムネ列」（1枚だけならサムネ列なし）。メインのクリックで共有ライトボックス（`lightbox-core.js`）に拡大し、閉じるとポップアップに戻る。JS が無くても画像は縦に並んで見える。ja の landing 単体ページも `_gallery_js.html`（拡大の器＋`lightbox-core.js`→`app-gallery.js`）を `</body>` 前で include するので、サムネ・拡大・動画ファサードが効く（拡大の CSS は `_lightbox_css.html`）。画像0枚・動画なしのアプリは従来と同じ表示。
+- **`images`**: 先頭が og:image を兼ねる（Web は PC 版トップ、CLI はメイン画面）。枚数の目安は Web 4・CLI 3。2枚目以降は lazy 読み込み。
+- **サムネ規約**: ローカル `/images/<id>/foo.webp` のサムネは `/images/<id>/foo-thumb.webp`（`thumbUrl`）。外部 URL はサムネ無しでメイン画像で代替する。**ローカル画像は必ず `-thumb.webp` を用意する**（`products-data` のテストで必須）。無い場合も描画エラーにはならずメインで代替するが、サムネ列でフル解像度を読んでしまう。専用サムネが無い2枚目以降の画像（外部 URL・GIF/PNG/JPG）は、サムネ列に画像を出さず番号ボタンだけ出し、選んだときに初めて読み込む。1枚目は専用サムネが無くても lazy で読む。
+- **画像の予算**（小さい容量ですぐ表示するため）: メイン webp は幅1200px以内・目標100KB以下、サムネは幅320px以内・目標15KB以下、1アプリの静止画合計は約500KB以内。画像は `static/images/<id>/` に webp で置く。生成例: `magick in.png -resize 1200x -quality 80 foo.webp && magick in.png -resize 320x -quality 75 foo-thumb.webp`（cwebp でも可）。
+- **アニメ画像**: 紹介動画でない「画面の動き」は、アニメ画像を売りの画面の枠の中身として `images` に入れる（枠は増やさない）。推奨はアニメ WebP、目標は幅640px以内・5秒以内・約10fps・300KB以下。GIF も使えるが予算のため WebP を優先。サムネは静止画の `-thumb.webp`（アニメにしない）。変換例: `ffmpeg -i in.mp4 -vf "fps=10,scale=640:-1" -loop 0 -quality 70 foo.webp`。
+- **`videos`**（最大2件）: YouTube（`youtu.be/…` / `youtube.com/watch?v=…`）は枠だけ出し、押すと youtube-nocookie の iframe に差し替える（押すまで外部通信なし）。`.mp4` / `.webm` は `<video controls preload="none">`。動画 URL は `https://` かサイト内の `/…` パスだけ（`http://` と `//host` は無視）。それ以外の URL は無視する。メイン下に別枠で並べる方式（サムネ列に混ぜないほうが、静止画と動画の操作が混ざらず単純）。
+- 拡大表示中は Esc / 背景クリックで拡大だけが閉じる（ポップアップは残る）。
+
 ## Privacy と About（#76）
 
 - **Privacy** は記事（`post.html`）。`content/privacy[.{lang}].md` に置き、front matter の `path`（en は `posts/privacy`、ほかは `{lang}/posts/privacy`。`path` は言語接頭辞が付かないので各言語で書く）で URL を `/[{lang}/]posts/privacy/` にしている。`content/posts/` の外（ルート直下）に置くので、`posts` セクションの一覧（トップのブログパネル・archive・`/posts/`）・Atom フィード・前後ナビ・タグには出ない。コメント欄（Nostalgic）は `sync-nostalgic-bbs.mjs` が `content/posts/` だけを見るため付かない。sitemap には出る。日付・タグは付けない。
@@ -80,7 +92,7 @@ zola/
 - footer は SNS 行 `.social` の末尾に `Privacy`（`/posts/privacy/`）と `About`（`/posts/start-here/`）を、他のリンクと同じ `<a>` で並べる（`target=_blank` なし）。表記は全言語で英語固定で、翻訳キーは持たない。
 - 本文は短く保つ（3見出し: 保存するもの / 読み込む外部サービス（1項目1行・ドメインは書かない）/ 広告）。
 - **ポリシーは実装の事実だけを書く。** 次を足す・変えるときは4言語の本文と最終更新日を直す。
-  - 外部への通信: Cloudflare（配信と Web Analytics。Analytics はリポ内に無く、本番の配信時に差し込まれる）/ Nostalgic（訪問カウンタ・掲示板・記事コメント画像）/ Google Fonts（Nostalgic の掲示板コンポーネントが読み込む）/ Nostr relay（`mypace_relays`）/ YouTube（`youtube` ショートコード）/ アプリ画像（GitHub と Google。`data/products.json` の `images`）
+  - 外部への通信: Cloudflare（配信と Web Analytics。Analytics はリポ内に無く、本番の配信時に差し込まれる）/ Nostalgic（訪問カウンタ・掲示板・記事コメント画像）/ Google Fonts（Nostalgic の掲示板コンポーネントが読み込む）/ Nostr relay（`mypace_relays`）/ YouTube（`youtube` ショートコード、およびアプリ紹介の動画 `videos`。後者は再生ボタンを押すまで通信しない。埋め込みは youtube-nocookie）/ アプリ画像（GitHub と Google。`data/products.json` の `images`）
   - ブラウザ保存: `localStorage` の `llll-ll` 1 つだけ（JSON `{theme, lang}`・読み書きは `static/js/prefs.js`。旧キーの移行はしない・#82）
 - 広告は未掲載。本文には Cookie の開示とオプトアウトの案内だけを置く。広告やアフィリエイトリンクを入れるときは表示を見直す。
 

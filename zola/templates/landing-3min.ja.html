@@ -243,6 +243,8 @@
       .tm3-day { padding: 5px 6px; }
       .tm3-stamp { right: 3px; bottom: 1px; }
     }
+    {% include "_lightbox_css.html" %}
+    {% include "_gallery_css.html" %}
   </style>
 </head>
 <body>
@@ -381,14 +383,7 @@
   <div class="tm3-inner">
     {% if app %}
     <main class="app-detail">
-      {% if app.icon or (app.images and app.images | length > 0) %}
-      <div class="hero">
-        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
-        {% for img in app.images %}
-        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
-        {% endfor %}
-      </div>
-      {% endif %}
+      {% include "_app_gallery.html" %}
       <h1>{{ og_title }}</h1>
       {% if app_desc %}
       <p class="app-desc">{{ app_desc }}</p>
@@ -410,5 +405,6 @@
     {% endif %}
     <p class="tm3-foot">3 min. Calendar — 営業カレンダー作りは、3分でいい。</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

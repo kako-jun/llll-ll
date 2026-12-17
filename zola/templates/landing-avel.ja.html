@@ -115,6 +115,8 @@
     .app-detail .app-links a { color: var(--av-link); }
     .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--av-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
     .av-foot { color: var(--av-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
+    {% include "_lightbox_css.html" %}
+    {% include "_gallery_css.html" %}
   </style>
 </head>
 <body>
@@ -153,14 +155,7 @@
 
     {% if app %}
     <main class="app-detail">
-      {% if app.icon or (app.images and app.images | length > 0) %}
-      <div class="hero">
-        {% if app.icon %}<img class="hero-icon" src="{{ app.icon | safe }}" alt="{{ og_title }}" loading="lazy" />{% endif %}
-        {% for img in app.images %}
-        <img src="{{ img | safe }}" alt="{{ og_title }}" loading="lazy" />
-        {% endfor %}
-      </div>
-      {% endif %}
+      {% include "_app_gallery.html" %}
       <h1>{{ og_title }}</h1>
       {% if app_desc %}
       <p class="app-desc">{{ app_desc }}</p>
@@ -182,5 +177,6 @@
     {% endif %}
     <p class="av-foot">avel — 速いだけ、それだけ。</p>
   </div>
+{% include "_gallery_js.html" %}
 </body>
 </html>

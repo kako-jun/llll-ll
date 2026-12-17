@@ -853,7 +853,11 @@
       "CLI",
       "Data"
     ],
-    "images": [],
+    "images": [
+      "/images/lawkit/pc-top.webp",
+      "/images/lawkit/feature-a.webp",
+      "/images/lawkit/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/lawkit",
     "createdAt": "2025-07-09",
     "updatedAt": "2024-12-20",

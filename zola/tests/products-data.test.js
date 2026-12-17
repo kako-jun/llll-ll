@@ -507,4 +507,15 @@ describe("products.json images / videos (#96)", () => {
     }
     expect(bad).toEqual([]);
   });
+
+  it("ear-sky は自前の4枚（PC・スマホ・アニメ字幕・投稿フォーム）を images に持つ", () => {
+    const earSky = products.find((p) => p.id === "ear-sky");
+    expect(earSky).toBeTruthy();
+    expect(earSky.images).toEqual([
+      "/images/ear-sky/pc-top.webp",
+      "/images/ear-sky/sp-top.webp",
+      "/images/ear-sky/feature-a.webp",
+      "/images/ear-sky/feature-b.webp",
+    ]);
+  });
 });

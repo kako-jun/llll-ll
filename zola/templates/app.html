@@ -15,6 +15,13 @@
 {# ランディング共通化（#78）: landingWith があれば統合先アプリも同じ線形探索で引く（無ければ false のまま）。 #}
 {% set_global landing_target = false %}
 {% if app and app.landingWith %}{% for p in products %}{% if p.id == app.landingWith %}{% set_global landing_target = p %}{% endif %}{% endfor %}{% endif %}
+{# 統合先がこの表示言語の専用ランディング（templates/landing-<id>.<lang>.html）を持つか。gen-app-pages.mjs と同じ
+   「ファイルの有無」規約。Zola にテンプレートの存在関数が無いので load_data(required=false) で有無だけ見る。 #}
+{% set_global landing_target_standalone = false -%}
+{%- if app and app.landingWith and landing_target -%}
+  {%- set lt_file = load_data(path="templates/landing-" ~ app.landingWith ~ "." ~ lang ~ ".html", format="plain", required=false) -%}
+  {%- if lt_file -%}{%- set_global landing_target_standalone = true -%}{%- endif -%}
+{%- endif -%}
 
 {# OGP 用の素材を組み立てる。表示言語の title/description（欠けたら en）を使い、~160字で truncate、画像は絶対URL化。 #}
 {% if app %}
@@ -372,15 +379,15 @@
 
     {# ランディング共通化のポインタ節（#78）: landingWith の統合先が表示言語のランディングを持つ場合だけ出す。
        統合先が無い／その言語のランディングが無い場合は何も出さない（他言語に死にリンクを出さない）。
-       統合先のランディングは、従来の landing[lang] でも、ja 専用のスタンドアロン・テンプレ
-       （landingTemplate）でもよい。後者の場合、飛び先は独立ページなのでアンカーに
+       統合先のランディングは、従来の landing[lang] でも、言語別のスタンドアロン・テンプレ
+       （landing-<id>.<lang>.html）でもよい。後者の場合、飛び先は独立ページなのでアンカーに
        data-standalone-target を付け、ポップアップが導線ボタンを別タブで開く印にする。
        公開 URL は gen-app-pages.mjs が path に使う生の id のまま（例: /ja/apps/chillout.nvim/）。
        .app-detail の外に置き、ポップアップは中の a[href] を拾って導線ボタンの飛び先にする。 #}
-    {% if app and app.landingWith and landing_target and ((landing_target.landing and landing_target.landing[lang]) or (lang == "ja" and landing_target.landingTemplate)) %}
+    {% if app and app.landingWith and landing_target and ((landing_target.landing and landing_target.landing[lang]) or landing_target_standalone) %}
     <section class="panel app-landing-ref">
       <span class="label">{{ trans(key="landing_ref_label", lang=lang) }}</span>
-      <p>{{ trans(key="landing_ref_prefix", lang=lang) }}{{ app.landingWith }}{{ trans(key="landing_ref_suffix", lang=lang) }}<a href="{{ nav_prefix | safe }}/apps/{{ app.landingWith }}/"{% if lang == "ja" and landing_target.landingTemplate %} data-standalone-target="1"{% endif %}>{{ trans(key="landing_ref_link_prefix", lang=lang) }}{{ app.landingWith }}{{ trans(key="landing_ref_link_suffix", lang=lang) }}</a></p>
+      <p>{{ trans(key="landing_ref_prefix", lang=lang) }}{{ app.landingWith }}{{ trans(key="landing_ref_suffix", lang=lang) }}<a href="{{ nav_prefix | safe }}/apps/{{ app.landingWith }}/"{% if landing_target_standalone %} data-standalone-target="1"{% endif %}>{{ trans(key="landing_ref_link_prefix", lang=lang) }}{{ app.landingWith }}{{ trans(key="landing_ref_link_suffix", lang=lang) }}</a></p>
     </section>
     {% endif %}
   </div>

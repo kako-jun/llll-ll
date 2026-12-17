@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-{# landing-machigai-salad.html — 小エビの間違いサラダのスタンドアロン・ランディング（#78 サンプル v2）。
+{# landing-machigai-salad.ja.html — 小エビの間違いサラダのスタンドアロン・ランディング（#78 サンプル v2）。
    - v2 はティザーサイト寄り: でっかいヒーロー写真の上に特大見出し、枠（カード）は使わず
      フル幅の色帯と大きな文字だけで売る。説明は流れの中に織り込む。
    - llll-ll の btop 様式とは無関係に、このアプリ自身のデザイン（Kids Pop）で自己完結する。
-   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（templates/landing-machigai-salad.ja.html の有無で割り当て・#100）（gen-app-pages.mjs が割り当てる）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

@@ -47,7 +47,7 @@ zola/
 │   ├── privacy*.md        # プライバシー記事（4言語・template = post.html・path = posts/privacy・#76）
 │   └── posts/             # ブログ記事（#10）。_index.* がセクション、{slug}[.{lang}].md が記事
 ├── data/
-│   ├── products.json      # 公開アプリ25件 + draft（title/description は ja マスター、多言語キー任意・任意の landingTemplate は下記「ランディング」）
+│   ├── products.json      # 公開アプリ25件 + draft（title/description は ja マスター、多言語キー任意。専用ランディングはテンプレのファイルの有無で決まる＝下記「ランディング」）
 │   └── nostalgic_bbs.toml # 記事URLごとの Nostalgic BBS 公開ID（コメント欄用）
 ├── templates/
 │   ├── index.html         # btop パネルのポータル（自己完結・html[lang]・trans()）
@@ -65,12 +65,12 @@ zola/
 
 各アプリの ja 詳細ページは、そのアプリ自身の世界観で作る**スタンドアロン・ランディング**（ティザー／セールスページ）になっている。llll-ll の共通様式（ナビ・パネル）は出さず、大きなビジュアルと太いタイポグラフィで「30秒眺めれば、何のアプリか・魅力・はじめかたが分かる」軽さに保つ（節は少なく、コピーは短く、仕様の網羅や長い FAQ は載せない）。ゲームはネタバレなし。
 
-- **仕組み**: `data/products.json` の汎用フィールド `landingTemplate: "landing-<id>.html"` を持つアプリは、`gen-app-pages.mjs` が **ja ページだけ** テンプレを `templates/landing-<id>.html` に差し替える（他言語は従来どおり `app.html`）。テンプレは完全に自己完結（自前 CSS・アプリ名の直書き判定なし）で、ポップアップ互換のため `.app-detail` 断片（アイコン／画像／タイトル／説明／タグ／記事リンク／メタ）を内包する。`<meta name="x-standalone-landing" content="1">` が印で、`static/js/app-popup.js` はこのマーカーを見てトップのモーダルの導線ボタンを**別タブ**（`target="_blank" rel="noopener"`）で開く。
-- **現状（ロールアウト完了）**: 公開済み25件すべてが `landingTemplate` を持つ（machigai-salad / diffx のサンプル2件＋残り23件）。ヒーロー画像が要るアプリは `static/images/<id>/` に生成画像を置く（hanoba / anomaly2-corona-road / orber / tail-match / machigai-salad）。英語版は後続（#78 で残るのはこれだけ）。
-- **ランディングの共通化**: `chunkundo` は自前テンプレを持たず、汎用フィールド `landingWith: "chillout.nvim"` で chillout.nvim のスタンドアロンページを共有する（ページ内で chunkundo にも独立した見せ場がある）。`app.html` は統合先が ja の `landingTemplate`（または表示言語の `landing`）を持つ場合だけポインタ節（`.app-landing-ref`）を出し、統合先がスタンドアロンのときは参照アンカーに `data-standalone-target="1"` を付ける。ポップアップはこの印を見て導線ボタンを別タブで開く（印が無い参照は通常遷移）。
-- **ポップアップの導線リンク**（#94）: `templates/index.html` のモーダルに `.modal-landing` リンク（文言は全言語で `more` 固定（翻訳キーなし・#97）・既定は `hidden`）がある。`app-popup.js` は fetch した詳細ページに (1) スタンドアロンのマーカー、(2) 均一節 `.app-landing`、(3) `.app-landing-ref` のリンク、の順で導線を探し、あればリンクを表示して `.app-links` 行の open の次（open が無ければ先頭）へ移す。モーダルを閉じる／別アプリへ切り替えるときは再び隠し、`href` / `target` / `rel` を外して器（`.modal` 直下）へ戻す（状態を持ち越さない）。独立ランディングテンプレ（`landing-*.html`）の詳細ページの open は #94 の対象外（アプリ固有デザインを持つため）。
+- **仕組み（ファイルの有無で動的判定・#100）**: `templates/landing-<id>.<lang>.html` が存在する言語だけ、`gen-app-pages.mjs`（`resolveTemplate`）がその言語のページのテンプレをそれに差し替える。無い言語は従来どおり `app.html`。言語の固定（`lang === "ja"` 等）は無く、`products.json` に項目も持たない。`<id>` は products.json の生 id（"." もそのまま。例: `landing-chillout.nvim.ja.html`。content の md ファイル名の slug 化とは別）、`<lang>` は `config.toml` の言語コード（en/ja/zh/es）。テンプレは完全に自己完結（自前 CSS・アプリ名の直書き判定なし）で、ポップアップ互換のため `.app-detail` 断片（アイコン／画像／タイトル／説明／タグ／記事リンク／メタ）を内包する。`<meta name="x-standalone-landing" content="1">` が印で、`static/js/app-popup.js` はこのマーカーを見てトップのモーダルの導線ボタンを**別タブ**（`target="_blank" rel="noopener"`）で開く。
+- **現状（ロールアウト完了）**: 公開済み25件すべてが `landing-<id>.ja.html` を持つ。ヒーロー画像が要るアプリは `static/images/<id>/` に生成画像を置く（hanoba / anomaly2-corona-road / orber / tail-match / machigai-salad）。翻訳版（en/zh/es）は後続。`landing-<id>.<lang>.html` を置くだけで、その言語に出る（コード変更は不要・ja のランディングへ飛ばす特殊処理も無い）。
+- **ランディングの共通化**: `chunkundo` は自前テンプレを持たず、汎用フィールド `landingWith: "chillout.nvim"` で chillout.nvim のスタンドアロンページを共有する（ページ内で chunkundo にも独立した見せ場がある）。`app.html` は統合先が表示言語の専用テンプレ `landing-<id>.<lang>.html`（または表示言語の `landing`）を持つ場合だけポインタ節（`.app-landing-ref`）を出し、統合先がスタンドアロンのときは参照アンカーに `data-standalone-target="1"` を付ける。ポップアップはこの印を見て導線ボタンを別タブで開く（印が無い参照は通常遷移）。
+- **ポップアップの導線リンク**（#94）: `templates/index.html` のモーダルに `.modal-landing` リンク（文言は全言語で `more` 固定（翻訳キーなし・#97）・既定は `hidden`）がある。`app-popup.js` は fetch した詳細ページに (1) スタンドアロンのマーカー、(2) 均一節 `.app-landing`、(3) `.app-landing-ref` のリンク、の順で導線を探し、あればリンクを表示して `.app-links` 行の open の次（open が無ければ先頭）へ移す。モーダルを閉じる／別アプリへ切り替えるときは再び隠し、`href` / `target` / `rel` を外して器（`.modal` 直下）へ戻す（状態を持ち越さない）。独立ランディングテンプレ（`landing-*.<lang>.html`）の詳細ページの open は #94 の対象外（アプリ固有デザインを持つため）。
 - **データ駆動の均一節（旧仕組み・現在は未使用）**: `app.html` には `landing: { ja: { start, features, faq } }` データから はじめかた／デモ／特徴／FAQを描く節が汎用機構として残っているが、全面ティザー化で `landing` データを持つアプリは無くなったため、現在はどのページにも描画されない。UI 文言は `config.toml` の `landing_start` / `landing_demo` / `landing_features` / `landing_faq`（4言語）。
-- **別のアプリに足すとき**: `templates/landing-<id>.html` を新規作成し（既存のスタンドアロン・テンプレを雛形に、アプリ自身のデザインで）、そのアプリの `products.json` エントリに `landingTemplate` を足して、`node scripts/gen-app-pages.mjs` を再実行し、生成された `content/apps/<id>.ja.md` を一緒にコミットする。
+- **別のアプリ・別の言語に足すとき**: `templates/landing-<id>.<lang>.html` を新規作成するだけ（既存のスタンドアロン・テンプレを雛形に、アプリ自身のデザインで。翻訳版は既存の `.ja.html` を複製して訳す）。そのあと `node scripts/gen-app-pages.mjs` を再実行し、生成された `content/apps/<id>.<lang>.md`（`template` が変わる）を一緒にコミットする。`products.json` の編集は不要。
 - テスト: `tests/landing.test.js`（全25件のマーカー・自前デザイン・chrome 非混入・chunkundo のポインタ節・別タブ印）＋ `products-data` / `config-translations` / `app-popup` / `gen-app-pages` の各テストの landing 検証。
 
 ## Privacy と About（#76）

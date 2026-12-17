@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-{# landing-mypace.html — MY PACE のスタンドアロン・ランディング（#78）。
+{# landing-mypace.ja.html — MY PACE のスタンドアロン・ランディング（#78）。
    - ティザー寄り: 日曜の朝みたいな、ゆったりした空気そのもので売る。
      枠もカードも置かず、クリーム色の余白と特大のやさしい文字、
      ほんのり光る星（ステラ）だけで構成する。タイムラインの再現はしない。
    - llll-ll の様式とは無関係に、MY PACE 自身の色（金色の星・やわらかな青）で自己完結する。
-   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（templates/landing-mypace.ja.html の有無で割り当て・#100）（gen-app-pages.mjs が割り当てる）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-{# landing-tail-match.html — ているまっち！のスタンドアロン・ランディング（#78）。
+{# landing-tail-match.ja.html — ているまっち！のスタンドアロン・ランディング（#78）。
    - ティザー寄り: 明るい窓辺で待つ猫と犬の大きな絵を全面に敷き、特大見出しで
      「出会い」を売る。枠（カード）は使わず、クリームの地と大きな文字だけで構成する。
    - llll-ll の btop 様式とは無関係に、アプリ自身の三毛猫トーン（クリーム地＋コーラル）で自己完結する。
-   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（templates/landing-tail-match.ja.html の有無で割り当て・#100）（gen-app-pages.mjs が割り当てる）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

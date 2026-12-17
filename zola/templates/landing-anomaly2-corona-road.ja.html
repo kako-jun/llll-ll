@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-{# landing-anomaly2-corona-road.html — Anomaly²: Corona Road のスタンドアロン・ランディング（#78 ロールアウト）。
+{# landing-anomaly2-corona-road.ja.html — Anomaly²: Corona Road のスタンドアロン・ランディング（#78 ロールアウト）。
    - ティザー寄り: ページ全体が深夜の監視モニター。フルブリードの監視カメラ映像の上に
      タイムスタンプと特大の文字だけを置き、異変そのものは一切見せない（ネタバレ禁止）。
      「何も起きていない」空っぽの地下街こそが怖さ。
    - llll-ll の様式とは無関係に、監視システムの空気で自己完結する。
-   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（templates/landing-anomaly2-corona-road.ja.html の有無で割り当て・#100）（gen-app-pages.mjs が割り当てる）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

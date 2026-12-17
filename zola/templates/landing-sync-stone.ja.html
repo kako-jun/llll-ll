@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-{# landing-sync-stone.html — sync-stone のスタンドアロン・ランディング（#78 ロールアウト）。
+{# landing-sync-stone.ja.html — sync-stone のスタンドアロン・ランディング（#78 ロールアウト）。
    - ティザー寄り: 深い夜色に星屑を散らし、セリフ体で「消える前に、紡いでおく」を叩きつける。
      ゲーム素材は一切使わず、文字と星と本／記録のモチーフだけで FF14 ロドストの日記を想わせる。
-   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（templates/landing-sync-stone.ja.html の有無で割り当て・#100）（gen-app-pages.mjs が割り当てる）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

@@ -36,8 +36,7 @@
       "usd": 130000,
       "usdLabel": "$130k",
       "level": 0.99
-    },
-    "landingTemplate": "landing-anomaly2-corona-road.html"
+    }
   },
   {
     "id": "theo-hayami",
@@ -76,8 +75,7 @@
       "usd": 30000,
       "usdLabel": "$30k",
       "level": 0.55
-    },
-    "landingTemplate": "landing-theo-hayami.html"
+    }
   },
   {
     "id": "hanoba",
@@ -116,8 +114,7 @@
       "usd": 68000,
       "usdLabel": "$68k",
       "level": 0.8
-    },
-    "landingTemplate": "landing-hanoba.html"
+    }
   },
   {
     "id": "orber",
@@ -155,8 +152,7 @@
       "usd": 71000,
       "usdLabel": "$71k",
       "level": 0.81
-    },
-    "landingTemplate": "landing-orber.html"
+    }
   },
   {
     "id": "machigai-salad",
@@ -194,8 +190,7 @@
       "usd": 17000,
       "usdLabel": "$17k",
       "level": 0.38
-    },
-    "landingTemplate": "landing-machigai-salad.html"
+    }
   },
   {
     "id": "avel",
@@ -233,8 +228,7 @@
       "usd": 6300,
       "usdLabel": "$6.3k",
       "level": 0.09
-    },
-    "landingTemplate": "landing-avel.html"
+    }
   },
   {
     "id": "osaka-kenpo",
@@ -273,8 +267,7 @@
       "usd": 140000,
       "usdLabel": "$140k",
       "level": 1
-    },
-    "landingTemplate": "landing-osaka-kenpo.html"
+    }
   },
   {
     "id": "jiwa",
@@ -312,8 +305,7 @@
       "usd": 8400,
       "usdLabel": "$8.4k",
       "level": 0.17
-    },
-    "landingTemplate": "landing-jiwa.html"
+    }
   },
   {
     "id": "gitpp",
@@ -350,8 +342,7 @@
       "usd": 8700,
       "usdLabel": "$8.7k",
       "level": 0.19
-    },
-    "landingTemplate": "landing-gitpp.html"
+    }
   },
   {
     "id": "ear-sky",
@@ -390,8 +381,7 @@
       "usd": 13000,
       "usdLabel": "$13k",
       "level": 0.31
-    },
-    "landingTemplate": "landing-ear-sky.html"
+    }
   },
   {
     "id": "hacker-noroshi",
@@ -429,8 +419,7 @@
       "usd": 38000,
       "usdLabel": "$38k",
       "level": 0.62
-    },
-    "landingTemplate": "landing-hacker-noroshi.html"
+    }
   },
   {
     "id": "sasso",
@@ -469,8 +458,7 @@
       "usd": 16000,
       "usdLabel": "$16k",
       "level": 0.37
-    },
-    "landingTemplate": "landing-sasso.html"
+    }
   },
   {
     "id": "mypace",
@@ -508,8 +496,7 @@
       "usd": 89000,
       "usdLabel": "$89k",
       "level": 0.87
-    },
-    "landingTemplate": "landing-mypace.html"
+    }
   },
   {
     "id": "chillout.nvim",
@@ -546,8 +533,7 @@
       "usd": 4600,
       "usdLabel": "$4.6k",
       "level": 0
-    },
-    "landingTemplate": "landing-chillout.nvim.html"
+    }
   },
   {
     "id": "chunkundo",
@@ -623,8 +609,7 @@
       "usd": 17000,
       "usdLabel": "$17k",
       "level": 0.38
-    },
-    "landingTemplate": "landing-3min.html"
+    }
   },
   {
     "id": "agasteer",
@@ -662,8 +647,7 @@
       "usd": 81000,
       "usdLabel": "$81k",
       "level": 0.85
-    },
-    "landingTemplate": "landing-agasteer.html"
+    }
   },
   {
     "id": "riscfetch",
@@ -702,8 +686,7 @@
       "usd": 8300,
       "usdLabel": "$8.3k",
       "level": 0.17
-    },
-    "landingTemplate": "landing-riscfetch.html"
+    }
   },
   {
     "id": "sync-stone",
@@ -746,8 +729,7 @@
       "usd": 13000,
       "usdLabel": "$13k",
       "level": 0.31
-    },
-    "landingTemplate": "landing-sync-stone.html"
+    }
   },
   {
     "id": "diffai",
@@ -785,8 +767,7 @@
       "usd": 21000,
       "usdLabel": "$21k",
       "level": 0.44
-    },
-    "landingTemplate": "landing-diffai.html"
+    }
   },
   {
     "id": "lawkit",
@@ -824,8 +805,7 @@
       "usd": 39000,
       "usdLabel": "$39k",
       "level": 0.63
-    },
-    "landingTemplate": "landing-lawkit.html"
+    }
   },
   {
     "id": "diffx",
@@ -875,8 +855,7 @@
       "usd": 10000,
       "usdLabel": "$10k",
       "level": 0.23
-    },
-    "landingTemplate": "landing-diffx.html"
+    }
   },
   {
     "id": "nostalgic",
@@ -914,8 +893,7 @@
       "usd": 32000,
       "usdLabel": "$32k",
       "level": 0.57
-    },
-    "landingTemplate": "landing-nostalgic.html"
+    }
   },
   {
     "id": "tail-match",
@@ -953,8 +931,7 @@
       "usd": 110000,
       "usdLabel": "$110k",
       "level": 0.93
-    },
-    "landingTemplate": "landing-tail-match.html"
+    }
   },
   {
     "id": "noun-gender",
@@ -993,8 +970,7 @@
       "usd": 100000,
       "usdLabel": "$100k",
       "level": 0.92
-    },
-    "landingTemplate": "landing-noun-gender.html"
+    }
   },
   {
     "id": "sid-note",
@@ -1046,8 +1022,7 @@
       "usd": 13000,
       "usdLabel": "$13k",
       "level": 0.3
-    },
-    "landingTemplate": "landing-sid-note.html"
+    }
   },
   {
     "id": "esuna",

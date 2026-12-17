@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-{# landing-3min.html — 3 min. Calendar のスタンドアロン・ランディング（#78）。
+{# landing-3min.ja.html — 3 min. Calendar のスタンドアロン・ランディング（#78）。
    - ティザー寄り: ヒーローそのものが大きなカレンダー。特大の「3分」と、
      スタンプの押された月間グリッドで「速さ」と「もう出来ている感じ」を叩きつける。
    - llll-ll の様式とは無関係に、3min 自身の明るいポップな空気で自己完結する。
-   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（templates/landing-3min.ja.html の有無で割り当て・#100）（gen-app-pages.mjs が割り当てる）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

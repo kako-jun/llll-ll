@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-{# landing-diffai.html — diffai のスタンドアロン・ランディング（#78 ロールアウト）。
+{# landing-diffai.ja.html — diffai のスタンドアロン・ランディング（#78 ロールアウト）。
    - ティザー寄り: ヒーローそのものが「拒否」。行き止まりの一行
      `Binary files differ` を打ち消し、生きているテンソル統計に置き換える。
    - 研究室の暗さ（深い藍／菫）に、テンソルのシアンのグロー。diffx の緑とは別物。
-   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（templates/landing-diffai.ja.html の有無で割り当て・#100）（gen-app-pages.mjs が割り当てる）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

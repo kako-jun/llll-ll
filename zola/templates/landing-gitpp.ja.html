@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-{# landing-gitpp.html — gitpp のスタンドアロン・ランディング（#78 ロールアウト）。
+{# landing-gitpp.ja.html — gitpp のスタンドアロン・ランディング（#78 ロールアウト）。
    - ティザー寄り: 暗いターミナルの地に、特大の `$ gitpp pull` 1行と、
      それに応えて一斉に ✓ を返すリポジトリ名の壁を叩きつける。枠・カードは置かない。
    - llll-ll の様式とは無関係に、gitpp 自身の空気（温かい黒と git オレンジ）で自己完結する。
-   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（templates/landing-gitpp.ja.html の有無で割り当て・#100）（gen-app-pages.mjs が割り当てる）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

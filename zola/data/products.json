@@ -857,7 +857,11 @@
       "CLI",
       "Data"
     ],
-    "images": [],
+    "images": [
+      "/images/lawkit/pc-top.webp",
+      "/images/lawkit/feature-a.webp",
+      "/images/lawkit/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/lawkit",
     "createdAt": "2025-07-09",
     "updatedAt": "2024-12-20",
@@ -896,7 +900,9 @@
       "Data"
     ],
     "images": [
-      "https://storage.googleapis.com/zenn-user-upload/a82eab0d5859-20250706.png"
+      "/images/diffx/pc-top.webp",
+      "/images/diffx/feature-a.webp",
+      "/images/diffx/feature-b.webp"
     ],
     "repositoryUrl": "https://github.com/kako-jun/diffx",
     "articles": [

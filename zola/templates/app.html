@@ -154,18 +154,7 @@
 
     /* 詳細フラグメント本体（ポップアップが抜き出す .app-detail） */
     .app-detail { display: flex; flex-direction: column; gap: 14px; }
-    .app-detail .hero {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .app-detail .hero img {
-      max-width: 160px;
-      max-height: 160px;
-      object-fit: contain;
-      border: 1px solid var(--border-muted);
-      background: var(--bg);
-    }
+    main.app-detail .app-head { margin-bottom: 0; }
     .app-detail h1 {
       margin: 0;
       color: var(--border);
@@ -257,9 +246,6 @@
     /* ランディング共通化のポインタ節（#78）。landingWith の統合先へ誘導するだけの小さなパネル。 */
     .app-landing-ref p { margin: 0; line-height: 1.7; }
 
-    @media (max-width: 600px) {
-      .app-detail .hero img { max-width: 110px; max-height: 110px; }
-    }
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
@@ -276,9 +262,9 @@
       <span class="label">app</span>
       <main class="app-detail">
         {% if app %}
-          {% include "_app_gallery.html" %}
+          <div class="app-head">{% include "_app_icon.html" %}<h1>{%- set tp = og_title | split(pat=":") -%}<span class="title-name">{{ tp[0] }}</span>{%- if tp | length > 1 -%}<span class="title-tagline">:{{ tp[1:] | join(sep=":") }}</span>{%- endif -%}</h1></div>
 
-          <h1>{%- set tp = og_title | split(pat=":") -%}<span class="title-name">{{ tp[0] }}</span>{%- if tp | length > 1 -%}<span class="title-tagline">:{{ tp[1:] | join(sep=":") }}</span>{%- endif -%}</h1>
+          {% include "_app_gallery.html" %}
 
           {% if app_desc %}
           <p class="app-desc">{{ app_desc }}</p>

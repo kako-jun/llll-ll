@@ -4,6 +4,7 @@
      demoUrl 無し（CLI・ライブラリ）や外部ホスト（crates.io 等）には何も出さない。
    - 画像は /images/qr/<id>.png（黒 on 透明の PNG）。フッターの .share-qr（#36）と同じ mask 方式で、背景色で塗る。
      色は CSS 変数 --app-qr-color（未指定は currentColor）。ポップアップは緑（index.html）、ランディングは各ページの accent（各テンプレ）。
+   - 位置は .app-detail の右下（Issue #110）: 呼び出し側はメタ情報・再構築コストの後ろ（.app-detail の最後）に include し、CSS は margin-left:auto で右へ寄せる（flex column でも block でも効く）。
    - スマホ幅でも隠さない（別の人のスマホで読み取る使い方があるため・kako-jun 2026-12-17）。幅が足りなくても横にはみ出さない（max-width:100%）。
    - 画像ではなく mask なので role="img" ＋ aria-label（URL 入り）で読み上げに渡す。
    - CSS は部品内に持つ（ポップアップへ .app-detail ごと運ばれるので、断片が自己完結する）。 #}
@@ -12,7 +13,7 @@
 {% if qr_host is ending_with(pat=".llll-ll.com") %}
 <style>
   .app-detail .app-qr {
-    width: 112px; height: 112px; max-width: 100%; flex: 0 0 auto; align-self: flex-start; margin: 4px 0;
+    width: 112px; height: 112px; max-width: 100%; flex: 0 0 auto; margin: 4px 0 4px auto;
     background-color: var(--app-qr-color, currentColor);
     -webkit-mask: var(--app-qr-img) no-repeat center / contain;
             mask: var(--app-qr-img) no-repeat center / contain;

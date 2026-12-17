@@ -227,11 +227,11 @@
       <div class="app-links">
         {% set with_articles = true %}{% include "_app_links.html" %}
       </div>
-      {% include "_app_qr.html" %}
       <div class="app-meta">
         {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
         {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
       </div>
+      {% include "_app_qr.html" %}
     </main>
     {% endif %}
     <p class="mp-foot">MY PACE — あなたのペースを、待っています。</p>

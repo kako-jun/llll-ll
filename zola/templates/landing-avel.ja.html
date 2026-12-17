@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-{# landing-avel.html — avel のスタンドアロン・ランディング（#78 ロールアウト）。
+{# landing-avel.ja.html — avel のスタンドアロン・ランディング（#78 ロールアウト）。
    - 速さそのものがデザイン: 白地に黒文字、飾りはほぼ無し。昔の個人ホームページの
      素っ気なさで「開いた瞬間、もう出ている」をページ自体に体現させる。
    - llll-ll の btop 様式とは無関係に、avel 自身の空気で自己完結する。
-   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-{# landing-agasteer.html — agasteer のスタンドアロン・ランディング（#78 ロールアウト）。
+{# landing-agasteer.ja.html — agasteer のスタンドアロン・ランディング（#78 ロールアウト）。
    - 紙とインクの静かな書き手の道具として売る: 生成り色の紙面に明朝の特大見出し、
      Markdown の記号（# や -）そのものをタイポグラフィとして置く。枠・カードは使わない。
    - llll-ll の様式とは無関係に、agasteer 自身の空気で自己完結する。
-   - products.json の landingTemplate が指す ja ページ専用テンプレ（gen-app-pages.mjs が割り当てる）。
+   - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
 {% set products = load_data(path="data/products.json") %}

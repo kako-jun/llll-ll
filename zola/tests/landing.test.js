@@ -4,6 +4,7 @@ import {
   cpSync,
   existsSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -13,8 +14,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // ランディング（#78）のテンプレ契約。
-// 全面ティザー化のロールアウトで、公開済み25件は全て landingTemplate のスタンドアロン・
-// テンプレ（ja のみ）になり、chunkundo だけが landingWith で chillout.nvim のページを共有する。
+// 全面ティザー化のロールアウトで、公開済み25件は全て landing-<id>.ja.html のスタンドアロン・
+// テンプレ（ja のみ・ファイルの有無で判定 #100）になり、chunkundo だけが landingWith で chillout.nvim のページを共有する。
 // データ駆動の均一節（app.html の .app-landing）は汎用機構としてソースに残るが、
 // landing データを持つアプリはもう無いので、実ビルドではどこにも出ないことを固定する.
 // - ソース検査: index.html のモーダル導線アンカーと app.html のランディング節の置き場所・ガードを
@@ -138,9 +139,9 @@ describe("app.html のランディング節（#78・ソース）", () => {
     expect(refIdx).toBeGreaterThanOrEqual(0);
     // .app-detail の <main> を閉じた後ろ（ネストしない）。
     expect(refIdx).toBeGreaterThan(appHtml.indexOf("</main>"));
-    // ガードは landingWith・統合先があり、統合先の表示言語 landing か（ja の）landingTemplate が揃ったときだけ。
+    // ガードは landingWith・統合先があり、統合先の表示言語 landing か（ja の）言語別の専用テンプレ（landing_target_standalone）が揃ったときだけ。
     expect(appHtml).toMatch(
-      /\{%\s*if app and app\.landingWith and landing_target and \(\(landing_target\.landing and landing_target\.landing\[lang\]\) or \(lang == "ja" and landing_target\.landingTemplate\)\)\s*%\}/
+      /\{%\s*if app and app\.landingWith and landing_target and \(\(landing_target\.landing and landing_target\.landing\[lang\]\) or landing_target_standalone\)\s*%\}/
     );
     expect(appHtml.indexOf("app.landingWith and landing_target")).toBeLessThan(refIdx);
     expect(appHtml).toContain('href="{{ nav_prefix | safe }}/apps/{{ app.landingWith }}/"');
@@ -162,7 +163,9 @@ const hasZola =
   existsSync(join(zolaRoot, "themes/avel/theme.toml"));
 
 const landingApps = products.filter((p) => p.landing && !p.draft);
-const standaloneApps = products.filter((p) => p.landingTemplate && !p.draft);
+const standaloneApps = products.filter(
+  (p) => !p.draft && existsSync(join(zolaRoot, "templates", `landing-${p.id}.ja.html`))
+);
 const prefix = { en: "", ja: "ja/", zh: "zh/", es: "es/" };
 
 describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
@@ -308,7 +311,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
 
   it("その他のアプリは無い（公開済み全件がスタンドアロンかポインタ節で到達できる）", () => {
     const others = products.filter(
-      (p) => !p.draft && !p.landing && !p.landingTemplate && p.id !== "chunkundo"
+      (p) => !p.draft && !p.landing && !standaloneApps.includes(p) && p.id !== "chunkundo"
     );
     expect(others).toEqual([]);
   });
@@ -336,7 +339,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     const heroCases = [
       ["diffx", 1, 2],
       ["riscfetch", 1, 0],
-      ["sid-note", 2, 1],
+      ["sid-note", 4, 1],
       ["sync-stone", 0, 1],
     ];
     for (const [id, imageCount, articleCount] of heroCases) {
@@ -373,9 +376,9 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
 // アプリ紹介のギャラリー・動画枠（#96・テンプレ文字列検査）。実描画は実ブラウザで確認済み。
 describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () => {
   const gallery = src("templates/_app_gallery.html");
-  const landingFiles = products
-    .filter((p) => p.landingTemplate)
-    .map((p) => `templates/${p.landingTemplate}`);
+  const landingFiles = readdirSync(join(zolaRoot, "templates"))
+    .filter((f) => /^landing-.+\.ja\.html$/.test(f))
+    .map((f) => `templates/${f}`);
   const stripTeraComments = (s) => s.replace(/\{#[\s\S]*?#\}/g, "");
   const galleryCode = stripTeraComments(gallery);
 
@@ -404,8 +407,8 @@ describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () =
     expect(src("templates/_gallery_css.html")).not.toMatch(/\.gallery:not\(\.is-enhanced\)/);
   });
 
-  it("landingTemplate を持つアプリが1件以上ある（導出元の健全性）", () => {
-    expect(landingFiles.length).toBeGreaterThan(0);
+  it("landing-*.ja.html が25件ある（導出元の健全性）", () => {
+    expect(landingFiles).toHaveLength(25);
   });
 
   it("app.html と全 landing-*.html は _app_gallery.html を include し、旧 hero の画像ループを持たない", () => {

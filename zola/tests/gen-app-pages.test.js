@@ -1,9 +1,15 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { mkdtempSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   tomlStr,
   fileSlug,
   fileName,
   renderPage,
+  resolveTemplate,
+  landingTemplateName,
   computeWantedFiles,
   isProtectedIndex,
   DEFAULT_LANG,
@@ -91,19 +97,78 @@ describe("renderPage path", () => {
     expect(fm).toContain('template = "app.html"');
   });
 
-  it("landingTemplate を持つアプリは ja だけ自前テンプレになる（#78 スタンドアロン・サンプル）", () => {
-    const app = {
-      id: "machigai-salad",
-      title: { ja: "サラダ" },
-      landingTemplate: "landing-machigai-salad.html",
-    };
-    expect(renderPage(app, "ja")).toContain(
-      'template = "landing-machigai-salad.html"'
-    );
-    // 他言語は従来どおり app.html（スタンドアロンは ja だけ）。
-    for (const lang of ["en", "zh", "es"]) {
-      expect(renderPage(app, lang)).toContain('template = "app.html"');
-    }
+  describe("専用ランディングはテンプレのファイルの有無で動的に決まる（#100）", () => {
+    let dir;
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), "gen-app-pages-"));
+    });
+    afterEach(() => {
+      rmSync(dir, { recursive: true, force: true });
+    });
+    const app = { id: "demo-app", title: { ja: "デモ" } };
+
+    it("命名規約は landing-<id>.<lang>.html（id の dot はそのまま）", () => {
+      expect(landingTemplateName("demo-app", "ja")).toBe("landing-demo-app.ja.html");
+      expect(landingTemplateName("chillout.nvim", "ja")).toBe("landing-chillout.nvim.ja.html");
+    });
+
+    it("テンプレが無ければ全言語 app.html", () => {
+      for (const lang of [DEFAULT_LANG, ...EXTRA_LANGS]) {
+        expect(resolveTemplate(app, lang, dir)).toBe("app.html");
+        expect(renderPage(app, lang, dir)).toContain('template = "app.html"');
+      }
+    });
+
+    it("landing-<id>.ja.html だけがあれば ja だけ専用、他言語は app.html", () => {
+      writeFileSync(join(dir, "landing-demo-app.ja.html"), "x");
+      expect(renderPage(app, "ja", dir)).toContain('template = "landing-demo-app.ja.html"');
+      for (const lang of ["en", "zh", "es"]) {
+        expect(renderPage(app, lang, dir)).toContain('template = "app.html"');
+      }
+    });
+
+    it("landing-<id>.en.html を置くと en が専用テンプレになる（ja は無ければ app.html のまま）", () => {
+      writeFileSync(join(dir, "landing-demo-app.en.html"), "x");
+      expect(renderPage(app, "en", dir)).toContain('template = "landing-demo-app.en.html"');
+      expect(renderPage(app, "ja", dir)).toContain('template = "app.html"');
+    });
+
+    it("0 バイトのファイルは無し扱い（app.html 側の load_data と判定を揃える）", () => {
+      writeFileSync(join(dir, "landing-demo-app.ja.html"), "");
+      expect(resolveTemplate(app, "ja", dir)).toBe("app.html");
+    });
+
+    it("別アプリ・言語無しのファイルには誤マッチしない", () => {
+      writeFileSync(join(dir, "landing-other.ja.html"), "x");
+      writeFileSync(join(dir, "landing-demo-app.html"), "x");
+      writeFileSync(join(dir, "app.ja.html"), "x");
+      expect(resolveTemplate(app, "ja", dir)).toBe("app.html");
+    });
+
+    it("id に dot を含むアプリは生 id のファイル名で判定する", () => {
+      const nvim = { id: "chillout.nvim", title: { ja: "x" } };
+      writeFileSync(join(dir, "landing-chillout.nvim.ja.html"), "x");
+      expect(renderPage(nvim, "ja", dir)).toContain('template = "landing-chillout.nvim.ja.html"');
+      expect(renderPage(nvim, "en", dir)).toContain('template = "app.html"');
+    });
+
+    it("実テンプレ: 公開済み25件は ja が専用、en/zh/es は app.html（既定の templates/ を使用）", () => {
+      const tpl = join(dirname(fileURLToPath(import.meta.url)), "..", "templates");
+      const jaLanding = [
+        "3min", "agasteer", "anomaly2-corona-road", "avel", "chillout.nvim", "diffai", "diffx",
+        "ear-sky", "gitpp", "hacker-noroshi", "hanoba", "jiwa", "lawkit", "machigai-salad",
+        "mypace", "nostalgic", "noun-gender", "orber", "osaka-kenpo", "riscfetch", "sasso",
+        "sid-note", "sync-stone", "tail-match", "theo-hayami",
+      ];
+      for (const id of jaLanding) {
+        const a = { id, title: { ja: id } };
+        expect(existsSync(join(tpl, `landing-${id}.ja.html`)), id).toBe(true);
+        expect(renderPage(a, "ja")).toContain(`template = "landing-${id}.ja.html"`);
+        for (const lang of ["en", "zh", "es"]) {
+          expect(renderPage(a, lang)).toContain('template = "app.html"');
+        }
+      }
+    });
   });
 
   it("app_id は生 id（dot 維持）で [extra] に入る", () => {

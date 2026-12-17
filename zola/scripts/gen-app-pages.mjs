@@ -24,7 +24,7 @@
 //   - 冪等。products.json を変えたら再実行し、生成された content/apps/*.md をコミットする。
 //   - products.json に無くなった id の古い *.md（全言語）は掃除する（_index*.md は残す）。
 
-import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,6 +32,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const zolaRoot = join(__dirname, ".."); // scripts/ の親 = zola/
 const productsPath = join(zolaRoot, "data", "products.json");
 const appsDir = join(zolaRoot, "content", "apps");
+const templatesDir = join(zolaRoot, "templates");
 
 // 既定言語(en)は接頭辞なし、それ以外は path に接頭辞を付ける。config.toml と一致させること。
 export const DEFAULT_LANG = "en";
@@ -52,15 +53,34 @@ export function fileSlug(id) {
   return String(id).replace(/\./g, "-");
 }
 
+/** アプリ専用ランディングのテンプレート名（templates/ からの相対）。規約: landing-<id>.<lang>.html。
+ *  <id> は products.json の生 id（"." もそのまま。例: landing-chillout.nvim.ja.html）。 */
+export function landingTemplateName(id, lang) {
+  return `landing-${id}.${lang}.html`;
+}
+
+/** そのアプリ × 言語に使う Zola テンプレート名を返す。
+ *  専用ランディング（landing-<id>.<lang>.html）が dir にあればそれ、無ければ app.html。
+ *  言語の固定はしない（翻訳版はファイルを置くだけで有効になる）。dir はテスト用に差し替え可。 */
+export function resolveTemplate(app, lang, dir = templatesDir) {
+  const name = landingTemplateName(app.id, lang);
+  // 0 バイトのファイルは「無し」扱い（app.html の load_data(required=false) も空は falsy で、判定を揃える）。
+  let size = 0;
+  try {
+    size = statSync(join(dir, name)).size;
+  } catch {
+    // ファイル無し
+  }
+  return size > 0 ? name : "app.html";
+}
+
 /** 1アプリ × 1言語分の frontmatter スタブを組み立てる。
  *  lang が既定言語なら path に接頭辞なし、それ以外は "/{lang}" を前置する。
- *  landingTemplate を持つアプリは ja ページだけ自前テンプレ（スタンドアロン・
- *  ランディング #78 サンプル）を使い、他言語は従来どおり app.html。 */
-export function renderPage(app, lang) {
+ *  テンプレートは resolveTemplate が templates/ の専用ランディングの有無で決める。 */
+export function renderPage(app, lang, dir = templatesDir) {
   const title = (app.title && (app.title[lang] || app.title.en || app.title.ja)) || app.id;
   const urlPath = lang === DEFAULT_LANG ? `apps/${app.id}` : `${lang}/apps/${app.id}`;
-  const template =
-    lang === "ja" && app.landingTemplate ? app.landingTemplate : "app.html";
+  const template = resolveTemplate(app, lang, dir);
   return [
     "+++",
     `title = "${tomlStr(title)}"`,

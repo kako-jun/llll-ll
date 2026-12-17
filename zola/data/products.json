@@ -779,7 +779,11 @@
       "OSS",
       "Extension"
     ],
-    "images": [],
+    "images": [
+      "/images/sync-stone/pc-top.webp",
+      "/images/sync-stone/feature-a.webp",
+      "/images/sync-stone/feature-b.webp"
+    ],
     "repositoryUrl": "https://github.com/kako-jun/sync-stone",
     "articles": [
       {

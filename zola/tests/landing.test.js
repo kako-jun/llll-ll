@@ -146,15 +146,13 @@ describe("app.html のランディング節（#78・ソース）", () => {
     expect(appHtml).toContain('href="{{ nav_prefix | safe }}/apps/{{ app.landingWith }}/"');
   });
 
-  it("デモ節と最下部 CTA はガードの中でそれぞれ {% if app.demoUrl %} に包まれている", () => {
+  it("デモ節はガードの中で {% if app.demoUrl %} に包まれている（最下部 CTA は #94 で廃止）", () => {
     const demoIfIdxs = [...appHtml.matchAll(/\{% if app\.demoUrl %\}/g)]
       .map((m) => m.index)
       .filter((i) => i > guardIdx);
-    expect(demoIfIdxs.length).toBeGreaterThanOrEqual(2);
-    // 1つ目はデモ節（landing_demo）より前、2つ目は CTA（.landing-cta）より前。
+    expect(demoIfIdxs.length).toBeGreaterThanOrEqual(1);
     expect(demoIfIdxs[0]).toBeLessThan(appHtml.indexOf('trans(key="landing_demo"', guardIdx));
-    expect(demoIfIdxs[1]).toBeLessThan(appHtml.indexOf('class="landing-cta"'));
-    expect(demoIfIdxs[1]).toBeGreaterThan(demoIfIdxs[0]);
+    expect(appHtml).not.toContain("landing-cta");
   });
 });
 

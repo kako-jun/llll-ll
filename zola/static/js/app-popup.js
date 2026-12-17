@@ -126,8 +126,8 @@ if (typeof module !== "undefined" && module.exports) {
     if (!isOpen) return;
     overlay.hidden = true;
     document.body.classList.remove("modal-open");
-    modalBody.innerHTML = "";
     hideLandingButton();
+    modalBody.innerHTML = "";
     isOpen = false;
     currentHref = null;
     restoreFocus();
@@ -157,6 +157,8 @@ if (typeof module !== "undefined" && module.exports) {
   function hideLandingButton() {
     if (!landingBtn) return;
     landingBtn.hidden = true;
+    // 行内へ移していた場合は器へ戻す（modalBody の中身ごと消えないように）。
+    if (landingBtn.parentNode !== modal) modal.appendChild(landingBtn);
     landingBtn.removeAttribute("href");
     landingBtn.removeAttribute("target");
     landingBtn.removeAttribute("rel");
@@ -202,15 +204,27 @@ if (typeof module !== "undefined" && module.exports) {
     }
   }
 
+  // 表示したランディング導線を、詳細の .app-links 行の open の次（open が無ければ先頭）へ移す（#94）。
+  function placeLandingInLinks() {
+    if (!landingBtn || landingBtn.hidden) return;
+    const links = modalBody.querySelector(".app-links");
+    if (!links) return;
+    const open = links.querySelector(".app-open");
+    if (open) open.after(landingBtn);
+    else links.prepend(landingBtn);
+  }
+
   // 詳細ページ HTML から .app-detail を抜き出して modal-body に流し込む。
   // 取れなければ false（呼び出し側で素の遷移にフォールバックする）。
   function injectFragment(html, href) {
     const doc = new DOMParser().parseFromString(html, "text/html");
     const detail = doc.querySelector(".app-detail");
     if (!detail) return false;
+    hideLandingButton();
     modalBody.innerHTML = "";
     modalBody.appendChild(document.importNode(detail, true));
     updateLandingButton(doc, href);
+    placeLandingInLinks();
     return true;
   }
 

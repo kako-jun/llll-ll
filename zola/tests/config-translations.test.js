@@ -55,7 +55,6 @@ describe("config.toml translation key coverage", () => {
     "landing_demo",
     "landing_features",
     "landing_faq",
-    "landing_launch",
     "landing_ref_label",
     "landing_ref_prefix",
     "landing_ref_suffix",

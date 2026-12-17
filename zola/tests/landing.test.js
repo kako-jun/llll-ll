@@ -67,12 +67,12 @@ describe("index.html のモーダル導線アンカー（#78・ソース）", ()
     expect(landingIdx).toBeGreaterThan(bodyIdx);
   });
 
-  it("静的 markup で hidden を持ち、ラベルは trans(key=\"modal_landing\") で出す", () => {
+  it("静的 markup で hidden を持ち、ラベルは more 固定（翻訳キーなし・#97）", () => {
     const tag = indexHtml.match(/<a class="modal-landing"[^>]*>/);
     expect(tag).not.toBeNull();
     expect(tag[0]).toMatch(/\bhidden\b/);
     const after = indexHtml.slice(indexHtml.indexOf('class="modal-landing"'), indexHtml.indexOf('class="modal-landing"') + 200);
-    expect(after).toContain('trans(key="modal_landing"');
+    expect(after).toContain(">more<");
   });
 
   it("CSS に .modal-landing[hidden] { display: none } がある（display:block に hidden を効かせる）", () => {
@@ -359,13 +359,13 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
-  it("全言語のトップに .modal-landing アンカー（hidden・その言語のラベル）がある", () => {
+  it("全言語のトップに .modal-landing アンカー（hidden・more 固定）がある", () => {
     for (const lang of ["en", "ja", "zh", "es"]) {
       const doc = new DOMParser().parseFromString(html(`${prefix[lang]}index.html`), "text/html");
       const anchor = doc.querySelector("a.modal-landing");
       expect(anchor, lang).not.toBeNull();
       expect(anchor.hidden, lang).toBe(true);
-      expect(anchor.textContent.trim(), lang).toBe(trans(lang, "modal_landing"));
+      expect(anchor.textContent.trim(), lang).toBe("more");
     }
   });
 });

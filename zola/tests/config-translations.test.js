@@ -50,7 +50,6 @@ describe("config.toml translation key coverage", () => {
   // ランディング（#78）で足したキーは en と各言語の両方に明示的にあること
   // （全キー網羅テストの対象を #78 のキーにも固定する）。
   const landingKeys = [
-    "modal_landing",
     "landing_start",
     "landing_demo",
     "landing_features",
@@ -74,6 +73,13 @@ describe("config.toml translation key coverage", () => {
       expect(missing).toEqual([]);
     });
   }
+
+  it("modal_landing は全4言語から廃止済み（導線の文言は more 固定・#97）", () => {
+    expect(baseKeys.has("modal_landing")).toBe(false);
+    for (const lang of ["ja", "zh", "es"]) {
+      expect(translationKeys(config, `[languages.${lang}.translations]`).has("modal_landing")).toBe(false);
+    }
+  });
 });
 
 // ギャラリー・動画・拡大表示（#96）で使うキーが全言語にある。

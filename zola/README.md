@@ -90,12 +90,12 @@ zola/
 
 アプリ紹介のポップアップとランディングに、そのアプリを開く URL（`demoUrl`）の QR を出す。共通部品は `templates/_app_qr.html`（`_app_gallery.html` と同じ方式で、`app.html` と全 `landing-<id>.<lang>.html` の `.app-detail` が include する。ポップアップは `.app-detail` を取り込むので自動で出る）。
 
-- **位置（#110）**: `.app-detail` の右下。include はメタ情報（`.app-meta`）・再構築コスト（`.app-effort`）より後ろ（`.app-detail` の最後）に置き、部品 CSS の `margin-left: auto` で右へ寄せる（作成日・再構築コストの行は左のまま）。メタ・再構築コストが無くても右下に収まる。
+- **位置（#110→#116）**: `.app-detail` の右下の角に固定（絶対配置）。include 位置は `.app-detail` の中ならどこでもよい。メタ・再構築コストが無くても右下に収まる。
 
 - **出す規則（データ駆動）**: `demoUrl` が `https://` で、ホストが `*.llll-ll.com` のアプリだけ。`demoUrl` が無い（CLI・ライブラリ）や外部ホスト（jiwa=crates.io 等）には何も出ない。products.json にフラグは持たない。生成スクリプトとテンプレは同じ規則（`isQrTarget`）。
 - **画像**: `static/images/qr/<id>.png`（黒 on 透明の PNG）。フッターの `.share-qr`（#36）と同じく CSS `mask` にして背景色で塗る。同名で上書きすれば差し替わる（自作のアイコン入り QR ができたら、黒 on 透明に直して同名で置く）。
 - **色**: 部品は `var(--app-qr-color, currentColor)` で塗る。ポップアップ（`index.html`）と `app.html` は `var(--border)`（ダーク明緑／ライト濃緑）。各ランディングは自分の `.app-detail .app-qr { --app-qr-color: … }` で渡す（既定はそのランディングの `.app-links a` と同じアクセント色＝背景との対比が確認済みの色）。
-- **スマホ幅でも隠さない**（別の人のスマホで読み取るため）。サイズは 112px 固定・`max-width: 100%`。注: 反転 QR（明 on 暗）は zbar 系で読めない端末がある（フッター QR と同じ制約。ダークは新しめ端末向け、ライトは全端末可）。
+- **スマホ幅でも隠さない**（別の人のスマホで読み取るため）。サイズは 72px 固定（フッター `.share-qr` と同じ）・`max-width: 100%`。位置は `.app-detail` の右下の角に絶対配置（#116。`.app-detail:has(> .app-qr)` を `position: relative` にし、QR は `right:0; bottom:0`。QR だけの行は作らず `.app-detail` の高さも増やさない。重なり避けに、QR がある時だけタグ・リンク・メタ・再構築コストの行へ `padding-right: 84px`）。ポップアップのスクロールでは内容と一緒に動く。注: 反転 QR（明 on 暗）は zbar 系で読めない端末がある（フッター QR と同じ制約。ダークは新しめ端末向け、ライトは全端末可）。
 - **a11y**: mask は画像でないので `role="img"` ＋ `aria-label`（`config.toml` の `qr_aria` ＋ URL）。
 
 ### 作る・差し替える

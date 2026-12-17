@@ -76,6 +76,19 @@ describe("テンプレの include と見た目の契約", () => {
     for (const f of ["app.html", ...landings]) expect(tpl(f), f).toContain('{% include "_app_qr.html" %}');
   });
 
+  it("include は .app-detail の右下: メタ情報（app-meta）・再構築コスト（app-effort）より後ろ（#110）", () => {
+    for (const f of ["app.html", ...landings]) {
+      const t = tpl(f);
+      const qr = t.indexOf('{% include "_app_qr.html" %}');
+      expect(t.split('{% include "_app_qr.html" %}').length, f).toBe(2);
+      expect(qr, f).toBeGreaterThan(t.indexOf('<div class="app-meta">'));
+      if (t.includes('<div class="app-effort"')) expect(qr, f).toBeGreaterThan(t.indexOf('<div class="app-effort"'));
+    }
+    const css = tpl("_app_qr.html");
+    expect(css).toContain("margin: 4px 0 4px auto");
+    expect(css).not.toContain("align-self: flex-start");
+  });
+
   it("ポップアップ（index.html）・app.html は緑 var(--border)、各ランディングは自前の色を --app-qr-color で渡す", () => {
     expect(tpl("index.html")).toMatch(/\.modal-body \.app-detail \.app-qr \{ --app-qr-color: var\(--border\); \}/);
     expect(tpl("app.html")).toMatch(/\.app-detail \.app-qr \{ --app-qr-color: var\(--border\); \}/);

@@ -281,8 +281,6 @@
             {% set with_articles = true %}{% include "_app_links.html" %}
           </div>
 
-          {% include "_app_qr.html" %}
-
           <div class="app-meta">
             {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
             {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
@@ -299,6 +297,9 @@
             <a class="app-effort-link" href="{{ art_prefix | safe }}/posts/rebuild-cost/">{{ trans(key="effort_method", lang=lang) }} <span class="tri">▶</span></a>
           </div>
           {% endif %}
+
+          {# QR は .app-detail の右下（メタ・再構築コストより後ろ。Issue #110） #}
+          {% include "_app_qr.html" %}
         {% else %}
           <p class="not-found">{{ trans(key="not_found_prefix", lang=lang) }}{{ page.extra.app_id }}{{ trans(key="not_found_suffix", lang=lang) }}<a href="{{ nav_prefix | safe }}/">{{ trans(key="not_found_link", lang=lang) }}</a></p>
         {% endif %}

@@ -177,18 +177,31 @@ describe.skipIf(!hasZola)("アプリのリンク行（実ビルド）", () => {
   });
 });
 
-describe("open の強調は太字だけ（3か所で同じ）", () => {
+describe("open だけがボタン形状（3か所で同じ・#94）", () => {
   const src = (rel) => readFileSync(join(zolaRoot, rel), "utf8");
-  it("index.html（カード・ポップアップ）と app.html（詳細ページ）に .app-open { font-weight: bold } がある", () => {
-    expect(src("templates/index.html")).toMatch(/\.card-links \.app-open,\s*\.modal-body \.app-detail \.app-links \.app-open \{ font-weight: bold; \}/);
-    expect(src("templates/app.html")).toMatch(/\.app-detail \.app-links \.app-open \{ font-weight: bold; \}/);
+  const btn = /font-weight: bold;\s*background: var\(--border\);\s*color: var\(--bg\);\s*border: 1px solid var\(--border\);/;
+  it("index.html（カード・ポップアップ）と app.html（詳細ページ）の .app-open が塗り＋枠＋太字", () => {
+    expect(src("templates/index.html")).toMatch(/\.card-links \.app-open,\s*\.modal-body \.app-detail \.app-links \.app-open \{\s*font-weight: bold;/);
+    expect(src("templates/index.html")).toMatch(btn);
+    expect(src("templates/app.html")).toMatch(/\.app-detail \.app-links \.app-open \{\s*font-weight: bold;/);
+    expect(src("templates/app.html")).toMatch(btn);
   });
-  it("下線・背景・枠・色は足していない", () => {
+  it("ランディング導線は独立した枠・ボタンを持たない素のリンク（.modal-landing の装飾ルールなし・.landing-cta 廃止）", () => {
+    const idx = src("templates/index.html");
+    expect(idx).not.toMatch(/\.modal-landing \{/);
+    expect(idx).toMatch(/\.modal-landing\[hidden\]\s*\{\s*display:\s*none/);
+    expect(src("templates/app.html")).not.toContain("landing-cta");
+  });
+  it("影・グラデーション・下線は足していない（.app-open を含むルール全体＝複数行を見る）", () => {
     for (const f of ["templates/index.html", "templates/app.html"]) {
-      const rules = src(f).match(/[^{}\n]*\.app-open[^{]*\{[^}]*\}/g) || [];
+      // セレクタに .app-open を含む { ... } ブロック全体（改行をまたぐ）を取る。
+      const rules = src(f).match(/[^{}]*\.app-open[^{}]*\{[^}]*\}/g) || [];
       expect(rules.length).toBeGreaterThan(0);
-      for (const r of rules) expect(r).not.toMatch(/underline|background|border|color|outline|text-shadow/);
+      for (const r of rules) expect(r).not.toMatch(/shadow|gradient|underline/);
     }
+  });
+  it(".card-links は折り返す（狭い幅で open + repo + blog… がはみ出さない）", () => {
+    expect(src("templates/index.html")).toMatch(/\.card-links \{[^}]*flex-wrap: wrap;/);
   });
 });
 

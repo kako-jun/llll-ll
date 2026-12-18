@@ -2,7 +2,7 @@
    呼び出し側が app・lang を持つこと。effort が無ければ何も出さない。
    ゲージ＋「再構築コスト: $…」＋ SLOC | person-months ＋「算出方法 ▶」＋説明文（effort_help）を同じブロックに出す。
    説明文は画面に見える文字（利用価格と誤読されないため。QR の近くに金額だけを置かない・kako-jun 決定）。
-   置き場所は日付・メタ行の下、QR の手前（流れの中）。QR 側（_app_qr.html）が .app-effort に padding-right:84px を足すので重ならない。
+   置き場所は日付・メタ行の下、QR の手前（流れの中）。QR 側（_app_qr.html）が QR がある時だけ .app-effort に margin-right:84px を足し、区切り線ごと縮めて QR の手前で止める（#155）。
    色・文字サイズの CSS 変数（--border 等）は呼び出し側ページ（index.html・app.html）の定義を前提にする。
    CSS は部品内に持つ（ポップアップへ .app-detail ごと運ばれても崩れない）。LP 本体の末尾では _landing_summary_css.html（head 側）が隠す。
    記事リンクの言語: ja/既定言語はその言語のページ、zh/es は en 記事へフォールバック（zh/es 版は未作成）。 #}
@@ -27,7 +27,7 @@
   .app-detail .app-effort-head strong { color: var(--border); }
   .app-detail .app-effort-link { color: var(--link); }
   /* 「算出方法 ▶」の手前で必ず改行（#155）: 幅 100%・高さ 0 の区切り。幅に依存せず 1 行目＝ゲージ・金額・SLOC、2 行目＝リンク、3 行目＝説明文 */
-  .app-detail .app-effort-br { flex: 1 1 100%; height: 0; margin: 0; padding: 0; }
+  .app-detail .app-effort-br { flex: 1 1 100%; height: 0; margin: -0.5em 0 0; padding: 0; } /* 行間 gap を相殺し、1行目→リンクをリンク→説明文と同じ間隔にする */
   .app-detail .app-effort-help { flex: 1 1 100%; margin: 0; line-height: 1.5; }
 </style>
 <div class="app-effort" style="--lvl: {{ app.effort.level }}">

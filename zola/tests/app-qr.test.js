@@ -84,7 +84,7 @@ describe("テンプレの include と見た目の契約", () => {
     expect(css).toMatch(/position: absolute; right: 0; bottom: 0;/);
     expect(css).toMatch(/width: 72px; height: 72px;/);
     expect(css).toMatch(/> :is\(\.app-tags, \.app-links, \.app-meta\) \{ padding-right: 84px; \}/);
-    expect(css).toMatch(/> \.app-effort \{ margin-right: 84px; \}/); // 区切り線ごと QR の手前で止める（#155）
+    expect(css).toMatch(/> \.app-effort\s*\{\s*margin-right:\s*84px;\s*\}/); // 区切り線ごと QR の手前で止める（#155）
     expect(css).not.toContain("112px");
     expect(css).not.toMatch(/margin:[^;]*auto/);
     expect(css).not.toMatch(/float:/);
@@ -108,7 +108,7 @@ describe("テンプレの include と見た目の契約", () => {
     expect(row).toContain('class="app-effort-gauge"');
     expect(row).toContain('<p class="app-effort-help">');
     // 「算出方法 ▶」の手前で必ず改行（#155）: 100% 幅の区切りがリンクの直前にある
-    expect(row).toMatch(/\.app-effort-br \{ flex: 1 1 100%; height: 0;/);
+    expect(row).toMatch(/\.app-effort-br\s*\{\s*flex:\s*1 1 100%;\s*height:\s*0;/);
     expect(row).toMatch(/<span class="app-effort-br" aria-hidden="true"><\/span>\s*\n\s*<a class="app-effort-link"/);
     expect(row).toContain("<style>"); // CSS は部品内（断片ごとポップアップへ運ばれる）
     expect(row).not.toMatch(/position:\s*absolute/); // QR の近くに単独で置かない（流れの中）

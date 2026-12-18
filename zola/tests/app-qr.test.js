@@ -93,7 +93,9 @@ describe("テンプレの include と見た目の契約", () => {
 
   it("LP 末尾は QR を panel の内側へ寄せ（右端にくっつけない）、タグ・日付は断片でなく head 側 CSS で隠す", () => {
     const summary = tpl("_landing_summary_css.html");
-    expect(summary).toContain("right:24px; bottom:36px;");
+    // パネルはフルブリード（左右・下はページ端まで）。QR は中身のカラム右端に揃え、ページ右端にはくっつけない
+    expect(summary).toContain("width:100vw; max-width:100vw;");
+    expect(summary).toContain("right:max(24px, calc(50vw - 440px)); bottom:36px;");
     expect(summary).toMatch(/:has\(> \.app-qr\) > \.app-links \{ min-height:72px;/);
     expect(summary).toMatch(/\.app-tags, [^{]*\.app-meta, [^{]*\.app-effort \{ display:none; \}/);
     // 断片（_landing_summary.html）自体にはタグ・日付・QR を残す＝ポップアップは #142 前と同じ内容

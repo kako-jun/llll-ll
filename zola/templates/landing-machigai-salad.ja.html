@@ -80,6 +80,12 @@
       overflow: hidden;
       background: #f3e9c8 url("/images/machigai-salad/hero-teaser.webp") center / cover no-repeat;
     }
+    /* 写真の上の文字の読みにくさ対策: 写真は変えず、コピーの裏にだけ
+       クリーム色のスクリムを敷く（左→右に抜けるグラデーション）。 */
+    .salad-hero::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, rgba(255, 246, 217, 0.95) 0%, rgba(255, 246, 217, 0.85) 44%, rgba(255, 246, 217, 0.28) 70%, rgba(255, 246, 217, 0) 84%);
+    }
     .salad-hero-inner {
       position: relative;
       max-width: 1200px;
@@ -259,6 +265,10 @@
 
     @media (max-width: 640px) {
       .salad-hero { min-height: 88vh; align-items: flex-end; }
+      /* スマホではコピーが皿の上に乗るため、下から立ち上がる濃いめのスクリムに切り替える。 */
+      .salad-hero::before {
+        background: linear-gradient(180deg, rgba(255, 246, 217, 0.18) 0%, rgba(255, 246, 217, 0.82) 42%, rgba(255, 246, 217, 0.96) 68%, rgba(255, 246, 217, 0.97) 100%);
+      }
       .salad-hero-inner { padding: 40px 18px 48px; }
       .salad-sub { background: rgba(255, 246, 217, 0.92); }
     }

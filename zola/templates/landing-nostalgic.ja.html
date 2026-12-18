@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 {# landing-nostalgic.ja.html — nostalgic のスタンドアロン・ランディング（#78 ロールアウト）。
-   - 1997年の個人ホームページそのものが、このアプリの空気。星空の背景、オドメーター式
-     カウンター、虹色の罫線、流れる一行。ただしレイアウトは大胆に空けて、パロディの
-     ごちゃつきにはしない。CTA だけ現代の清潔さで「素」を破り、変換に寄せる。
+   - nostalgic 本体（DESIGN.md）の1997年の作法をそのまま使う: 灰色のデスクトップに
+     シルバーのウィンドウ、outset/inset のベベル、紺のタイトルバー、MS Gothic、
+     黄色いマーキー、青リンク。星空や虹色の「個人ホームページのパロディ」にはしない。
    - llll-ll の様式とは無関係に、nostalgic 自身の空気で自己完結する。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
@@ -41,164 +41,151 @@
   <link rel="icon" href="/favicon.ico" sizes="any" />
   {% include "_seo.html" %}
   <style>
-    /* nostalgic 自身の空気: 1997年の個人ホームページ。星空、オドメーター、虹色の罫線。 */
+    /* nostalgic 自身の空気: 1997年のシステムクローム（本体 DESIGN.md のトークンそのまま）。 */
     :root {
-      --ng-bg: #000022;
-      --ng-text: #e8e8f8;
-      --ng-muted: #a8a8cc;
-      --ng-yellow: #ffff66;
-      --ng-cyan: #66ffff;
-      --ng-pink: #ff99cc;
-      --ng-green: #99ff99;
-      --ng-orange: #ffcc66;
-      --ng-digit-bg: #0a0a0a;
-      --ng-digit: #7dff6a;
-      --ng-line: #33336b;
+      --ng-white: #ffffff;
+      --ng-gray: #808080;
+      --ng-silver: #c0c0c0;
+      --ng-black: #000000;
+      --ng-navy: #000080;
+      --ng-green-bg: #ccffcc;
+      --ng-yellow: #ffff00;
+      --ng-link: #0000ee;
+      --ng-visited: #551a8b;
+      --ng-primary: #2196F3;
+      --ng-term-bg: #000000;
+      --ng-term-text: #00ff00;
+      --ng-font: "BIZ UDGothic", "MS Gothic", "MS Mincho", monospace;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
-      background-color: var(--ng-bg);
-      background-image:
-        radial-gradient(1px 1px at 12% 22%, #ffffff 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 68% 8%, #cceeff 50%, transparent 51%),
-        radial-gradient(1px 1px at 84% 34%, #ffffff 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 33% 56%, #ffe9f4 50%, transparent 51%),
-        radial-gradient(1px 1px at 52% 78%, #ffffff 50%, transparent 51%),
-        radial-gradient(1px 1px at 91% 66%, #d8ffd8 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 5% 84%, #ffffff 50%, transparent 51%),
-        radial-gradient(1px 1px at 44% 14%, #fffec9 50%, transparent 51%),
-        radial-gradient(1px 1px at 76% 90%, #ffffff 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 24% 40%, #ffffff 50%, transparent 51%);
-      background-size: 640px 640px;
-      color: var(--ng-text);
-      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans JP", sans-serif;
+      background-color: var(--ng-gray);
+      background-image: radial-gradient(circle, rgba(0,0,0,.35) 1px, transparent 1px);
+      background-size: 6px 6px;
+      color: var(--ng-black);
+      font-family: var(--ng-font);
       line-height: 1.8;
-      font-size: 15px;
+      font-size: 14px;
     }
-    .ng-inner { max-width: 880px; margin: 0 auto; padding: 0 24px; text-align: center; }
+    a { color: var(--ng-link); }
+    a:visited { color: var(--ng-visited); }
 
-    /* 虹色の罫線: あの頃の <hr> の正統後継 */
-    .ng-rainbow {
-      height: 6px; border: 0; margin: 0;
-      background: linear-gradient(90deg, #ff5b5b, #ffab4a, #f7e94a, #5bd95b, #4aa8ff, #9a5bff, #ff5b5b);
-    }
-
-    /* ── 流れる一行: 5つの部品 ── */
+    /* ── マーキー: 黄色の帯に太字（本体の作法） ── */
     .ng-marquee {
       overflow: hidden; white-space: nowrap;
-      padding: 12px 0;
-      font-size: clamp(1rem, 2.6vw, 1.25rem); font-weight: 700;
-      border-bottom: 1px solid var(--ng-line);
+      background: var(--ng-yellow);
+      border-bottom: 2px solid var(--ng-black);
+      padding: 3px 0 1px;
+      font-weight: 700; font-size: 14px;
     }
     .ng-marquee-track { display: inline-block; animation: ng-scroll 22s linear infinite; }
-    .ng-marquee .c1 { color: var(--ng-yellow); }
-    .ng-marquee .c2 { color: var(--ng-cyan); }
-    .ng-marquee .c3 { color: var(--ng-pink); }
-    .ng-marquee .c4 { color: var(--ng-green); }
-    .ng-marquee .c5 { color: var(--ng-orange); }
     @keyframes ng-scroll { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
 
-    /* ── ヒーロー: 巨大オドメーターが主役 ── */
-    .ng-hero { padding: 9vh 0 5vh; }
-    .ng-welcome-en {
-      margin: 0 0 10px; letter-spacing: 0.35em;
-      font-size: 0.8rem; color: var(--ng-muted);
-      font-family: "Times New Roman", serif;
+    .ng-desktop { max-width: 900px; margin: 0 auto; padding: 30px 16px 10px; }
+
+    /* ── ウィンドウ: シルバー＋ベベル＋紺のタイトルバー ── */
+    .ng-window {
+      background: var(--ng-silver);
+      border: 2px outset #c0c0c0;
+      outline: 1px solid var(--ng-black);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+      margin: 0 0 30px;
     }
+    .ng-titlebar {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--ng-navy); color: var(--ng-white);
+      font-weight: 700; font-size: 13px; line-height: 1;
+      padding: 5px 4px 5px 8px; margin: 2px 2px 0;
+    }
+    .ng-titlebar .tb-btns { margin-left: auto; display: flex; gap: 2px; }
+    .ng-titlebar .tb-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 14px;
+      background: var(--ng-silver); color: var(--ng-black);
+      border: 1px outset #c0c0c0;
+      font-size: 10px; font-weight: 700;
+    }
+    .ng-window-body { padding: clamp(16px, 3.4vw, 28px); }
+
+    /* ── ヒーロー ── */
     .ng-name {
       margin: 0;
-      font-size: clamp(2.6rem, 9vw, 4.6rem);
-      font-weight: 900; line-height: 1.15;
-      color: var(--ng-yellow);
-      text-shadow: 3px 3px 0 #b03060, 6px 6px 0 rgba(0, 0, 0, 0.55);
+      font-size: clamp(2.2rem, 7.5vw, 3.6rem);
+      font-weight: 700; line-height: 1.2; letter-spacing: 0.02em;
     }
-    .ng-greeter { margin: 22px 0 0; font-size: clamp(1.05rem, 2.6vw, 1.3rem); }
-    .ng-greeter .cat { font-size: 1.5em; vertical-align: -0.15em; }
-    .ng-greeter b { color: var(--ng-pink); font-size: 1.35em; }
-    .ng-counter { margin: 34px 0 0; }
-    .ng-counter-label { margin: 0 0 12px; color: var(--ng-muted); font-size: 0.95rem; }
+    .ng-tagline { margin: 4px 0 0; font-size: clamp(1rem, 2.6vw, 1.25rem); font-weight: 700; }
+    .ng-greeter { margin: 16px 0 0; font-size: 1rem; }
+    .ng-greeter b { background: var(--ng-green-bg); padding: 0 6px; }
+    .ng-blink { animation: ng-blink 1s step-start infinite; font-weight: 700; color: #d32f2f; }
+    @keyframes ng-blink { 50% { visibility: hidden; } }
+
+    /* カウンター: 黒い沈んだ面に緑の数字（端末の語彙） */
+    .ng-counter { margin: 22px 0 0; }
+    .ng-counter-label { margin: 0 0 8px; font-size: 0.95rem; }
     .ng-digits {
-      display: inline-flex; gap: 4px;
-      font-family: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+      display: inline-flex; gap: 3px;
+      background: var(--ng-term-bg);
+      border: 2px inset #c0c0c0;
+      padding: 8px 10px;
     }
     .ng-digits span {
-      display: inline-block; min-width: 1.15em; padding: 6px 0 2px;
-      background: linear-gradient(180deg, #2b2b2b 0%, var(--ng-digit-bg) 48%, #1c1c1c 52%, var(--ng-digit-bg) 100%);
-      border: 2px outset #555;
-      color: var(--ng-digit);
-      font-size: clamp(2.4rem, 9vw, 4.2rem); font-weight: 700; line-height: 1;
-      text-shadow: 0 0 10px rgba(125, 255, 106, 0.65);
+      display: inline-block; min-width: 1.1em; text-align: center;
+      color: var(--ng-term-text);
+      font-size: clamp(2rem, 8vw, 3.4rem); font-weight: 700; line-height: 1;
+      text-shadow: 0 0 8px rgba(0, 255, 0, 0.6);
     }
-    .ng-counter-after { margin: 12px 0 0; color: var(--ng-muted); font-size: 0.95rem; }
-    .ng-counter-after b { color: var(--ng-text); }
-    .ng-lead {
-      margin: 30px auto 0; max-width: 36em;
-      font-size: clamp(1rem, 2.2vw, 1.12rem);
-    }
-    .ng-lead b { color: var(--ng-cyan); }
+    .ng-counter-after { margin: 10px 0 0; font-size: 0.95rem; }
+    .ng-lead { margin: 20px 0 0; max-width: 42em; font-size: clamp(0.98rem, 2vw, 1.05rem); }
+    .ng-lead b { background: var(--ng-green-bg); padding: 0 4px; }
 
-    /* ── はじめかた: 3拍 ── */
-    .ng-start { padding: 6vh 0 2vh; }
-    .ng-start h2 { margin: 0 0 26px; font-size: clamp(1.4rem, 3.6vw, 2rem); color: var(--ng-yellow); }
-    .ng-steps { list-style: none; margin: 0; padding: 0; }
-    .ng-steps li { padding: 18px 0; border-top: 1px dashed var(--ng-line); }
-    .ng-steps .beat {
-      display: block; font-size: clamp(1.2rem, 3vw, 1.6rem); font-weight: 900;
-    }
-    .ng-steps li:nth-child(1) .beat { color: var(--ng-cyan); }
-    .ng-steps li:nth-child(2) .beat { color: var(--ng-pink); }
-    .ng-steps li:nth-child(3) .beat { color: var(--ng-green); }
-    .ng-steps p { margin: 6px auto 0; max-width: 38em; color: var(--ng-muted); }
+    /* ── はじめかた ── */
+    .ng-steps { list-style: none; margin: 0; padding: 0; counter-reset: ng-step; }
+    .ng-steps li { padding: 14px 0; border-top: 1px solid #7a7a7a; box-shadow: 0 1px 0 rgba(255,255,255,.6); }
+    .ng-steps li:first-child { border-top: 0; box-shadow: none; padding-top: 2px; }
+    .ng-steps .beat { display: block; font-size: clamp(1.15rem, 3vw, 1.5rem); font-weight: 700; }
+    .ng-steps p { margin: 4px 0 0; max-width: 44em; }
     .ng-cameo {
-      display: inline-block; margin: 14px 0 0; padding: 10px 16px;
-      background: #000; border: 1px solid var(--ng-line);
-      font-family: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
-      font-size: 0.78rem; line-height: 1.7; text-align: left;
-      color: var(--ng-green); white-space: pre-wrap; word-break: break-all;
+      display: block; margin: 14px 0 2px; padding: 12px;
+      background: var(--ng-term-bg); color: var(--ng-term-text);
+      border: 2px inset #c0c0c0;
+      font-family: var(--ng-font); font-size: 0.8rem; line-height: 1.7;
+      white-space: pre-wrap; word-break: break-all;
     }
 
-    /* ── 短い2拍 ── */
-    .ng-beat { padding: 4vh 0 0; }
-    .ng-beat .big {
-      margin: 0 auto; max-width: 30em;
-      font-size: clamp(1.35rem, 3.6vw, 2rem); font-weight: 900; line-height: 1.55;
-    }
-    .ng-beat .big .hl { color: var(--ng-orange); }
-    .ng-beat p { margin: 10px auto 0; max-width: 38em; color: var(--ng-muted); }
+    /* ── 作法の2拍 ── */
+    .ng-beat { padding: 14px 0; border-top: 1px solid #7a7a7a; box-shadow: 0 1px 0 rgba(255,255,255,.6); }
+    .ng-beat:first-child { border-top: 0; box-shadow: none; padding-top: 2px; }
+    .ng-beat .big { margin: 0; font-size: clamp(1.15rem, 3vw, 1.5rem); font-weight: 700; line-height: 1.6; }
+    .ng-beat .big .hl { background: var(--ng-yellow); padding: 0 4px; }
+    .ng-beat p { margin: 6px 0 0; max-width: 44em; }
 
-    /* ── CTA: ここだけ現代。清潔に、はっきりと ── */
-    .ng-ctas {
-      display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center;
-      padding: 7vh 0 8vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
+    /* ── CTA: シルバーのボタンと青い主ボタン（本体の作法） ── */
+    .ng-ctas { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 2px 0 34px; }
     .ng-cta {
       display: inline-block; text-decoration: none;
-      background: #ffffff; color: #111128;
-      padding: 15px 34px; border-radius: 999px;
+      background: var(--ng-primary); color: var(--ng-white) !important;
       font-weight: 700; font-size: 1.05rem;
-      box-shadow: 0 6px 24px rgba(255, 255, 255, 0.22);
+      padding: 10px 30px 8px;
+      border: 2px outset #6db3f2;
     }
-    .ng-cta:hover { background: #e8f6ff; }
-    .ng-cta-link { color: var(--ng-text); text-decoration: none; font-size: 1rem; border-bottom: 1px solid var(--ng-muted); padding-bottom: 2px; }
-    .ng-cta-link:hover { color: var(--ng-cyan); border-color: var(--ng-cyan); }
+    .ng-cta:active { border-style: inset; }
+    .ng-cta-link { font-size: 1rem; }
 
     /* ポップアップが抜き出す詳細フラグメント（末尾に置く）。 */
-    .app-detail { border-top: 1px solid var(--ng-line); padding: 40px 0 8px; text-align: left; }
+    .app-detail { border-top: 1px solid var(--ng-black); padding: 40px 0 8px; }
     .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
-    .app-detail .app-desc { color: var(--ng-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-desc { margin: 0 0 10px; white-space: pre-wrap; }
     .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
-    .app-detail .app-tag { font-size: 0.8rem; color: var(--ng-muted); }
+    .app-detail .app-tag { font-size: 0.8rem; }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
-    .app-detail .app-links a { color: var(--ng-cyan); }
-    .app-detail .app-qr { --app-qr-color: var(--ng-cyan); }
-    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--ng-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
-    .ng-foot { color: var(--ng-muted); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
-    .ng-foot .koji { color: var(--ng-yellow); }
+    .app-detail .app-links a { color: var(--ng-link); }
+    .app-detail .app-qr { --app-qr-color: var(--ng-black); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; display: flex; gap: 1.2em; flex-wrap: wrap; }
 
     @media (prefers-reduced-motion: reduce) {
       .ng-marquee-track { animation: none; }
+      .ng-blink { animation: none; }
     }
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
@@ -207,49 +194,58 @@
 </head>
 <body>
   <div class="ng-marquee" aria-label="5つの部品">
-    <span class="ng-marquee-track"><span class="c1">カウンター</span> ★ <span class="c2">いいね</span> ★ <span class="c3">ランキング</span> ★ <span class="c4">掲示板</span> ★ <span class="c5">ようこそ</span> ★ 90年代の部品、ぜんぶ入り ★</span>
+    <span class="ng-marquee-track">カウンター ★ いいね ★ ランキング ★ 掲示板 ★ ようこそ ★ 90年代の部品、ぜんぶ入り ★ 登録不要 ★</span>
   </div>
 
-  <div class="ng-inner">
-    <header class="ng-hero">
-      <p class="ng-welcome-en">WELCOME TO MY HOMEPAGE</p>
-      <h2 class="ng-name">Nostalgic</h2>
-      <p class="ng-greeter"><span class="cat" aria-hidden="true">🐱</span> 招き猫がお出迎え―― <b>「ようこそ」</b></p>
-      <div class="ng-counter">
-        <p class="ng-counter-label">あなたは</p>
-        <div class="ng-digits" aria-label="訪問者カウンター"><span>0</span><span>0</span><span>1</span><span>9</span><span>9</span><span>7</span></div>
-        <p class="ng-counter-after">人目のお客様です。<b>キリ番踏んだら掲示板に報告してね。</b></p>
+  <div class="ng-desktop">
+    <section class="ng-window" aria-label="Nostalgic へようこそ">
+      <div class="ng-titlebar">Nostalgic — ようこそ<span class="tb-btns" aria-hidden="true"><span class="tb-btn">_</span><span class="tb-btn">□</span><span class="tb-btn">×</span></span></div>
+      <div class="ng-window-body">
+        <h2 class="ng-name">Nostalgic</h2>
+        <p class="ng-tagline">あの頃のホームページの部品、ぜんぶ入り。</p>
+        <p class="ng-greeter">招き猫がお出迎え―― <b>「ようこそ」</b> <span class="ng-blink">キリ番報告受付中！</span></p>
+        <div class="ng-counter">
+          <p class="ng-counter-label">あなたは</p>
+          <div class="ng-digits" aria-label="訪問者カウンター"><span>0</span><span>0</span><span>1</span><span>9</span><span>9</span><span>7</span></div>
+          <p class="ng-counter-after">人目のお客様です。<b>キリ番踏んだら掲示板に報告してね。</b></p>
+        </div>
+        <p class="ng-lead">個人ホームページ全盛期を支えた5つの部品を、現代のサイトにそのまま付けられる形で復刻しました。<b>登録不要</b>、GET の API と Web Components だけ。静的サイトにも置けます。</p>
       </div>
-      <p class="ng-lead">個人ホームページ全盛期を支えた5つの部品を、現代のサイトにそのまま付けられる形で復刻しました。<b>登録不要</b>、GET の API と Web Components だけ。静的サイトにも置けます。</p>
-    </header>
-
-    <section class="ng-start" aria-label="はじめかた">
-      <h2>はじめかた</h2>
-      <ol class="ng-steps">
-        <li>
-          <span class="beat">1. デモで触る</span>
-          <p>公式デモで、カウンター／いいね／ランキング／掲示板／ようこその5つをまず触って試す。</p>
-        </li>
-        <li>
-          <span class="beat">2. 作る</span>
-          <p>自分のサイトの URL と、所有確認用の秘密トークンを渡す GET リクエストひとつで、自分のカウンターが生まれます。</p>
-        </li>
-        <li>
-          <span class="beat">3. 埋め込む</span>
-          <p>返ってきた公開 ID を、タグを置くだけで設置完了。</p>
-          <code class="ng-cameo">&lt;nostalgic-counter id="yoursite-a7b9c3d4" type="total" theme="dark"&gt;&lt;/nostalgic-counter&gt;</code>
-        </li>
-      </ol>
     </section>
 
-    <section class="ng-beat">
-      <p class="big">カウンターは、<span class="hl">累計／今日／昨日／週／月</span>。いいねは1人1日1回まで。</p>
-      <p>あの頃の作法はそのままに、中身は現代製。秘密トークンはハッシュ化して保存され、外に見えるのは公開 ID だけ。Cookie もトラッキングも使いません。</p>
+    <section class="ng-window" aria-label="はじめかた">
+      <div class="ng-titlebar">はじめかた<span class="tb-btns" aria-hidden="true"><span class="tb-btn">_</span><span class="tb-btn">□</span><span class="tb-btn">×</span></span></div>
+      <div class="ng-window-body">
+        <ol class="ng-steps">
+          <li>
+            <span class="beat">1. デモで触る</span>
+            <p>公式デモで、カウンター／いいね／ランキング／掲示板／ようこその5つをまず触って試す。</p>
+          </li>
+          <li>
+            <span class="beat">2. 作る</span>
+            <p>自分のサイトの URL と、所有確認用の秘密トークンを渡す GET リクエストひとつで、自分のカウンターが生まれます。</p>
+          </li>
+          <li>
+            <span class="beat">3. 埋め込む</span>
+            <p>返ってきた公開 ID を、タグを置くだけで設置完了。</p>
+            <code class="ng-cameo">&lt;nostalgic-counter id="yoursite-a7b9c3d4" type="total" theme="dark"&gt;&lt;/nostalgic-counter&gt;</code>
+          </li>
+        </ol>
+      </div>
     </section>
 
-    <section class="ng-beat">
-      <p class="big">見た目は <span class="hl">Light / Dark / Kawaii</span> から。</p>
-      <p>あなたのページの空気に合わせて選べます。他の4つの部品も、作り方は全部同じ形です。</p>
+    <section class="ng-window" aria-label="作法">
+      <div class="ng-titlebar">作法<span class="tb-btns" aria-hidden="true"><span class="tb-btn">_</span><span class="tb-btn">□</span><span class="tb-btn">×</span></span></div>
+      <div class="ng-window-body">
+        <div class="ng-beat">
+          <p class="big">カウンターは、<span class="hl">累計／今日／昨日／週／月</span>。いいねは1人1日1回まで。</p>
+          <p>あの頃の作法はそのままに、中身は現代製。秘密トークンはハッシュ化して保存され、外に見えるのは公開 ID だけ。Cookie もトラッキングも使いません。</p>
+        </div>
+        <div class="ng-beat">
+          <p class="big">見た目は <span class="hl">Light / Dark / Kawaii</span> から。</p>
+          <p>あなたのページの空気に合わせて選べます。他の4つの部品も、作り方は全部同じ形です。</p>
+        </div>
+      </div>
     </section>
 
     <div class="ng-ctas">
@@ -263,7 +259,6 @@
 
     {% if app %}{% include "_landing_summary.html" %}{% endif %}
   </div>
-  <hr class="ng-rainbow" />
 {% include "_gallery_js.html" %}
 </body>
 </html>

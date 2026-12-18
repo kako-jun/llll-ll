@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 {# landing-theo-hayami.ja.html — せおはやみ のスタンドアロン・ランディング（#78）。
-   - ティザー寄り: 叡智の星海そのもの。深い藍の星空に明朝の大きな問いをひとつ置き、
-     静けさで誘う。枠もカードも置かず、星と文字と真鍮の細線だけ。
+   - ティザー寄り: 叡智の星海そのもの。本サイトの表紙と同じく、住人全員の集合絵を
+     フルブリードの表紙にし、明朝の大きな問いとロゴを重ねる。住人は小さな顔写真の
+     名簿にせず、公式の販促絵（ワイド）を誌面のように大きく使う。
    - 会話劇の中身・結論には触れない。業の名は目次として単語で並べるだけ（ネタバレなし）。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
@@ -92,11 +93,23 @@
     @keyframes st-twinkle { from { opacity: .55; } to { opacity: 1; } }
     .st-inner { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 0 26px; }
 
-    /* ── ヒーロー: 星海に、問いをひとつ ── */
-    .st-hero { padding: 16vh 0 6vh; text-align: center; }
+    /* ── ヒーロー: 住人全員の集合絵を表紙に（本サイトの th-cover と同じ作法） ── */
+    .st-cover {
+      position: relative;
+      min-height: 96vh;
+      display: flex; align-items: flex-end; justify-content: center;
+      background: #0a0910 url("/images/theo-hayami/cast.webp") center 16% / cover no-repeat;
+      overflow: hidden;
+    }
+    .st-cover::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(10,9,16,.45) 0%, rgba(10,9,16,0) 30%, rgba(10,9,16,0) 44%, rgba(10,9,16,.68) 76%, var(--st-deep) 100%);
+    }
+    .st-cover-inner { position: relative; z-index: 1; text-align: center; max-width: 1000px; padding: 10vh 26px 6vh; }
     .st-place {
       margin: 0 0 5vh; color: var(--st-gold-bright);
       font-size: 0.95rem; letter-spacing: 0.55em; text-indent: 0.55em;
+      text-shadow: 0 1px 10px rgba(10,9,16,.9), 0 0 22px rgba(10,9,16,.65);
     }
     .st-question {
       margin: 0; color: var(--st-warm);
@@ -139,11 +152,23 @@
     .st-karma p { margin: 18px auto 0; max-width: 32em; color: var(--st-dim); font-size: clamp(0.95rem, 2vw, 1.05rem); }
     .st-residents { padding: 7vh 0 2vh; text-align: center; }
     .st-residents h3 { color: var(--st-gold-bright); font-size: .9rem; font-weight: 400; letter-spacing: .35em; }
-    .st-resident-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 28px auto 0; }
-    .st-resident-grid figure { margin: 0; min-width: 0; }
-    .st-resident-grid img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-bottom: 1px solid var(--st-gold); }
-    .st-resident-grid figcaption { padding-top: 7px; color: var(--st-dim); font-size: .85rem; }
-    @media (max-width: 600px) { .st-resident-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+    .st-residents .st-residents-lead { margin: 14px auto 0; max-width: 32em; color: var(--st-dim); font-size: clamp(0.95rem, 2vw, 1.05rem); }
+    /* 住人は小さな顔写真の名簿にしない。本サイトの販促絵（ワイド）を誌面のように大きく敷く。 */
+    .st-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 30px auto 0; }
+    .st-feature { position: relative; margin: 0; min-width: 0; overflow: hidden; }
+    .st-feature img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .st-feature.wide { grid-column: 1 / -1; }
+    .st-feature.wide img { aspect-ratio: 21 / 9; }
+    .st-feature figcaption {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      display: flex; align-items: baseline; gap: 14px;
+      padding: 38px 18px 12px; text-align: left;
+      background: linear-gradient(180deg, rgba(10,9,16,0) 0%, rgba(10,9,16,.84) 78%);
+      border-bottom: 1px solid var(--st-gold);
+    }
+    .st-feature .fname { color: var(--st-warm); font-size: clamp(1.25rem, 3vw, 1.6rem); letter-spacing: .14em; line-height: 1.3; }
+    .st-feature .frole { color: var(--st-gold-bright); font-size: .82rem; letter-spacing: .22em; white-space: nowrap; }
+    @media (max-width: 640px) { .st-feature-grid { grid-template-columns: 1fr; } .st-feature.wide img { aspect-ratio: 16 / 9; } }
 
     /* ── 書架: 四つの入口を、一棚の背表紙のように一行で ── */
     .st-shelf { padding: 8vh 0 4vh; text-align: center; }
@@ -191,14 +216,16 @@
 <body>
   <div class="st-stars" aria-hidden="true"></div>
   <div class="st-stars-near" aria-hidden="true"></div>
-  <div class="st-inner">
-    <header class="st-hero">
+  <header class="st-cover">
+    <div class="st-cover-inner">
       <p class="st-place">叡智の星海</p>
       <h2 class="st-question"><span>消えるのが、</span><span>怖い。</span></h2>
-      <p class="st-lead">星の海に浮かぶ書架のまちで、哲学が姿を持った住人たちが暮らしている。人が抱え続ける「業」を携えて訪ねれば、彼らは静かに、短い言葉で応えてくれる。</p>
       <img class="st-logo" src="/images/theo-hayami/logo.webp" alt="せおはやみ" width="1200" height="472" />
+      <p class="st-lead">星の海に浮かぶ書架のまちで、哲学が姿を持った住人たちが暮らしている。人が抱え続ける「業」を携えて訪ねれば、彼らは静かに、短い言葉で応えてくれる。</p>
       <p class="st-name"><small>短い哲学の会話劇</small></p>
-    </header>
+    </div>
+  </header>
+  <div class="st-inner">
 
     <section class="st-how" aria-label="はじめかた">
       <h3 class="st-how-title">はじめかた</h3>
@@ -213,11 +240,15 @@
 
     <section class="st-residents" aria-label="星海の住人たち">
       <h3>星海の住人たち</h3>
-      <div class="st-resident-grid">
-        {% set resident_names = ["セオ", "カンティア", "スピノ", "ヴィンチア", "アリスト", "ヒュー", "マキヤ", "オウ", "ヘグル", "デカリス"] %}
-        {% for resident in ["theo", "kantia", "spino", "vincia", "aristo", "hue", "makiya", "ou", "hegru", "dekaris"] %}
-          {% set resident_name = resident_names | nth(n=loop.index0) %}
-          <figure><img src="/images/theo-hayami/characters/{{ resident }}.webp" alt="{{ resident_name }}の立ち絵" loading="lazy" width="640" height="853" /><figcaption>{{ resident_name }}</figcaption></figure>
+      <p class="st-residents-lead">哲学が姿を持った住人たち。一人ひとりが、違う灯で問いに応えます。</p>
+      <div class="st-feature-grid">
+        {% set resident_slugs = ["theo", "vincia", "aristo", "kantia", "hegru", "dekaris", "spino", "hue", "makiya", "ou"] %}
+        {% set resident_names = ["セオ", "ヴィンチア", "アリスト", "カンティア", "ヘグル", "デカリス", "スピノ", "ヒュー", "マキヤ", "オウ"] %}
+        {% set resident_roles = ["主人公", "司会", "観察 ― 分類と観察", "認識 ― 認識論", "弁証 ― 弁証法", "懐疑 ― 方法的懐疑", "汎神 ― 汎神論", "経験 ― 経験論", "現実 ― 現実主義", "知行 ― 知行合一"] %}
+        {% for slug in resident_slugs %}
+          {% set rname = resident_names | nth(n=loop.index0) %}
+          {% set rrole = resident_roles | nth(n=loop.index0) %}
+          <figure class="st-feature{% if loop.first %} wide{% endif %}"><img src="/images/theo-hayami/features/{{ slug }}.webp" alt="{{ rname }}の販促絵" loading="lazy" width="1672" height="941" /><figcaption><span class="fname">{{ rname }}</span><span class="frole">{{ rrole }}</span></figcaption></figure>
         {% endfor %}
       </div>
     </section>

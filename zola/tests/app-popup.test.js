@@ -398,7 +398,8 @@ describe("app-popup landing button (jsdom)", () => {
           <a class="modal-landing" hidden>more</a>
         </div>
       </div>
-      ${cards}`;
+      ${cards}
+      <article class="card"><a class="card-title-link" href="/ja/apps/hanoba/">hanoba</a><a class="card-more" href="/ja/apps/hanoba/" target="_blank" rel="noopener noreferrer">more</a></article>`;
   }
 
   const overlay = () => document.querySelector(".modal-overlay");
@@ -566,6 +567,38 @@ describe("app-popup landing button (jsdom)", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1); // 先読みキャッシュを共有
     expect(landingBtn().hidden).toBe(false);
     expect(landingBtn().getAttribute("href")).toBe("/zh/apps/agasteer/");
+  });
+
+  it("B23: カードの more（.card-more）クリックはポップアップを開かず preventDefault もしない（素の遷移・#147）", async () => {
+    const fetchMock = fetchRouter();
+    vi.stubGlobal("fetch", fetchMock);
+    const more = document.querySelector("a.card-more");
+    const ev = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    more.dispatchEvent(ev);
+    await flush();
+    expect(ev.defaultPrevented).toBe(false);
+    expect(overlay().hidden).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("B24: カードの more への pointerover・pointerdown では先読みもしない（#147）", async () => {
+    const fetchMock = fetchRouter();
+    vi.stubGlobal("fetch", fetchMock);
+    const more = document.querySelector("a.card-more");
+    for (const type of ["pointerover", "pointerdown", "focusin"]) {
+      more.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
+    }
+    await flush();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("B25: 同じカードのタイトルクリックは従来どおりポップアップを開く（#147）", async () => {
+    vi.stubGlobal("fetch", fetchRouter());
+    const ev = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    cardLink("/ja/apps/hanoba/").dispatchEvent(ev);
+    await flush();
+    expect(ev.defaultPrevented).toBe(true);
+    expect(overlay().hidden).toBe(false);
   });
 
   it("B11: 開くときは pushState 1回だけ・切替は replaceState・開いているアプリの再クリックは no-op", async () => {

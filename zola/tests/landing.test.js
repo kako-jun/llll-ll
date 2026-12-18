@@ -73,6 +73,8 @@ describe("index.html のモーダル導線アンカー（#78・ソース）", ()
     const links = src("templates/_app_links.html");
     const card = links.match(/<a class="card-more"[^>]*>([^<]*)<\/a>/);
     expect(card?.[1]).toBe("{{ more_label }}");
+    // open・repo と同じく別タブ（#147）
+    expect(links).toMatch(/<a class="card-more"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
     expect(indexHtml).toContain("card_more_href");
     expect(indexHtml).not.toMatch(/\.card-more\s*\{/); // 専用スタイルを持たない（repo と同じ素の文字リンク）
     const tag = indexHtml.match(/<a class="modal-landing"[^>]*>/);
@@ -415,7 +417,11 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       expect(anchor.textContent.trim(), lang).toBe("more");
       const cards = doc.querySelectorAll("a.card-more");
       expect(cards.length, lang).toBeGreaterThan(0);
-      for (const card of cards) expect(card.textContent.trim(), lang).toBe("more");
+      for (const card of cards) {
+        expect(card.textContent.trim(), lang).toBe("more");
+        expect(card.getAttribute("target"), lang).toBe("_blank");
+        expect(card.getAttribute("rel"), lang).toBe("noopener noreferrer");
+      }
     }
   });
 });

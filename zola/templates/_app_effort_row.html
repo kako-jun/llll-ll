@@ -26,12 +26,15 @@
   .app-detail .app-effort-head { color: var(--text); }
   .app-detail .app-effort-head strong { color: var(--border); }
   .app-detail .app-effort-link { color: var(--link); }
+  /* 「算出方法 ▶」の手前で必ず改行（#155）: 幅 100%・高さ 0 の区切り。幅に依存せず 1 行目＝ゲージ・金額・SLOC、2 行目＝リンク、3 行目＝説明文 */
+  .app-detail .app-effort-br { flex: 1 1 100%; height: 0; margin: 0; padding: 0; }
   .app-detail .app-effort-help { flex: 1 1 100%; margin: 0; line-height: 1.5; }
 </style>
 <div class="app-effort" style="--lvl: {{ app.effort.level }}">
   <span class="app-effort-gauge" aria-hidden="true"></span>
   <span class="app-effort-head">{{ trans(key="effort_label", lang=lang) }}: <strong>{{ app.effort.usdLabel }}</strong></span>
   <span class="app-effort-basis">{{ app.effort.slocLabel }} SLOC | {{ app.effort.personMonths }} {{ trans(key="effort_pm", lang=lang) }}</span>
+  <span class="app-effort-br" aria-hidden="true"></span>
   <a class="app-effort-link" href="{{ eff_prefix | safe }}/posts/rebuild-cost/">{{ trans(key="effort_method", lang=lang) }} <span class="tri">▶</span></a>
   <p class="app-effort-help">{{ trans(key="effort_help", lang=lang) }}</p>
 </div>

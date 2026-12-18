@@ -6,7 +6,7 @@
      色は CSS 変数 --app-qr-color（未指定は currentColor）。ポップアップと app.html は緑、LP 末尾は _landing_summary_css.html の llll-ll 共通色。
    - 位置は .app-detail の右下の角に絶対配置で固定（Issue #116。#110 の「最後の子として右寄せ」は QR だけの行ができて意図と違った）。
      .app-detail を position:relative にし、QR は文書の流れの外なので行も高さも増やさない。呼び出し側の include 位置は .app-detail の中ならどこでもよい。
-     重なり避け: QR がある時だけ（:has() 前提。未対応ブラウザでは位置は右下のままで重なりが残りうる）、下のほうの行（タグ・リンク・メタ・再構築コスト）の右に QR 幅＋余白ぶん padding-right を足す。
+     重なり避け: QR がある時だけ（:has() 前提。未対応ブラウザでは位置は右下のままで重なりが残りうる）、下のほうの行（タグ・リンク・メタ）の右に QR 幅＋余白ぶん padding-right を、再構築コスト行には区切り線ごと margin-right を足す。
      LP 末尾は panel に padding があるので、_landing_summary_css.html が QR を panel の内側へ寄せる（ポップアップは #116 のまま）。
    - スマホ幅でも隠さない（別の人のスマホで読み取る使い方があるため・kako-jun 2026-12-17）。幅が足りなくても横にはみ出さない（max-width:100%）。
    - 画像ではなく mask なので role="img" ＋ aria-label（URL 入り）で読み上げに渡す。
@@ -16,7 +16,9 @@
 {% if qr_host is ending_with(pat=".llll-ll.com") %}
 <style>
   .app-detail { position: relative; }
-  .app-detail:has(> .app-qr) > :is(.app-tags, .app-links, .app-meta, .app-effort) { padding-right: 84px; }
+  .app-detail:has(> .app-qr) > :is(.app-tags, .app-links, .app-meta) { padding-right: 84px; }
+  /* 再構築コスト行は区切り線（border-top）ごと縮め、線を QR の列の手前で止める（#155。padding だと線が QR の上下まで通り、QR が行の区画に見える） */
+  .app-detail:has(> .app-qr) > .app-effort { margin-right: 84px; }
   .app-detail .app-qr {
     position: absolute; right: 0; bottom: 0;
     width: 72px; height: 72px; max-width: 100%;

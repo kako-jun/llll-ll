@@ -1,4 +1,5 @@
-{# LP の案内は llll-ll 共通の小さな文字・罫線・余白に揃える。 #}
+{# LP の案内は llll-ll 共通の小さな文字・罫線・余白に揃える。
+   タグ・日付は LP 本体ページの末尾でだけ隠す（断片そのものには残り、ポップアップには全要素が出る。この CSS は head 側なのでポップアップへ運ばれない）。 #}
 <style>
 .app-detail.landing-summary { box-sizing:border-box; display:flex; flex-direction:column; gap:14px; width:min(100%,880px); max-width:880px; margin:64px auto 0; padding:28px 24px 36px; border:0; border-top:1px solid {{ config.extra.border }}; background:{{ config.extra.panel_bg }}; color:{{ config.extra.text }}; font-family:"DejaVu Sans Mono","Consolas","Menlo","Noto Sans JP",monospace; font-size:.85rem; line-height:1.6; text-align:left; }
 .app-detail.landing-summary .app-head { display:flex; align-items:center; gap:12px; margin:0; }
@@ -6,6 +7,8 @@
 .app-detail.landing-summary .app-desc { margin:0; color:{{ config.extra.text }}; font-size:.85rem; font-weight:400; line-height:1.7; white-space:pre-wrap; }
 .app-detail.landing-summary .app-links { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:center; margin:0; font-size:.85rem; font-weight:400; }
 .app-detail.landing-summary .app-links a { color:{{ config.extra.link }}; }
-.app-detail.landing-summary .app-qr { --app-qr-color:{{ config.extra.border }}; }
-@media(max-width:600px){.app-detail.landing-summary{margin-top:40px;padding:24px 16px 32px}}
+.app-detail.landing-summary .app-tags, .app-detail.landing-summary .app-meta, .app-detail.landing-summary .app-effort { display:none; }
+.app-detail.landing-summary .app-qr { --app-qr-color:{{ config.extra.border }}; right:24px; bottom:36px; }
+.app-detail.landing-summary:has(> .app-qr) > .app-links { min-height:72px; align-content:center; }
+@media(max-width:600px){.app-detail.landing-summary{margin-top:40px;padding:24px 16px 32px}.app-detail.landing-summary .app-qr{right:16px;bottom:32px}}
 </style>

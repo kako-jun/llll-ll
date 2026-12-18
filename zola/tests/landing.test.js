@@ -271,7 +271,11 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
       expect(summary.querySelector("h1")?.textContent.trim(), app.id).toBe(app.title.ja);
       expect(summary.querySelector(".app-desc")?.textContent.trim(), app.id).toBe(app.description.ja);
       expect(summary.querySelector(".app-links"), app.id).not.toBeNull();
-      expect(summary.querySelector(".app-tags, .app-meta"), app.id).toBeNull();
+      // 断片（ポップアップへ運ばれる）には #142 前と同じ要素を残す。LP 本体での非表示は head 側 CSS（断片の外）。
+      const order = [...summary.children].map((c) => c.className.split(" ")[0]).filter((c) => /^app-(head|desc|tags|links|meta|qr)$/.test(c));
+      const expected = ["app-head", ...(app.description?.ja ? ["app-desc"] : []), ...(app.tags?.length ? ["app-tags"] : []), "app-links", "app-meta", ...(/^https:\/\/[^/]+\.llll-ll\.com(\/|$)/.test(app.demoUrl || "") ? ["app-qr"] : [])];
+      expect(order, app.id).toEqual(expected);
+      expect(doc.head.innerHTML, app.id).toMatch(/\.landing-summary \.app-tags, [^{]*\.app-meta[^{]*\{ display:none; \}/);
       const laterSections = [...doc.querySelectorAll("main, section, footer")]
         .filter((el) => el !== summary && !summary.contains(el) && (summary.compareDocumentPosition(el) & 4));
       expect(laterSections, app.id).toEqual([]);

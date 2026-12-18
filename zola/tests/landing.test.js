@@ -68,12 +68,15 @@ describe("index.html のモーダル導線アンカー（#78・ソース）", ()
     expect(landingIdx).toBeGreaterThan(bodyIdx);
   });
 
-  it("静的 markup で hidden を持ち、ラベルは more 固定（翻訳キーなし・#97）", () => {
+  it("カードとモーダルのラベルは単一の more 定義を参照する（翻訳キーなし・#97）", () => {
+    expect(indexHtml.match(/\{% set more_label = "more" %\}/g)).toHaveLength(1);
+    const card = indexHtml.match(/<a class="card-more"[^>]*>([^<]*)<\/a>/);
+    expect(card?.[1]).toBe("{{ more_label }}");
     const tag = indexHtml.match(/<a class="modal-landing"[^>]*>/);
     expect(tag).not.toBeNull();
     expect(tag[0]).toMatch(/\bhidden\b/);
-    const after = indexHtml.slice(indexHtml.indexOf('class="modal-landing"'), indexHtml.indexOf('class="modal-landing"') + 200);
-    expect(after).toContain(">more<");
+    const modal = indexHtml.match(/<a class="modal-landing"[^>]*>([^<]*)<\/a>/);
+    expect(modal?.[1]).toBe(card?.[1]);
   });
 
   it("CSS に .modal-landing[hidden] { display: none } がある（display:block に hidden を効かせる）", () => {
@@ -211,7 +214,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     nostalgic: ["--ng-bg:", "あの頃のホームページの部品、ぜんぶ入り"],
     "noun-gender": ["--ng-paper:", "太陽は、女性か、男性か"],
     orber: ["--orb-bg:", "写真が、光の玉になる"],
-    "osaka-kenpo": ["--ok-paper:", "法律が、大阪弁でしゃべりだす"],
+    "osaka-kenpo": ["--ok-paper:", "法律が、おおさか弁でしゃべりだす"],
     riscfetch: ["--rf-bg:", "RISC-V専用。他では、動きません"],
     sasso: ["--ss-body:", "計算して、そろえて、消す"],
     "sid-note": ["--sn-bg:", "その音の役割が、指板で見える"],
@@ -253,6 +256,40 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
         expect(raw, `${app.id} demoUrl`).toContain(`href="${app.demoUrl}"`);
       }
     }
+  });
+
+  it("ja: 25件の最後の本文要素は共通 summary で、タイトル・説明・導線を実データから描く", () => {
+    expect(standaloneApps).toHaveLength(25);
+    for (const app of standaloneApps) {
+      const doc = page("ja", app.id);
+      const summary = doc.querySelector("main.app-detail.landing-summary");
+      expect(summary, app.id).not.toBeNull();
+      expect(doc.querySelectorAll(".landing-summary"), app.id).toHaveLength(1);
+      expect(summary.querySelector("h1")?.textContent.trim(), app.id).toBe(app.title.ja);
+      expect(summary.querySelector(".app-desc")?.textContent.trim(), app.id).toBe(app.description.ja);
+      expect(summary.querySelector(".app-links"), app.id).not.toBeNull();
+      expect(summary.querySelector(".app-tags, .app-meta"), app.id).toBeNull();
+      const laterSections = [...doc.querySelectorAll("main, section, footer")]
+        .filter((el) => el !== summary && !summary.contains(el) && (summary.compareDocumentPosition(el) & 4));
+      expect(laterSections, app.id).toEqual([]);
+    }
+  });
+
+  it("ja: 選定した実素材と文面は表示ページに一致する", () => {
+    for (const [id, selector, asset] of [
+      ["3min", "img.tm3-real-cal", "/images/3min/calendar-ja-izakaya.png"],
+      ["mypace", "img.mp-star", "/images/mypace/star.webp"],
+    ]) {
+      const el = page("ja", id).querySelector(selector);
+      expect(el?.getAttribute("src"), id).toBe(asset);
+      expect(existsSync(join(zolaRoot, "static", asset.slice(1))), id).toBe(true);
+    }
+    expect(html("ja/apps/noun-gender/index.html")).toContain('/images/noun-gender/paper.webp');
+    expect(existsSync(join(zolaRoot, "static/images/noun-gender/paper.webp"))).toBe(true);
+    const osaka = page("ja", "osaka-kenpo");
+    expect(osaka.title).toContain("おおさか弁");
+    expect(osaka.querySelector(".landing-summary .app-desc")?.textContent).toContain("おおさか弁");
+    expect(page("ja", "hanoba").querySelector(".landing-summary h1")?.textContent).toContain("Hanöba");
   });
 
   it("en/zh/es: スタンドアロン25件にもマーカーは出ない（自前テンプレは ja だけ）", () => {
@@ -362,13 +399,16 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
-  it("全言語のトップに .modal-landing アンカー（hidden・more 固定）がある", () => {
+  it("全言語のトップでカードとモーダルが小文字 more を表示する", () => {
     for (const lang of ["en", "ja", "zh", "es"]) {
       const doc = new DOMParser().parseFromString(html(`${prefix[lang]}index.html`), "text/html");
       const anchor = doc.querySelector("a.modal-landing");
       expect(anchor, lang).not.toBeNull();
       expect(anchor.hidden, lang).toBe(true);
       expect(anchor.textContent.trim(), lang).toBe("more");
+      const cards = doc.querySelectorAll("a.card-more");
+      expect(cards.length, lang).toBeGreaterThan(0);
+      for (const card of cards) expect(card.textContent.trim(), lang).toBe("more");
     }
   });
 });
@@ -412,7 +452,7 @@ describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () =
   });
 
   it("app.html と全 landing-*.html は _app_gallery.html を include し、旧 hero の画像ループを持たない", () => {
-    for (const f of ["templates/app.html", ...landingFiles]) {
+    for (const f of ["templates/app.html", "templates/_landing_summary.html"]) {
       const code = stripTeraComments(src(f));
       expect(code, f).toContain('{% include "_app_gallery.html" %}');
       expect(code, f).not.toMatch(/\{% for img in app\.images %\}/);
@@ -420,7 +460,7 @@ describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () =
   });
 
   it("アイコンはアプリ名 h1 の左に固定（.app-head 内で _app_icon.html が h1 の直前・ギャラリーは h1 の後ろ）", () => {
-    for (const f of ["templates/app.html", ...landingFiles]) {
+    for (const f of ["templates/app.html", "templates/_landing_summary.html"]) {
       const code = stripTeraComments(src(f));
       const icon = code.indexOf('{% include "_app_icon.html" %}');
       const h1 = code.indexOf("<h1>");

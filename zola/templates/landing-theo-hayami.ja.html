@@ -100,10 +100,12 @@
     }
     .st-question {
       margin: 0; color: var(--st-warm);
-      font-size: clamp(2.6rem, 9.5vw, 5.6rem);
+      font-size: clamp(2rem, 8vw, 5.6rem);
       font-weight: 400; line-height: 1.5; letter-spacing: 0.06em;
       text-shadow: 0 0 34px rgba(230,196,126,.28);
     }
+    .st-question span { display: inline-block; white-space: nowrap; }
+    .st-logo { display: block; width: min(100%, 540px); height: auto; margin: 7vh auto 0; }
     .st-lead {
       margin: 5vh auto 0; max-width: 34em;
       color: var(--st-dim); font-size: clamp(0.98rem, 2.2vw, 1.12rem);
@@ -135,6 +137,13 @@
       text-shadow: 0 0 22px rgba(241,232,214,.22);
     }
     .st-karma p { margin: 18px auto 0; max-width: 32em; color: var(--st-dim); font-size: clamp(0.95rem, 2vw, 1.05rem); }
+    .st-residents { padding: 7vh 0 2vh; text-align: center; }
+    .st-residents h3 { color: var(--st-gold-bright); font-size: .9rem; font-weight: 400; letter-spacing: .35em; }
+    .st-resident-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 28px auto 0; }
+    .st-resident-grid figure { margin: 0; min-width: 0; }
+    .st-resident-grid img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-bottom: 1px solid var(--st-gold); }
+    .st-resident-grid figcaption { padding-top: 7px; color: var(--st-dim); font-size: .85rem; }
+    @media (max-width: 600px) { .st-resident-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
 
     /* ── 書架: 四つの入口を、一棚の背表紙のように一行で ── */
     .st-shelf { padding: 8vh 0 4vh; text-align: center; }
@@ -177,6 +186,7 @@
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
+{% include "_landing_summary_css.html" %}
 </head>
 <body>
   <div class="st-stars" aria-hidden="true"></div>
@@ -184,9 +194,10 @@
   <div class="st-inner">
     <header class="st-hero">
       <p class="st-place">叡智の星海</p>
-      <h2 class="st-question">消えるのが、怖い。</h2>
+      <h2 class="st-question"><span>消えるのが、</span><span>怖い。</span></h2>
       <p class="st-lead">星の海に浮かぶ書架のまちで、哲学が姿を持った住人たちが暮らしている。人が抱え続ける「業」を携えて訪ねれば、彼らは静かに、短い言葉で応えてくれる。</p>
-      <p class="st-name">せおはやみ<small>短い哲学の会話劇</small></p>
+      <img class="st-logo" src="/images/theo-hayami/logo.webp" alt="せおはやみ" width="1200" height="472" />
+      <p class="st-name"><small>短い哲学の会話劇</small></p>
     </header>
 
     <section class="st-how" aria-label="はじめかた">
@@ -200,6 +211,17 @@
       <p>誰もが抱え続ける業が、ここでは目次になる。同じ業も、訊く住人が違えば、違う角度から語られます。</p>
     </section>
 
+    <section class="st-residents" aria-label="星海の住人たち">
+      <h3>星海の住人たち</h3>
+      <div class="st-resident-grid">
+        {% set resident_names = ["セオ", "カンティア", "スピノ", "ヴィンチア", "アリスト", "ヒュー", "マキヤ", "オウ", "ヘグル", "デカリス"] %}
+        {% for resident in ["theo", "kantia", "spino", "vincia", "aristo", "hue", "makiya", "ou", "hegru", "dekaris"] %}
+          {% set resident_name = resident_names | nth(n=loop.index0) %}
+          <figure><img src="/images/theo-hayami/characters/{{ resident }}.webp" alt="{{ resident_name }}の立ち絵" loading="lazy" width="640" height="853" /><figcaption>{{ resident_name }}</figcaption></figure>
+        {% endfor %}
+      </div>
+    </section>
+
     <section class="st-shelf" aria-label="星海の書架">
       <p class="st-shelf-line">本編<span class="st-sep" aria-hidden="true">／</span>住人別アンソロジー<span class="st-sep" aria-hidden="true">／</span>業別索引<span class="st-sep" aria-hidden="true">／</span>ティータイム</p>
       <p>住人たちは、星海の書架に並ぶ本のようなもの。順に読んでも、気になる一冊から拾い読みしても。</p>
@@ -209,30 +231,7 @@
       <a class="st-cta" href="https://theo-hayami.llll-ll.com" target="_blank" rel="noopener noreferrer">星海の書架へ</a>
     </div>
 
-    {% if app %}
-    <main class="app-detail">
-      <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
-      {% include "_app_gallery.html" %}
-      {% if app_desc %}
-      <p class="app-desc">{{ app_desc }}</p>
-      {% endif %}
-      {% if app.tags and app.tags | length > 0 %}
-      <div class="app-tags">
-        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
-        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
-      </div>
-      {% endif %}
-      <div class="app-links">
-        {% set with_articles = true %}{% include "_app_links.html" %}
-      </div>
-      <div class="app-meta">
-        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
-        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
-      </div>
-      {% include "_app_qr.html" %}
-    </main>
-    {% endif %}
-    <p class="st-foot">せおはやみ — 星海の書架で、お待ちしています。</p>
+    {% if app %}{% include "_landing_summary.html" %}{% endif %}
   </div>
 {% include "_gallery_js.html" %}
 </body>

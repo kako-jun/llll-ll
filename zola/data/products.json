@@ -90,16 +90,16 @@
   {
     "id": "hanoba",
     "title": {
-      "en": "Hanōba: A plant-photo SNS on Nostr",
-      "ja": "Hanōba: 植物写真をひとこと添えて置くSNS",
-      "zh": "Hanōba: 基于 Nostr 的植物照片 SNS",
-      "es": "Hanōba: SNS de fotos de plantas en Nostr"
+      "en": "Hanöba: A plant-photo SNS on Nostr",
+      "ja": "Hanöba: 植物写真をひとこと添えて置くSNS",
+      "zh": "Hanöba: 基于 Nostr 的植物照片 SNS",
+      "es": "Hanöba: SNS de fotos de plantas en Nostr"
     },
     "description": {
       "ja": "植物写真を、Instagram より早く簡単に、ひとこと添えて置ける Nostr ベースの写真SNS。投稿・プロフィール・人気品種・市民手帳をそなえ、植物好きの架空都市ハノーバをみんなで育てる。",
-      "en": "A Nostr-based plant-photo social feed: faster and simpler than Instagram, with one short note beside each photo. It includes posting, profiles, popular varieties, and a citizen handbook for growing the imaginary plant city of Hanōba together.",
-      "zh": "一个基于 Nostr 的植物照片社交动态：比 Instagram 更快更简单，每张照片只需配上一句话。支持发布、个人资料、热门品种和市民手册，一起培育虚构的植物城市 Hanōba。",
-      "es": "Un feed social de fotos de plantas basado en Nostr: más rápido y sencillo que Instagram, con una breve nota junto a cada foto. Incluye publicación, perfiles, variedades populares y una libreta ciudadana para cultivar juntos la ciudad vegetal imaginaria de Hanōba."
+      "en": "A Nostr-based plant-photo social feed: faster and simpler than Instagram, with one short note beside each photo. It includes posting, profiles, popular varieties, and a citizen handbook for growing the imaginary plant city of Hanöba together.",
+      "zh": "一个基于 Nostr 的植物照片社交动态：比 Instagram 更快更简单，每张照片只需配上一句话。支持发布、个人资料、热门品种和市民手册，一起培育虚构的植物城市 Hanöba。",
+      "es": "Un feed social de fotos de plantas basado en Nostr: más rápido y sencillo que Instagram, con una breve nota junto a cada foto. Incluye publicación, perfiles, variedades populares y una libreta ciudadana para cultivar juntos la ciudad vegetal imaginaria de Hanöba."
     },
     "tags": [
       "OSS",
@@ -264,12 +264,12 @@
     "id": "osaka-kenpo",
     "title": {
       "en": "Osaka Kenpo: Testing whether even tangled law feels easy in Osaka dialect",
-      "ja": "おおさかけんぽう: 難解な法律も大阪弁なら簡単に感じるかの実験場",
+      "ja": "おおさかけんぽう: 難解な法律もおおさか弁なら簡単に感じるかの実験場",
       "zh": "大阪宪法: 晦涩的法律换成大阪话是否就变简单的实验场",
       "es": "Osaka Kenpo: Un experimento: ¿hasta la ley enrevesada se siente fácil en dialecto de Osaka?"
     },
     "description": {
-      "ja": "難解な法律の条文を、親しみやすい大阪弁に翻訳して読めるサイト。日本の現行法から歴史的な法・外国法・国際条約まで5分類をそろえ、ワンクリックで原文と大阪弁を切り替えられる。",
+      "ja": "難解な法律の条文を、親しみやすいおおさか弁に翻訳して読めるサイト。日本の現行法から歴史的な法・外国法・国際条約まで5分類をそろえ、ワンクリックで原文とおおさか弁を切り替えられる。",
       "en": "A site that translates dense legal text into friendly Osaka dialect so it's actually readable. It spans five categories—from Japan's current laws to historical statutes, foreign law, and international treaties—and toggles between the original and the Osaka version in one click.",
       "zh": "一个把晦涩的法律条文翻译成亲切大阪话、让人读得下去的网站。涵盖从日本现行法到历史法、外国法、国际条约等五大类，一键在原文与大阪话之间切换。",
       "es": "Un sitio que traduce los densos textos legales al cercano dialecto de Osaka para que de verdad se puedan leer. Abarca cinco categorías—de las leyes japonesas vigentes a estatutos históricos, derecho extranjero y tratados internacionales—y alterna entre el original y la versión en dialecto con un clic."

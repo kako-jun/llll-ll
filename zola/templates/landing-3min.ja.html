@@ -113,64 +113,10 @@
     .tm3-cta:active { box-shadow: 0 1px 0 #1e40af; transform: translateY(5px); }
     .tm3-hero-note { margin: 16px 0 0; font-weight: 700; color: var(--tm3-muted); font-size: 0.95rem; }
 
-    /* ── カレンダー: ヒーローの絵そのもの。箱ではなく、紙の暦 ── */
+    /* 本体で作成した営業カレンダーの実画面 */
     .tm3-cal { padding: 7vh 0 9vh; }
-    .tm3-cal-month {
-      margin: 0 0 6px;
-      font-size: clamp(1.6rem, 5vw, 2.6rem);
-      font-weight: 900;
-    }
-    .tm3-cal-month .year { color: var(--tm3-muted); font-size: 0.62em; font-weight: 800; margin-right: 0.4em; }
-    .tm3-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      background: var(--tm3-paper);
-    }
-    .tm3-dow {
-      padding: 10px 6px;
-      text-align: center;
-      font-weight: 900;
-      font-size: clamp(0.85rem, 2.4vw, 1.1rem);
-      border-bottom: 3px solid var(--tm3-ink);
-    }
-    .tm3-dow.sun { color: var(--tm3-red); }
-    .tm3-dow.sat { color: var(--tm3-blue); }
-    .tm3-day {
-      position: relative;
-      min-height: clamp(64px, 13vw, 118px);
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--tm3-line);
-      overflow: hidden;
-    }
-    .tm3-day .d {
-      font-weight: 800;
-      font-size: clamp(0.95rem, 2.6vw, 1.3rem);
-      line-height: 1.2;
-    }
-    .tm3-day.sun .d, .tm3-day.holiday .d { color: var(--tm3-red); }
-    .tm3-day.sat .d { color: var(--tm3-blue); }
-    .tm3-day.sun { background: var(--tm3-sun-bg); }
-    .tm3-day .hol {
-      display: block;
-      font-size: clamp(0.6rem, 1.6vw, 0.78rem);
-      font-weight: 700;
-      color: var(--tm3-red);
-    }
-    .tm3-stamp {
-      position: absolute;
-      right: 6px;
-      bottom: 2px;
-      font-weight: 900;
-      font-size: clamp(1.7rem, 5.6vw, 3.2rem);
-      line-height: 1;
-      transform: rotate(-8deg);
-      opacity: 0.92;
-    }
-    .tm3-stamp.ok { color: var(--tm3-green); }
-    .tm3-stamp.few { color: var(--tm3-amber); }
-    .tm3-stamp.full { color: var(--tm3-purple); }
-    .tm3-stamp.off { color: var(--tm3-red); }
-    .tm3-cal-note { margin: 14px 0 0; color: var(--tm3-muted); font-weight: 600; font-size: 0.95rem; }
+    .tm3-real-cal { display:block; width:min(100%,800px); height:auto; margin:0 auto; border-radius:8px; }
+    .tm3-cal-note { text-align:center; }
 
     /* ── 作りかた: 巨大な数字が流れるだけ ── */
     .tm3-steps-sec { padding: 4vh 0 8vh; }
@@ -246,6 +192,7 @@
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
+{% include "_landing_summary_css.html" %}
 </head>
 <body>
   <header class="tm3-hero">
@@ -263,67 +210,10 @@
     </div>
   </header>
 
-  <section class="tm3-cal" aria-label="作れるカレンダーのイメージ">
+  <section class="tm3-cal" aria-label="3 min. で作成した営業カレンダー">
     <div class="tm3-inner">
-      <p class="tm3-cal-month"><span class="year">2027</span>1月</p>
-      <div class="tm3-grid" aria-hidden="true">
-        <div class="tm3-dow sun">日</div>
-        <div class="tm3-dow">月</div>
-        <div class="tm3-dow">火</div>
-        <div class="tm3-dow">水</div>
-        <div class="tm3-dow">木</div>
-        <div class="tm3-dow">金</div>
-        <div class="tm3-dow sat">土</div>
-
-        <div class="tm3-day sun"></div>
-        <div class="tm3-day"></div>
-        <div class="tm3-day"></div>
-        <div class="tm3-day"></div>
-        <div class="tm3-day"></div>
-        <div class="tm3-day holiday"><span class="d">1</span><span class="hol">元日</span></div>
-        <div class="tm3-day sat"><span class="d">2</span><span class="tm3-stamp ok">○</span></div>
-
-        <div class="tm3-day sun"><span class="d">3</span><span class="tm3-stamp off">休</span></div>
-        <div class="tm3-day"><span class="d">4</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">5</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">6</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">7</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">8</span><span class="tm3-stamp few">△</span></div>
-        <div class="tm3-day sat"><span class="d">9</span><span class="tm3-stamp full">満</span></div>
-
-        <div class="tm3-day sun"><span class="d">10</span><span class="tm3-stamp off">休</span></div>
-        <div class="tm3-day holiday"><span class="d">11</span><span class="hol">成人の日</span></div>
-        <div class="tm3-day"><span class="d">12</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">13</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">14</span><span class="tm3-stamp few">△</span></div>
-        <div class="tm3-day"><span class="d">15</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day sat"><span class="d">16</span><span class="tm3-stamp ok">○</span></div>
-
-        <div class="tm3-day sun"><span class="d">17</span><span class="tm3-stamp off">休</span></div>
-        <div class="tm3-day"><span class="d">18</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">19</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">20</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">21</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">22</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day sat"><span class="d">23</span><span class="tm3-stamp full">満</span></div>
-
-        <div class="tm3-day sun"><span class="d">24</span><span class="tm3-stamp off">休</span></div>
-        <div class="tm3-day"><span class="d">25</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">26</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">27</span><span class="tm3-stamp few">△</span></div>
-        <div class="tm3-day"><span class="d">28</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day"><span class="d">29</span><span class="tm3-stamp ok">○</span></div>
-        <div class="tm3-day sat"><span class="d">30</span><span class="tm3-stamp ok">○</span></div>
-
-        <div class="tm3-day sun"><span class="d">31</span><span class="tm3-stamp off">休</span></div>
-        <div class="tm3-day"></div>
-        <div class="tm3-day"></div>
-        <div class="tm3-day"></div>
-        <div class="tm3-day"></div>
-        <div class="tm3-day"></div>
-        <div class="tm3-day"></div>
-      </div>
-      <p class="tm3-cal-note">祝日の赤も、休みのスタンプも、もう入っている。あとは今月のお店の都合だけ。</p>
+      <img class="tm3-real-cal" src="/images/3min/calendar-ja-izakaya.png" width="800" height="800" alt="3 min. で作成した居酒屋ゆかりの2026年4月営業カレンダー" />
+      <p class="tm3-cal-note">実際の3 min.で作った営業カレンダー。日付に予定やスタンプを置いて、そのまま共有できます。</p>
     </div>
   </section>
 
@@ -381,30 +271,7 @@
   </section>
 
   <div class="tm3-inner">
-    {% if app %}
-    <main class="app-detail">
-      <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
-      {% include "_app_gallery.html" %}
-      {% if app_desc %}
-      <p class="app-desc">{{ app_desc }}</p>
-      {% endif %}
-      {% if app.tags and app.tags | length > 0 %}
-      <div class="app-tags">
-        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
-        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
-      </div>
-      {% endif %}
-      <div class="app-links">
-        {% set with_articles = true %}{% include "_app_links.html" %}
-      </div>
-      <div class="app-meta">
-        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
-        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
-      </div>
-      {% include "_app_qr.html" %}
-    </main>
-    {% endif %}
-    <p class="tm3-foot">3 min. Calendar — 営業カレンダー作りは、3分でいい。</p>
+    {% if app %}{% include "_landing_summary.html" %}{% endif %}
   </div>
 {% include "_gallery_js.html" %}
 </body>

@@ -3,10 +3,9 @@
    - 出す条件（データ駆動・アプリ名や言語の直書きなし）: demoUrl が https:// で、ホストが *.llll-ll.com のアプリだけ。
      demoUrl 無し（CLI・ライブラリ）や外部ホスト（crates.io 等）には何も出さない。
    - 画像は /images/qr/<id>.png（黒 on 透明の PNG）。フッターの .share-qr（#36）と同じ mask 方式で、背景色で塗る。
-     色は CSS 変数 --app-qr-color（未指定は currentColor）。ポップアップは緑（index.html）、ランディングは各ページの accent（各テンプレ）。
-   - 位置は .app-detail の右下の角に絶対配置で固定（Issue #116。#110 の「最後の子として右寄せ」は QR だけの行ができて意図と違った）。
-     .app-detail を position:relative にし、QR は文書の流れの外なので行も高さも増やさない。呼び出し側の include 位置は .app-detail の中ならどこでもよい。
-     重なり避け: QR がある時だけ（:has() 前提。未対応ブラウザでは位置は右下のままで重なりが残りうる）、下のほうの行（タグ・リンク・メタ・再構築コスト）の右に QR 幅＋余白ぶん padding-right を足す。
+     色は CSS 変数 --app-qr-color（未指定は currentColor）。ポップアップと app.html は緑、LP は _landing_summary_css.html の llll-ll 共通色。
+   - 位置は .app-detail 内の通常フロー。flex 子として align-self:flex-end で右寄せし、上と右に margin を取る。
+     呼び出し側ではメタ・再構築コストの後に include する。QR は自分の行と高さを持ち、他の内容に重ならない。
    - スマホ幅でも隠さない（別の人のスマホで読み取る使い方があるため・kako-jun 2026-12-17）。幅が足りなくても横にはみ出さない（max-width:100%）。
    - 画像ではなく mask なので role="img" ＋ aria-label（URL 入り）で読み上げに渡す。
    - CSS は部品内に持つ（ポップアップへ .app-detail ごと運ばれるので、断片が自己完結する）。 #}
@@ -14,10 +13,8 @@
 {% set qr_host = app.demoUrl | split(pat="/") | nth(n=2) %}
 {% if qr_host is ending_with(pat=".llll-ll.com") %}
 <style>
-  .app-detail { position: relative; }
-  .app-detail:has(> .app-qr) > :is(.app-tags, .app-links, .app-meta, .app-effort) { padding-right: 84px; }
   .app-detail .app-qr {
-    position: absolute; right: 0; bottom: 0;
+    display: block; flex: none; align-self: flex-end; margin: 8px 12px 0 0;
     width: 72px; height: 72px; max-width: 100%;
     background-color: var(--app-qr-color, currentColor);
     -webkit-mask: var(--app-qr-img) no-repeat center / contain;

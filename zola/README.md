@@ -65,7 +65,7 @@ zola/
 
 各アプリの ja 詳細ページは、そのアプリ自身の世界観で作る**スタンドアロン・ランディング**（ティザー／セールスページ）になっている。llll-ll の共通様式（ナビ・パネル）は出さず、大きなビジュアルと太いタイポグラフィで「30秒眺めれば、何のアプリか・魅力・はじめかたが分かる」軽さに保つ（節は少なく、コピーは短く、仕様の網羅や長い FAQ は載せない）。ゲームはネタバレなし。
 
-- **仕組み（ファイルの有無で動的判定・#100）**: `templates/landing-<id>.<lang>.html` が存在する言語だけ、`gen-app-pages.mjs`（`resolveTemplate`）がその言語のページのテンプレをそれに差し替える。無い言語は従来どおり `app.html`。言語の固定（`lang === "ja"` 等）は無く、`products.json` に項目も持たない。`<id>` は products.json の生 id（"." もそのまま。例: `landing-chillout.nvim.ja.html`。content の md ファイル名の slug 化とは別）、`<lang>` は `config.toml` の言語コード（en/ja/zh/es）。テンプレは完全に自己完結（自前 CSS・アプリ名の直書き判定なし）で、ポップアップ互換のため `.app-detail` 断片（アイコン／画像／タイトル／説明／タグ／記事リンク／メタ）を内包する。`<meta name="x-standalone-landing" content="1">` が印で、`static/js/app-popup.js` はこのマーカーを見てトップのモーダルの導線ボタンを**別タブ**（`target="_blank" rel="noopener"`）で開く。
+- **仕組み（ファイルの有無で動的判定・#100）**: `templates/landing-<id>.<lang>.html` が存在する言語だけ、`gen-app-pages.mjs`（`resolveTemplate`）がその言語のページのテンプレをそれに差し替える。無い言語は従来どおり `app.html`。言語の固定（`lang === "ja"` 等）は無く、`products.json` に項目も持たない。`<id>` は products.json の生 id（"." もそのまま。例: `landing-chillout.nvim.ja.html`。content の md ファイル名の slug 化とは別）、`<lang>` は `config.toml` の言語コード（en/ja/zh/es）。テンプレは完全に自己完結（自前 CSS・アプリ名の直書き判定なし）で、ポップアップ互換のため `_landing_summary.html` による `.app-detail` 断片（アイコン／画像／タイトル／説明／記事リンク／QR）を内包する。タグと日付は表示しない。`<meta name="x-standalone-landing" content="1">` が印で、`static/js/app-popup.js` はこのマーカーを見てトップのモーダルの導線ボタンを**別タブ**（`target="_blank" rel="noopener"`）で開く。
 - **現状（ロールアウト完了）**: 公開済み25件すべてが `landing-<id>.ja.html` を持つ。ヒーロー画像が要るアプリは `static/images/<id>/` に生成画像を置く（hanoba / anomaly2-corona-road / orber / tail-match / machigai-salad）。翻訳版（en/zh/es）は後続。`landing-<id>.<lang>.html` を置くだけで、その言語に出る（コード変更は不要・ja のランディングへ飛ばす特殊処理も無い）。
 - **ランディングの共通化**: `chunkundo` は自前テンプレを持たず、汎用フィールド `landingWith: "chillout.nvim"` で chillout.nvim のスタンドアロンページを共有する（ページ内で chunkundo にも独立した見せ場がある）。`app.html` は統合先が表示言語の専用テンプレ `landing-<id>.<lang>.html`（または表示言語の `landing`）を持つ場合だけポインタ節（`.app-landing-ref`）を出し、統合先がスタンドアロンのときは参照アンカーに `data-standalone-target="1"` を付ける。ポップアップはこの印を見て導線ボタンを別タブで開く（印が無い参照は通常遷移）。
 - **ポップアップの導線リンク**（#94）: `templates/index.html` のモーダルに `.modal-landing` リンク（文言は全言語で `more` 固定（翻訳キーなし・#97）・既定は `hidden`）がある。`app-popup.js` は fetch した詳細ページに (1) スタンドアロンのマーカー、(2) 均一節 `.app-landing`、(3) `.app-landing-ref` のリンク、の順で導線を探し、あればリンクを表示して `.app-links` 行の open の次（open が無ければ先頭）へ移す。モーダルを閉じる／別アプリへ切り替えるときは再び隠し、`href` / `target` / `rel` を外して器（`.modal` 直下）へ戻す（状態を持ち越さない）。独立ランディングテンプレ（`landing-*.<lang>.html`）の詳細ページの open は #94 の対象外（アプリ固有デザインを持つため）。
@@ -88,15 +88,17 @@ zola/
 
 ## アプリの QR コード（#102）
 
-アプリ紹介のポップアップとランディングに、そのアプリを開く URL（`demoUrl`）の QR を出す。共通部品は `templates/_app_qr.html`（`_app_gallery.html` と同じ方式で、`app.html` と全 `landing-<id>.<lang>.html` の `.app-detail` が include する。ポップアップは `.app-detail` を取り込むので自動で出る）。
+アプリ紹介のポップアップとランディングに、そのアプリを開く URL（`demoUrl`）の QR を出す。共通部品は `templates/_app_qr.html`。`app.html` と、25件の ja LP が使う `_landing_summary.html` から include する。ポップアップは `.app-detail` を取り込むので自動で出る。
 
-- **位置（#110→#116）**: `.app-detail` の右下の角に固定（絶対配置）。include 位置は `.app-detail` の中ならどこでもよい。メタ・再構築コストが無くても右下に収まる。
+- **位置（#141）**: 共通部品の最後に右寄せで配置し、右端へ12pxの余白を取る。狭い幅でもリンクとの重なりを避ける。
 
 - **出す規則（データ駆動）**: `demoUrl` が `https://` で、ホストが `*.llll-ll.com` のアプリだけ。`demoUrl` が無い（CLI・ライブラリ）や外部ホスト（jiwa=crates.io 等）には何も出ない。products.json にフラグは持たない。生成スクリプトとテンプレは同じ規則（`isQrTarget`）。
 - **画像**: `static/images/qr/<id>.png`（黒 on 透明の PNG）。フッターの `.share-qr`（#36）と同じく CSS `mask` にして背景色で塗る。同名で上書きすれば差し替わる（自作のアイコン入り QR ができたら、黒 on 透明に直して同名で置く）。
-- **色**: 部品は `var(--app-qr-color, currentColor)` で塗る。ポップアップ（`index.html`）と `app.html` は `var(--border)`（ダーク明緑／ライト濃緑）。各ランディングは自分の `.app-detail .app-qr { --app-qr-color: … }` で渡す（既定はそのランディングの `.app-links a` と同じアクセント色＝背景との対比が確認済みの色）。
-- **スマホ幅でも隠さない**（別の人のスマホで読み取るため）。サイズは 72px 固定（フッター `.share-qr` と同じ）・`max-width: 100%`。位置は `.app-detail` の右下の角に絶対配置（#116。`.app-detail` を `position: relative`（`:has()` に依存しない）にし、QR は `right:0; bottom:0`。QR だけの行は作らず `.app-detail` の高さも増やさない。重なり避けの `padding-right` は `:has()`（Chrome 105+・Safari 15.4+・Firefox 121+）が前提で、未対応ブラウザでは位置は右下のままで重なりが残りうる。重なり避けに、QR がある時だけタグ・リンク・メタ・再構築コストの行へ `padding-right: 84px`）。ポップアップのスクロールでは内容と一緒に動く。注: 反転 QR（明 on 暗）は zbar 系で読めない端末がある（フッター QR と同じ制約。ダークは新しめ端末向け、ライトは全端末可）。
+- **色**: 部品は `var(--app-qr-color, currentColor)` で塗る。ポップアップ（`index.html`）と `app.html` は `var(--border)`（ダーク明緑／ライト濃緑）。LP は `_landing_summary_css.html` の共通 llll-ll 色を使う。
+- **スマホ幅でも隠さない**。72px 固定、`max-width: 100%`。QR は文書の流れに置き、リンク行が折り返しても重ならない。
 - **a11y**: mask は画像でないので `role="img"` ＋ `aria-label`（`config.toml` の `qr_aria` ＋ URL）。
+
+25件の ja LP は `_landing_summary.html` にタイトル、画像、説明、リンク、QR を集約する。タグと日付は表示しない。各LP固有の締め文は置かず、共通案内を最終表示にする。トップ一覧カードの詳細リンクは小文字 `more`（通常クリックで既存モーダル、JSなしでは詳細ページ）。
 
 ### 作る・差し替える
 

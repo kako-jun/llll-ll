@@ -73,26 +73,28 @@ describe("テンプレの include と見た目の契約", () => {
 
   it("app.html と全ランディングが _app_qr.html を include する（漏れ検出）", () => {
     expect(landings.length).toBeGreaterThan(0);
-    for (const f of ["app.html", ...landings]) expect(tpl(f), f).toContain('{% include "_app_qr.html" %}');
+    expect(tpl("app.html")).toContain('{% include "_app_qr.html" %}');
+    expect(tpl("_landing_summary.html")).toContain('{% include "_app_qr.html" %}');
+    for (const f of landings) expect(tpl(f), f).toContain('{% include "_landing_summary.html" %}');
   });
 
-  it("QR は .app-detail の右下の角に絶対配置（#116）: 72px・行を作らない・重なり避けの padding-right・全ページ同じ部品", () => {
-    for (const f of ["app.html", ...landings]) expect(tpl(f).split('{% include "_app_qr.html" %}').length, f).toBe(2);
+  it("QR は共通部品で右寄せし、表示幅を制限して文書の流れに残す", () => {
     const css = tpl("_app_qr.html");
-    expect(css).toMatch(/\n  \.app-detail \{ position: relative; \}/); // 位置の基準は :has() に依存させない
-    expect(css).not.toMatch(/:has\(> \.app-qr\) \{ position/);
-    expect(css).toMatch(/position: absolute; right: 0; bottom: 0;/);
-    expect(css).toMatch(/width: 72px; height: 72px;/);
-    expect(css).toMatch(/> :is\(\.app-tags, \.app-links, \.app-meta, \.app-effort\) \{ padding-right: 84px; \}/);
-    expect(css).not.toContain("112px");
-    expect(css).not.toMatch(/margin:[^;]*auto/); // 右寄せの行（#110）に戻さない
-    expect(css).not.toMatch(/float:/);
+    expect(css).toContain("align-self: flex-end");
+    expect(css).toContain("margin: 8px 12px 0 0");
+    expect(css).toContain("width: 72px; height: 72px");
+    expect(css).toContain("max-width: 100%");
+    expect(css).not.toMatch(/position:\s*absolute/);
+    const summary = tpl("_landing_summary_css.html");
+    expect(summary).toMatch(/\.app-detail\.landing-summary\s*\{[^}]*display:flex;\s*flex-direction:column/);
+    expect(summary).toMatch(/\.app-detail\.landing-summary \.app-links\s*\{[^}]*flex-wrap:wrap/);
   });
 
-  it("ポップアップ（index.html）・app.html は緑 var(--border)、各ランディングは自前の色を --app-qr-color で渡す", () => {
+  it("ポップアップ・app.html は緑、LP の QR は共通 summary CSS の llll-ll 色を使う", () => {
     expect(tpl("index.html")).toMatch(/\.modal-body \.app-detail \.app-qr \{ --app-qr-color: var\(--border\); \}/);
     expect(tpl("app.html")).toMatch(/\.app-detail \.app-qr \{ --app-qr-color: var\(--border\); \}/);
-    for (const f of landings) expect(tpl(f), f).toMatch(/\.app-detail \.app-qr \{ --app-qr-color: var\(--[\w-]+\); \}/);
+    expect(tpl("_landing_summary_css.html")).toMatch(/\.app-detail\.landing-summary \.app-qr \{ --app-qr-color:\{\{ config\.extra\.border \}\}; \}/);
+    for (const f of landings) expect(tpl(f), f).toContain('{% include "_landing_summary_css.html" %}');
   });
 
   it("部品は mask 方式・role=img・aria-label（URL入り）で、スマホ幅でも隠さずはみ出さない", () => {

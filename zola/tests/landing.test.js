@@ -255,6 +255,45 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
+  it("ja: 25件の最後の本文要素は共通 summary で、タイトル・説明・導線を実データから描く", () => {
+    expect(standaloneApps).toHaveLength(25);
+    for (const app of standaloneApps) {
+      const doc = page("ja", app.id);
+      const summary = doc.querySelector("main.app-detail.landing-summary");
+      expect(summary, app.id).not.toBeNull();
+      expect(doc.querySelectorAll(".landing-summary"), app.id).toHaveLength(1);
+      expect(summary.querySelector("h1")?.textContent.trim(), app.id).toBe(app.title.ja);
+      expect(summary.querySelector(".app-desc")?.textContent.trim(), app.id).toBe(app.description.ja);
+      expect(summary.querySelector(".app-links"), app.id).not.toBeNull();
+      expect(summary.querySelector(".app-tags, .app-meta"), app.id).toBeNull();
+      const laterSections = [...doc.querySelectorAll("main, section, footer")]
+        .filter((el) => el !== summary && !summary.contains(el) && (summary.compareDocumentPosition(el) & 4));
+      expect(laterSections, app.id).toEqual([]);
+    }
+  });
+
+  it("ja: 選定した実素材と文面は表示ページに一致する", () => {
+    for (const [id, selector, asset] of [
+      ["3min", "img.tm3-real-cal", "/images/3min/calendar-ja-izakaya.png"],
+      ["mypace", "img.mp-star", "/images/mypace/star.webp"],
+    ]) {
+      const el = page("ja", id).querySelector(selector);
+      expect(el?.getAttribute("src"), id).toBe(asset);
+      expect(existsSync(join(zolaRoot, "static", asset.slice(1))), id).toBe(true);
+    }
+    expect(html("ja/apps/noun-gender/index.html")).toContain('/images/noun-gender/paper.webp');
+    expect(existsSync(join(zolaRoot, "static/images/noun-gender/paper.webp"))).toBe(true);
+    const osaka = page("ja", "osaka-kenpo");
+    expect(osaka.title).toContain("おおさか弁");
+    expect(osaka.querySelector(".landing-summary .app-desc")?.textContent).toContain("おおさか弁");
+    expect(page("ja", "hanoba").querySelector(".landing-summary h1")?.textContent).toContain("Hanöba");
+  });
+
+  it("ja: hacker-noroshi の More 案内は小文字", () => {
+    const hacker = page("ja", "hacker-noroshi");
+    expect(hacker.querySelector(".hn-more")?.textContent.trim()).toBe("more");
+  });
+
   it("en/zh/es: スタンドアロン25件にもマーカーは出ない（自前テンプレは ja だけ）", () => {
     for (const lang of ["en", "zh", "es"]) {
       for (const app of standaloneApps) {

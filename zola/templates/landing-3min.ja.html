@@ -3,8 +3,12 @@
    - ティザー寄り: 売りは対比。有名アプリは機能が多すぎて、慣れるまでに
      3時間。このアプリは3分でもう作り終わってインスタに貼っている。
      理由（機能の数）はリードで一度だけ言い、対比節は「あるもの」の
-     棚卸しに徹する。同じ因果を二度言わない。数字は特大の字でなく、
-     文章の中で語る。
+     棚卸しに徹する。同じ因果・結論を二度言わない。コピーは短く切る
+     （メインコピーは 401字→290字。見出し44/リード43/対比57/手順116/
+     締め30、タグと空白を除いた実字数、2026-12-18 第3弾）。数字は特大の
+     字でなく、文章の中で語る。
+   - 見出しの改行は .tm3-ph（文節単位の不可分チャンク）の継ぎ目でだけ
+     起きる。「3分で／もう」「3時／間」のような割れ方はさせない。
      実物のカレンダーとスタンプで「もう出来ている感じ」を出す。
    - llll-ll の様式とは無関係に、3min 自身の明るいポップな空気で自己完結する。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
@@ -105,6 +109,9 @@
     }
     .tm3-versus .vs-ours .min3 { color: var(--tm3-red); }
     .tm3-versus .vs-ours .insta { color: var(--tm3-blue); }
+    /* 文節単位の不可分チャンク: 見出しの改行は文節の継ぎ目でだけ起きる
+       （「3分で／もう」「3時／間」のような割れ方をさせない）。 */
+    .tm3-ph { display: inline-block; }
     .tm3-lead {
       margin: 16px auto 0;
       max-width: 34em;
@@ -224,10 +231,10 @@
     <div class="tm3-inner">
       <p class="tm3-appname">3 min. Calendar</p>
       <h2 class="tm3-versus">
-        <span class="vs-other">有名アプリは、慣れるまでに<b>3時間</b>。</span>
-        <span class="vs-ours">このアプリは、<span class="min3">3分</span>でもう作り終わって、<br /><span class="insta">インスタ</span>に貼ってます。</span>
+        <span class="vs-other"><span class="tm3-ph">有名アプリは、</span><span class="tm3-ph">慣れるまで</span><span class="tm3-ph"><b>3時間</b>。</span></span>
+        <span class="vs-ours"><span class="tm3-ph">このアプリは、</span><span class="tm3-ph"><span class="min3">3分</span>で作り終わって、</span><span class="tm3-ph"><span class="insta">インスタ</span>に</span><span class="tm3-ph">貼ってます。</span></span>
       </h2>
-      <p class="tm3-lead">差は、機能の数。有名アプリは機能が多すぎて、メニューも設定も、覚えるだけでひと仕事です。3 min. にあるのは、カレンダーを作るのにいるものだけです。</p>
+      <p class="tm3-lead">有名アプリは機能が多すぎて、覚えるだけでひと仕事。3 min. は、作るのにいるものだけ。</p>
       {% if app and app.demoUrl %}
       <a class="tm3-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">カレンダーを作る</a>
       {% else %}
@@ -241,40 +248,40 @@
     <div class="tm3-inner">
       <p class="tm3-week" aria-hidden="true"><span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span></p>
       <img class="tm3-real-cal" src="/images/3min/calendar-ja-izakaya.png" width="800" height="800" alt="3 min. で作成した居酒屋ゆかりの2026年4月営業カレンダー" />
-      <p class="tm3-cal-note">これは、実際にこのアプリで作った営業カレンダー。日付に予定やスタンプを置いて、そのまま共有できます。</p>
+      <p class="tm3-cal-note">実際に、このアプリで作った営業カレンダー。</p>
     </div>
   </section>
 
   <section class="tm3-sheet">
     <div class="band-inner">
-      <h3>あるのは、これだけ。</h3>
-      <p>色分け、繰り返し、通知、共有リンク、メンバーの招待……。有名アプリの自慢は、ここにはありません。あるのは、タップとスタンプと、送るボタンだけです。</p>
+      <h3><span class="tm3-ph">あるのは、</span><span class="tm3-ph">これだけ。</span></h3>
+      <p>色分け、繰り返し、通知、共有リンク、招待……ぜんぶ、なし。タップとスタンプと、送るボタンだけ。</p>
     </div>
   </section>
 
   <section class="tm3-steps-sec">
     <div class="tm3-inner">
-      <h2 class="tm3-h-big">作りかたは、<span class="hl">3タップ。</span></h2>
+      <h2 class="tm3-h-big"><span class="tm3-ph">作りかたは、</span><span class="hl tm3-ph">3タップ。</span></h2>
       <ol class="tm3-steps">
         <li>
           <span class="tm3-step-num n1">1</span>
           <div>
             <h3>日付をタップ</h3>
-            <p>開いたら、もう今月のカレンダー。祝日には最初から色がついています。</p>
+            <p>開けば、今月のカレンダー。祝日は、もう色つき。</p>
           </div>
         </li>
         <li>
           <span class="tm3-step-num n2">2</span>
           <div>
             <h3>スタンプを押す</h3>
-            <p><span class="marks"><span class="ok">○</span> <span class="few">△</span> <span class="no">✕</span> <span class="off">休</span> <span class="full">満</span></span> をポンポン押していくだけ。文字を打つところはありません。</p>
+            <p><span class="marks"><span class="ok">○</span> <span class="few">△</span> <span class="no">✕</span> <span class="off">休</span> <span class="full">満</span></span> をポンポン押すだけ。文字は打ちません。</p>
           </div>
         </li>
         <li>
           <span class="tm3-step-num n3">3</span>
           <div>
             <h3>そのまま貼る</h3>
-            <p>できあがりは画像1枚。インスタに貼るも、LINE で常連さんに送るも、その場で完了。作り終わるのと、届くのが、ほぼ同時です。</p>
+            <p>できあがりは画像1枚。インスタに貼って、LINE で送って、その場で完了。</p>
           </div>
         </li>
       </ol>
@@ -283,22 +290,22 @@
 
   <section class="tm3-sheet">
     <div class="band-inner">
-      <h3>祝日は、勝手に<span class="sun">赤い</span>。</h3>
-      <p>元日も、成人の日も、ゴールデンウィークも。日本の祝日は自動で色がつくから、「あの祝日、何日だっけ」を調べる時間はもういりません。日曜の赤、土曜の青——カレンダーの約束どおりです。</p>
+      <h3><span class="tm3-ph">祝日は、勝手に</span><span class="tm3-ph"><span class="sun">赤い</span>。</span></h3>
+      <p>元日も、成人の日も、ゴールデンウィークも。日本の祝日は自動で色がつきます。「あの祝日、何日だっけ」は、もう調べなくて大丈夫。</p>
       <p class="stamp-row" aria-hidden="true"><span class="ok">○</span><span class="few">△</span><span class="no">✕</span><span class="off">休</span><span class="full">満</span></p>
     </div>
   </section>
 
   <section class="tm3-sheet">
     <div class="band-inner">
-      <h3>できたら、そのまま届く。</h3>
-      <p>作ったカレンダーは画像として共有できます。お店のインスタにも、LINE のお知らせにも、印刷して店先に貼るのにも、同じ1枚で。</p>
+      <h3><span class="tm3-ph">できたら、</span><span class="tm3-ph">そのまま届く。</span></h3>
+      <p>インスタにも、LINE にも、印刷して店先にも。届け先が違っても、画像は1枚。</p>
     </div>
   </section>
 
   <section class="tm3-cta-sec">
-    <p class="cta-big">今月のカレンダー、<br />3分で片づけよう。</p>
-    <p class="cta-sub">毎月の小さな仕事が、ぐっと小さくなる。</p>
+    <p class="cta-big"><span class="tm3-ph">今月分は、</span><span class="tm3-ph">3分で片づけよう。</span></p>
+    <p class="cta-sub">毎月の仕事が、ぐっと小さくなる。</p>
     {% if app and app.demoUrl %}
     <a class="tm3-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">カレンダーを作る</a>
     {% else %}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 {# landing-osaka-kenpo.ja.html — おおさかけんぽう のスタンドアロン・ランディング（#78）。
-   - 公文書の体裁で始まり、大阪弁がそれを破る。クリーム色の紙地に明朝の原文、
-     朱のハンコ、そして特大で親しみのある大阪弁訳を叩きつけるティザー。
+   - 公文書の体裁で始まり、おおさか弁がそれを破る。クリーム色の紙地に明朝の原文、
+     朱のハンコ、そして特大で親しみのあるおおさか弁訳を叩きつけるティザー。
    - llll-ll の様式とは無関係に、おおさかけんぽう自身の空気で自己完結する。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
@@ -24,8 +24,8 @@
     {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
   {% endif %}
 {% else %}
-  {% set og_title = "おおさかけんぽう: 難解な法律も大阪弁なら簡単に感じるかの実験場" %}
-  {% set og_desc = "難解な法律の条文を、親しみやすい大阪弁に翻訳して読めるサイト。ワンクリックで原文と大阪弁を切り替えられる。" %}
+  {% set og_title = "おおさかけんぽう: 難解な法律もおおさか弁なら簡単に感じるかの実験場" %}
+  {% set og_desc = "難解な法律の条文を、親しみやすいおおさか弁に翻訳して読めるサイト。ワンクリックで原文とおおさか弁を切り替えられる。" %}
   {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
 {% endif %}
 {% set page_url = page.permalink %}
@@ -35,13 +35,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="x-standalone-landing" content="1" />
-  <title>おおさかけんぽう — 法律が、大阪弁でしゃべりだす</title>
+  <title>おおさかけんぽう — 法律が、おおさか弁でしゃべりだす</title>
   <meta name="description" content="{{ og_desc }}" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   {% include "_seo.html" %}
   <style>
     /* おおさかけんぽう自身の空気: 公文書の紙地と明朝、朱のハンコ。
-       ただし主役は、その堅さを破る大阪弁の大きな文字。枠やカードは置かない。 */
+       ただし主役は、その堅さを破るおおさか弁の大きな文字。枠やカードは置かない。 */
     :root {
       --ok-paper: #f6efdd;
       --ok-paper-deep: #efe4c9;
@@ -168,6 +168,7 @@
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
+{% include "_landing_summary_css.html" %}
 </head>
 <body>
   <div class="ok-inner">
@@ -181,25 +182,25 @@
       </div>
       <div class="ok-yaku-wrap">
         <span class="ok-hanko ok-serif" aria-hidden="true">訳</span>
-        <p class="ok-yaku-label">大阪弁</p>
+        <p class="ok-yaku-label">おおさか弁</p>
         <p class="ok-yaku">みんな、ちゃんと暮らしていける。<span class="shu">それが権利なんやで。</span></p>
       </div>
-      <p class="ok-lead">堅くて、とっつきにくい法律の条文。せやけど大阪弁に置き換えたら、すっと頭に入ってくる気がせえへん？　<b>難解な法律も、大阪弁なら簡単に感じるか</b>——その実験場が、ここです。</p>
+      <p class="ok-lead">堅くて、とっつきにくい法律の条文。せやけどおおさか弁に置き換えたら、すっと頭に入ってくる気がせえへん？　<b>難解な法律も、おおさか弁なら簡単に感じるか</b>——その実験場が、ここです。</p>
     </header>
 
     <section class="ok-how" aria-label="はじめかた">
-      <p class="ok-how-line">法律を選ぶ<span class="sep">→</span>条文を開く<span class="sep">→</span>トグルで大阪弁</p>
-      <p class="ok-how-note">インストールは要りません。気になる法律の条文を開いて、画面の上のトグルを押すだけ。原文と大阪弁、いつでも行ったり来たりできます。</p>
+      <p class="ok-how-line">法律を選ぶ<span class="sep">→</span>条文を開く<span class="sep">→</span>トグルでおおさか弁</p>
+      <p class="ok-how-note">インストールは要りません。気になる法律の条文を開いて、画面の上のトグルを押すだけ。原文とおおさか弁、いつでも行ったり来たりできます。</p>
     </section>
 
     <section class="ok-beats">
       <div class="ok-beat">
         <h3>堅い言葉が、<span class="shu">人の言葉</span>になる。</h3>
-        <p>憲法も、昔の法律も、外国の法律も、条約も。読み始める前から身構えてしまう文章ほど、大阪弁の温かさが効いてきます。まず「なんや、読めるやん」というところから。</p>
+        <p>憲法も、昔の法律も、外国の法律も、条約も。読み始める前から身構えてしまう文章ほど、おおさか弁の温かさが効いてきます。まず「なんや、読めるやん」というところから。</p>
       </div>
       <div class="ok-beat">
         <h3>原文は、いつでも<span class="shu">そこにある</span>。</h3>
-        <p>大阪弁訳は、意味をつかむための手助けです。「ほんまにそう書いてあるんか」が気になったら、トグルひとつで原文に戻って確かめられます。読み比べて、納得して進めます。</p>
+        <p>おおさか弁訳は、意味をつかむための手助けです。「ほんまにそう書いてあるんか」が気になったら、トグルひとつで原文に戻って確かめられます。読み比べて、納得して進めます。</p>
       </div>
     </section>
 
@@ -214,30 +215,7 @@
       {% endif %}
     </div>
 
-    {% if app %}
-    <main class="app-detail">
-      <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
-      {% include "_app_gallery.html" %}
-      {% if app_desc %}
-      <p class="app-desc">{{ app_desc }}</p>
-      {% endif %}
-      {% if app.tags and app.tags | length > 0 %}
-      <div class="app-tags">
-        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
-        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
-      </div>
-      {% endif %}
-      <div class="app-links">
-        {% set with_articles = true %}{% include "_app_links.html" %}
-      </div>
-      <div class="app-meta">
-        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
-        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
-      </div>
-      {% include "_app_qr.html" %}
-    </main>
-    {% endif %}
-    <p class="ok-foot">おおさかけんぽう — 法律も、人の言葉で読めたらええのに。</p>
+    {% if app %}{% include "_landing_summary.html" %}{% endif %}
   </div>
 {% include "_gallery_js.html" %}
 </body>

@@ -14,10 +14,8 @@
 {% set qr_host = app.demoUrl | split(pat="/") | nth(n=2) %}
 {% if qr_host is ending_with(pat=".llll-ll.com") %}
 <style>
-  .app-detail { position: relative; }
-  .app-detail:has(> .app-qr) > :is(.app-tags, .app-links, .app-meta, .app-effort) { padding-right: 84px; }
   .app-detail .app-qr {
-    position: absolute; right: 0; bottom: 0;
+    display: block; flex: none; align-self: flex-end; margin: 8px 12px 0 0;
     width: 72px; height: 72px; max-width: 100%;
     background-color: var(--app-qr-color, currentColor);
     -webkit-mask: var(--app-qr-img) no-repeat center / contain;

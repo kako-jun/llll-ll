@@ -26,7 +26,7 @@
   {% endif %}
 {% else %}
   {% set og_title = "MY PACE: マイペースでいいミディアムレアSNS" %}
-  {% set og_desc = "インストールも登録も不要で、ブラウザで開くだけで使える、急がなくていいSNS。" %}
+  {% set og_desc = "ブラウザですぐに見られ、書きたいときに投稿できる、急がなくていいSNS。" %}
   {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
 {% endif %}
 {% set page_url = page.permalink %}
@@ -70,7 +70,8 @@
     .mp-hero { padding: 14vh 0 6vh; text-align: center; }
     .mp-star {
       display: inline-block;
-      font-size: clamp(2.6rem, 7vw, 4rem);
+      width: clamp(56px, 8vw, 80px);
+      height: auto;
       line-height: 1;
       color: var(--mp-star);
       text-shadow: 0 0 22px rgba(232, 183, 0, 0.55), 0 0 60px rgba(246, 216, 96, 0.45);
@@ -172,11 +173,12 @@
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
+{% include "_landing_summary_css.html" %}
 </head>
 <body>
   <div class="mp-inner">
     <header class="mp-hero">
-      <span class="mp-star" aria-hidden="true">★</span>
+      <img class="mp-star" src="/images/mypace/star.webp" alt="" />
       <p class="mp-appname">MY PACE</p>
       <h2 class="mp-headline">急がなくていい、<br />SNS。</h2>
       <p class="mp-lead">通知に追われない。バズらなくていい。<br />自分のペースで書いて、誰かの言葉に、そっと星を置く。</p>
@@ -185,15 +187,15 @@
     <section class="mp-howto" aria-label="はじめかた">
       <h2>はじめかた</h2>
       <ol class="mp-steps">
-        <li><span class="num">1</span>開くだけで、アカウントができる<span class="sub">インストールも、登録フォームもありません</span></li>
+        <li><span class="num">1</span>開いて、すぐに見られる<span class="sub">気になる言葉を眺めるところから</span></li>
         <li><span class="num">2</span>書きたいときに、書く<span class="sub">短くても、たまにでも</span></li>
         <li><span class="num">3</span>気持ちは、星で返す<span class="sub">言葉が浮かばない日は、それで十分</span></li>
       </ol>
     </section>
 
     <section class="mp-beat">
-      <p class="big">鍵は、あなたのブラウザの中だけ。</p>
-      <p>アカウントは、開いたその場でそっと作られます。特定の会社のサーバーに依存しないので、誰かの都合で場所がなくなることもありません。</p>
+      <p class="big">見たいときに見て、書きたいときに書く。</p>
+      <p>ブラウザで開けば、すぐにみんなの投稿を見られます。書きたくなったら、その場で投稿できます。</p>
     </section>
 
     <section class="mp-beat">
@@ -208,33 +210,10 @@
       {% else %}
       <a class="mp-cta" href="https://mypace.llll-ll.com" target="_blank" rel="noopener noreferrer">開いてみる</a>
       {% endif %}
-      <p class="mp-cta-note">開いた瞬間から、もう参加しています。</p>
+      <p class="mp-cta-note">まずは眺めるだけでも。書きたくなったら投稿できます。</p>
     </div>
 
-    {% if app %}
-    <main class="app-detail">
-      <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
-      {% include "_app_gallery.html" %}
-      {% if app_desc %}
-      <p class="app-desc">{{ app_desc }}</p>
-      {% endif %}
-      {% if app.tags and app.tags | length > 0 %}
-      <div class="app-tags">
-        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
-        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
-      </div>
-      {% endif %}
-      <div class="app-links">
-        {% set with_articles = true %}{% include "_app_links.html" %}
-      </div>
-      <div class="app-meta">
-        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
-        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
-      </div>
-      {% include "_app_qr.html" %}
-    </main>
-    {% endif %}
-    <p class="mp-foot">MY PACE — あなたのペースを、待っています。</p>
+    {% if app %}{% include "_landing_summary.html" %}{% endif %}
   </div>
 {% include "_gallery_js.html" %}
 </body>

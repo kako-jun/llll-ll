@@ -1,0 +1,8 @@
+{# 25件の ja standalone LP 末尾。ポップアップは .app-detail を抜き出す。 #}
+<main class="app-detail landing-summary">
+  <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
+  {% include "_app_gallery.html" %}
+  {% if app_desc %}<p class="app-desc">{{ app_desc }}</p>{% endif %}
+  <div class="app-links">{% set with_articles = true %}{% include "_app_links.html" %}</div>
+  {% include "_app_qr.html" %}
+</main>

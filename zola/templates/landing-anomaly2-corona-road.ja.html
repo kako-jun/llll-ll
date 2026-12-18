@@ -81,7 +81,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: #050705 url("/images/anomaly2-corona-road/hero-cctv.webp") center / cover no-repeat;
+      background: #050705 url("/images/anomaly2-corona-road/pc-top.webp") center / cover no-repeat;
     }
     .cr-hero::before {
       content: ""; position: absolute; inset: 0;
@@ -241,6 +241,7 @@
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
+{% include "_landing_summary_css.html" %}
 </head>
 <body>
   <header class="cr-hero">
@@ -312,30 +313,7 @@
   </section>
 
   <div class="cr-detail-wrap">
-    {% if app %}
-    <main class="app-detail">
-      <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
-      {% include "_app_gallery.html" %}
-      {% if app_desc %}
-      <p class="app-desc">{{ app_desc }}</p>
-      {% endif %}
-      {% if app.tags and app.tags | length > 0 %}
-      <div class="app-tags">
-        {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
-        {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
-      </div>
-      {% endif %}
-      <div class="app-links">
-        {% set with_articles = true %}{% include "_app_links.html" %}
-      </div>
-      <div class="app-meta">
-        {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
-        {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
-      </div>
-      {% include "_app_qr.html" %}
-    </main>
-    {% endif %}
-    <p class="cr-foot cr-mono">ANOMALY² : CORONA ROAD — STILL RECORDING. NOTHING TO REPORT. YET.</p>
+    {% if app %}{% include "_landing_summary.html" %}{% endif %}
   </div>
 {% include "_gallery_js.html" %}
 </body>

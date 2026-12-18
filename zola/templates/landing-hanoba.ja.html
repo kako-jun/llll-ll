@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-{# landing-hanoba.ja.html — Hanoba（植物写真SNS）のスタンドアロン・ランディング（#78 ロールアウト）。
+{# landing-hanoba.ja.html — Hanöba（植物写真SNS）のスタンドアロン・ランディング（#78 ロールアウト）。
    - ティザー寄り: 夜の温室の写真を全面に敷き、特大見出しで「植物の写真と、ひとことだけ」を叩く。
      枠（カード）は使わず、色帯と大きな文字だけで売る。
-   - 世界観は Hanoba 自身の DESIGN.md が正本: 焦げ茶〜黒の地に深い緑、オレンジの照明が
+   - 世界観は Hanöba 自身の DESIGN.md が正本: 焦げ茶〜黒の地に深い緑、オレンジの照明が
      ぼうっと灯る夜の温室。明るい量販SNSの対極で自己完結する。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
@@ -25,7 +25,7 @@
     {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
   {% endif %}
 {% else %}
-  {% set og_title = "Hanōba: 植物写真をひとこと添えて置くSNS" %}
+  {% set og_title = "Hanöba: 植物写真をひとこと添えて置くSNS" %}
   {% set og_desc = "植物写真を、Instagram より早く簡単に、ひとこと添えて置ける Nostr ベースの写真SNS。" %}
   {% set og_image = config.base_url ~ "/images/footer-bg.webp" %}
 {% endif %}
@@ -36,12 +36,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="x-standalone-landing" content="1" />
-  <title>Hanoba — 植物の写真と、ひとことだけ</title>
+  <title>Hanöba — 植物の写真と、ひとことだけ</title>
   <meta name="description" content="{{ og_desc }}" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   {% include "_seo.html" %}
   <style>
-    /* Hanoba 自身の色（DESIGN.md の実トークン）: 焦げ茶〜黒の地、暗地で映える葉の緑、
+    /* Hanöba 自身の色（DESIGN.md の実トークン）: 焦げ茶〜黒の地、暗地で映える葉の緑、
        照明のオレンジ。llll-ll のパレットは使わない。枠を持たず、写真と色帯と特大文字で構成する。 */
     :root {
       --hb-base: #14120d;
@@ -213,12 +213,13 @@
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
+{% include "_landing_summary_css.html" %}
 </head>
 <body>
   <header class="hb-hero">
     <div class="hb-hero-inner">
       <div class="hb-hero-copy">
-        <p class="hb-appname">HANOBA</p>
+        <p class="hb-appname">HANÖBA</p>
         <h2 class="hb-headline">植物の写真と、<br /><span class="hl">ひとことだけ。</span></h2>
         <p class="hb-sub">流れてくるのは、植物の写真ばかり。正方形の写真に短いひとことを添えて置く——それだけの、植物好きのための写真SNSです。</p>
         {% if app and app.demoUrl %}
@@ -250,7 +251,7 @@
         <span class="hb-step-num">3</span>
         <div>
           <h3>ひとことを添えて、投稿</h3>
-          <p>ひとことは必須です。「咲いた」「新芽が出た」——短くて十分。初投稿のあとに案内される秘密鍵（nsec）の控えだけ、忘れずに保存を。</p>
+          <p>ひとことは必須です。「咲いた」「新芽が出た」——短くて十分。初投稿のあとに案内される秘密鍵の控えだけ、忘れずに保存を。</p>
         </div>
       </li>
     </ol>
@@ -273,34 +274,11 @@
   <section class="hb-band-cta">
     <p class="cta-big">あなたの植物も、<br />置いていきませんか。</p>
     {% if app and app.demoUrl %}
-    <a class="hb-cta white" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">Hanoba を開く</a>
+    <a class="hb-cta white" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">Hanöba を開く</a>
     {% endif %}
   </section>
 
-  {% if app %}
-  <main class="app-detail">
-    <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
-    {% include "_app_gallery.html" %}
-    {% if app_desc %}
-    <p class="app-desc">{{ app_desc }}</p>
-    {% endif %}
-    {% if app.tags and app.tags | length > 0 %}
-    <div class="app-tags">
-      {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
-      {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
-    </div>
-    {% endif %}
-    <div class="app-links">
-      {% set with_articles = true %}{% include "_app_links.html" %}
-    </div>
-    <div class="app-meta">
-      {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
-      {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
-    </div>
-    {% include "_app_qr.html" %}
-  </main>
-  {% endif %}
-  <p class="hb-foot">Hanoba — 育てて、見せる。植物だけの写真SNS。</p>
+  {% if app %}{% include "_landing_summary.html" %}{% endif %}
 {% include "_gallery_js.html" %}
 </body>
 </html>

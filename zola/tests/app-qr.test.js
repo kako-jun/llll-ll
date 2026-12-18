@@ -73,20 +73,16 @@ describe("テンプレの include と見た目の契約", () => {
 
   it("app.html と全ランディングが _app_qr.html を include する（漏れ検出）", () => {
     expect(landings.length).toBeGreaterThan(0);
-    for (const f of ["app.html", ...landings]) expect(tpl(f), f).toContain('{% include "_app_qr.html" %}');
+    expect(tpl("app.html")).toContain('{% include "_app_qr.html" %}');
+    expect(tpl("_landing_summary.html")).toContain('{% include "_app_qr.html" %}');
+    for (const f of landings) expect(tpl(f), f).toContain('{% include "_landing_summary.html" %}');
   });
 
-  it("QR は .app-detail の右下の角に絶対配置（#116）: 72px・行を作らない・重なり避けの padding-right・全ページ同じ部品", () => {
-    for (const f of ["app.html", ...landings]) expect(tpl(f).split('{% include "_app_qr.html" %}').length, f).toBe(2);
+  it("QR は共通部品で右寄せし余白を持つ", () => {
     const css = tpl("_app_qr.html");
-    expect(css).toMatch(/\n  \.app-detail \{ position: relative; \}/); // 位置の基準は :has() に依存させない
-    expect(css).not.toMatch(/:has\(> \.app-qr\) \{ position/);
-    expect(css).toMatch(/position: absolute; right: 0; bottom: 0;/);
-    expect(css).toMatch(/width: 72px; height: 72px;/);
-    expect(css).toMatch(/> :is\(\.app-tags, \.app-links, \.app-meta, \.app-effort\) \{ padding-right: 84px; \}/);
-    expect(css).not.toContain("112px");
-    expect(css).not.toMatch(/margin:[^;]*auto/); // 右寄せの行（#110）に戻さない
-    expect(css).not.toMatch(/float:/);
+    expect(css).toContain("align-self: flex-end");
+    expect(css).toContain("margin: 8px 12px 0 0");
+    expect(css).toContain("width: 72px; height: 72px");
   });
 
   it("ポップアップ（index.html）・app.html は緑 var(--border)、各ランディングは自前の色を --app-qr-color で渡す", () => {

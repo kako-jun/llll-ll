@@ -268,6 +268,7 @@
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
+{% include "_landing_summary_css.html" %}
 </head>
 <body>
   <div class="salad-stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -375,30 +376,7 @@
     {% endif %}
   </section>
 
-  {% if app %}
-  <main class="app-detail">
-    <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
-    {% include "_app_gallery.html" %}
-    {% if app_desc %}
-    <p class="app-desc">{{ app_desc }}</p>
-    {% endif %}
-    {% if app.tags and app.tags | length > 0 %}
-    <div class="app-tags">
-      {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
-      {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
-    </div>
-    {% endif %}
-    <div class="app-links">
-      {% set with_articles = true %}{% include "_app_links.html" %}
-    </div>
-    <div class="app-meta">
-      {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
-      {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
-    </div>
-    {% include "_app_qr.html" %}
-  </main>
-  {% endif %}
-  <p class="salad-foot">小エビの間違いサラダ — 紙の間違い探しのための、ちいさな道具。</p>
+  {% if app %}{% include "_landing_summary.html" %}{% endif %}
 
   <script>
     // 長押しフリップのデモ: 押している間だけ .flipped（実アプリの比較画面と同じ考え方）。

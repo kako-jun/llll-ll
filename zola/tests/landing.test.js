@@ -211,7 +211,7 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     nostalgic: ["--ng-bg:", "あの頃のホームページの部品、ぜんぶ入り"],
     "noun-gender": ["--ng-paper:", "太陽は、女性か、男性か"],
     orber: ["--orb-bg:", "写真が、光の玉になる"],
-    "osaka-kenpo": ["--ok-paper:", "法律が、大阪弁でしゃべりだす"],
+    "osaka-kenpo": ["--ok-paper:", "法律が、おおさか弁でしゃべりだす"],
     riscfetch: ["--rf-bg:", "RISC-V専用。他では、動きません"],
     sasso: ["--ss-body:", "計算して、そろえて、消す"],
     "sid-note": ["--sn-bg:", "その音の役割が、指板で見える"],
@@ -412,7 +412,7 @@ describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () =
   });
 
   it("app.html と全 landing-*.html は _app_gallery.html を include し、旧 hero の画像ループを持たない", () => {
-    for (const f of ["templates/app.html", ...landingFiles]) {
+    for (const f of ["templates/app.html", "templates/_landing_summary.html"]) {
       const code = stripTeraComments(src(f));
       expect(code, f).toContain('{% include "_app_gallery.html" %}');
       expect(code, f).not.toMatch(/\{% for img in app\.images %\}/);
@@ -420,7 +420,7 @@ describe("ギャラリー・動画枠のテンプレ（#96・ソース）", () =
   });
 
   it("アイコンはアプリ名 h1 の左に固定（.app-head 内で _app_icon.html が h1 の直前・ギャラリーは h1 の後ろ）", () => {
-    for (const f of ["templates/app.html", ...landingFiles]) {
+    for (const f of ["templates/app.html", "templates/_landing_summary.html"]) {
       const code = stripTeraComments(src(f));
       const icon = code.indexOf('{% include "_app_icon.html" %}');
       const h1 = code.indexOf("<h1>");

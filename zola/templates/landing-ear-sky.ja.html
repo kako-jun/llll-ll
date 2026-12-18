@@ -115,6 +115,7 @@
       aspect-ratio: 16 / 9;
       background:
         radial-gradient(ellipse 90% 55% at 50% 108%, rgba(255, 196, 0, 0.55), transparent 60%),
+        url("/images/ear-sky/sky-bg3.webp") center / cover no-repeat,
         linear-gradient(160deg, var(--es-screen-a) 0%, #4a2a8f 42%, var(--es-screen-b) 78%, var(--es-screen-c) 130%);
       overflow: hidden;
     }
@@ -223,6 +224,10 @@
     .es-band.yellow p { font-weight: 700; }
     .es-whisper { font-size: 0.92em; opacity: 0.85; }
 
+    /* ── マスコット: アプリ公式の雲ねこを、紺の帯にそのまま置く ── */
+    .es-mascot { background: #080831; padding: 58px 24px; }
+    .es-mascot img { display: block; width: min(880px, 100%); height: auto; margin: 0 auto; }
+
     /* ── 締めの CTA 帯 ── */
     .es-band-cta { background: var(--es-red); color: #fff; text-align: center; padding: 74px 24px 82px; }
     .es-band-cta .cta-big {
@@ -324,6 +329,10 @@
       <h3>世界の歌が、日本語に化ける。</h3>
       <p>英語の歌だけじゃない。日本語→英語でも、どの言語の組み合わせでも投稿できます。<span class="es-whisper">（気に入った空耳にはリアクション。たくさん集めれば殿堂入りも。）</span></p>
     </div>
+  </section>
+
+  <section class="es-mascot" aria-label="イヤスカのマスコット">
+    <img src="/images/ear-sky/mascot-ogp.webp" width="1200" height="630" alt="ピンクのヘッドホンをつけた、白い雲ねこのマスコット" loading="lazy" />
   </section>
 
   <section class="es-band-cta">

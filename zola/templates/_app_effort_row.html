@@ -1,0 +1,37 @@
+{# _app_effort_row.html — 「再構築コスト」の行（#51・#149）。app.html（非 LP）と LP 経由のポップアップ断片（_landing_summary.html）が共有する唯一の定義。
+   呼び出し側が app・lang を持つこと。effort が無ければ何も出さない。
+   ゲージ＋「再構築コスト: $…」＋ SLOC | person-months ＋「算出方法 ▶」＋説明文（effort_help）を同じブロックに出す。
+   説明文は画面に見える文字（利用価格と誤読されないため。QR の近くに金額だけを置かない・kako-jun 決定）。
+   置き場所は日付・メタ行の下、QR の手前（流れの中）。QR 側（_app_qr.html）が .app-effort に padding-right:84px を足すので重ならない。
+   CSS は部品内に持つ（ポップアップへ .app-detail ごと運ばれても崩れない）。LP 本体の末尾では _landing_summary_css.html（head 側）が隠す。
+   記事リンクの言語: ja/既定言語はその言語のページ、zh/es は en 記事へフォールバック（zh/es 版は未作成）。 #}
+{% if app and app.effort %}
+{% if lang == config.default_language %}{% set eff_prefix = "" %}{% elif lang == "ja" %}{% set eff_prefix = "/ja" %}{% else %}{% set eff_prefix = "" %}{% endif %}
+<style>
+  .app-detail .app-effort {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.9em;
+    font-size: var(--fs-sm); color: var(--text-muted);
+    padding-top: 0.7em; border-top: 1px solid var(--border-muted);
+  }
+  .app-detail .app-effort-gauge {
+    width: 36px; height: 0.8em; background: var(--border-muted);
+    border-radius: 1px; overflow: hidden; flex-shrink: 0;
+  }
+  .app-detail .app-effort-gauge::before {
+    content: ""; display: block; height: 100%;
+    width: calc((0.18 + var(--lvl, 0) * 0.82) * 100%);
+    background: var(--border); opacity: calc(0.4 + var(--lvl, 0) * 0.6);
+  }
+  .app-detail .app-effort-head { color: var(--text); }
+  .app-detail .app-effort-head strong { color: var(--border); }
+  .app-detail .app-effort-link { color: var(--link); }
+  .app-detail .app-effort-help { flex: 1 1 100%; margin: 0; line-height: 1.5; }
+</style>
+<div class="app-effort" style="--lvl: {{ app.effort.level }}">
+  <span class="app-effort-gauge" aria-hidden="true"></span>
+  <span class="app-effort-head">{{ trans(key="effort_label", lang=lang) }}: <strong>{{ app.effort.usdLabel }}</strong></span>
+  <span class="app-effort-basis">{{ app.effort.slocLabel }} SLOC | {{ app.effort.personMonths }} {{ trans(key="effort_pm", lang=lang) }}</span>
+  <a class="app-effort-link" href="{{ eff_prefix | safe }}/posts/rebuild-cost/">{{ trans(key="effort_method", lang=lang) }} <span class="tri">▶</span></a>
+  <p class="app-effort-help">{{ trans(key="effort_help", lang=lang) }}</p>
+</div>
+{% endif %}

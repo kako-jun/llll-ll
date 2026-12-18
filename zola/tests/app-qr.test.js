@@ -94,31 +94,32 @@ describe("テンプレの include と見た目の契約", () => {
     const summary = tpl("_landing_summary_css.html");
     expect(summary).toContain("right:24px; bottom:36px;");
     expect(summary).toMatch(/:has\(> \.app-qr\) > \.app-links \{ min-height:72px;/);
-    expect(summary).toMatch(/\.app-tags, [^{]*\.app-meta, [^{]*\.app-effort, [^{]*\.app-effort-corner \{ display:none; \}/);
+    expect(summary).toMatch(/\.app-tags, [^{]*\.app-meta, [^{]*\.app-effort \{ display:none; \}/);
     // 断片（_landing_summary.html）自体にはタグ・日付・QR を残す＝ポップアップは #142 前と同じ内容
     const frag = tpl("_landing_summary.html");
     for (const c of ["app-tags", "app-meta", '{% include "_app_qr.html" %}']) expect(frag).toContain(c);
     expect(frag).not.toContain("<style");
   });
 
-  it("LP 経由のポップアップの再構築コスト（#145）: QR の真上・右寄せの同じ列。リンク行は変えず、カードと同じバッジ部品を使う", () => {
-    const corner = tpl("_app_effort_corner.html");
-    expect(corner).toContain('{% include "_app_effort_badge.html" %}');
-    expect(corner).toMatch(/\.app-detail > \.app-effort-corner \{ position: absolute; right: 0; bottom: 0; max-width: 84px;/);
-    expect(corner).toMatch(/:has\(> \.app-qr\) > \.app-effort-corner \{ bottom: 76px; \}/);
-    expect(corner).toMatch(/:has\(> \.app-effort-corner\) > :is\(\.app-desc, \.app-tags, \.app-links, \.app-meta\) \{ padding-right: 84px; \}/);
-    // リンク行（_app_links.html）には触れない: バッジはリンク行の中に入らない
-    expect(tpl("_landing_summary.html")).toMatch(/\{% include "_app_effort_corner\.html" %\}\s*\n\s*\{% include "_app_qr\.html" %\}/);
-    expect(tpl("_app_links.html")).not.toContain("effort");
-    // 一覧カードも同じバッジ部品。app.html の既存 .app-effort は別物で変えない
-    expect(tpl("index.html")).toContain('{% include "_app_effort_badge.html" %}');
-    expect(tpl("index.html")).not.toContain('<span class="card-effort"');
-    expect(tpl("app.html")).toContain('class="app-effort"');
+  it("再構築コストの行（#149）: app.html と LP 断片が同じ部品。ラベル・説明が見える文字で出て、QR の真上・横には置かない", () => {
+    const row = tpl("_app_effort_row.html");
+    for (const k of ["effort_label", "effort_pm", "effort_method", "effort_help"]) expect(row).toContain(`trans(key="${k}"`);
+    expect(row).toContain('class="app-effort-gauge"');
+    expect(row).toContain('<p class="app-effort-help">');
+    expect(row).toContain("<style>"); // CSS は部品内（断片ごとポップアップへ運ばれる）
+    expect(row).not.toMatch(/position:\s*absolute/); // QR の近くに単独で置かない（流れの中）
+    // 定義は1か所: app.html・LP 断片は include だけで、CSS・マークアップを持たない
+    expect(tpl("app.html")).toContain('{% include "_app_effort_row.html" %}');
+    expect(tpl("app.html")).not.toContain("app-effort-gauge");
+    expect(tpl("index.html")).not.toContain("app-effort");
+    expect(tpl("_landing_summary.html")).toMatch(/\{% include "_app_effort_row\.html" %\}\s*\n\s*\{% include "_app_qr\.html" %\}/);
     expect(tpl("_landing_summary.html")).not.toContain("<style");
-    // LP 本体では corner 由来の padding-right を打ち消し、QR がある時の分だけ残す（head 側 CSS・断片外）
-    const head = tpl("_landing_summary_css.html");
-    expect(head).toMatch(/:has\(> \.app-effort-corner\) > :is\(\.app-desc, \.app-tags, \.app-links, \.app-meta\) \{ padding-right:0; \}/);
-    expect(head).toMatch(/:has\(> \.app-effort-corner\):has\(> \.app-qr\) > :is\(\.app-tags, \.app-links, \.app-meta\) \{ padding-right:84px; \}/);
+    expect(tpl("_app_links.html")).not.toContain("effort");
+    // QR の真上のバッジ（#145）は廃止
+    expect(existsSync(join(dirname(fileURLToPath(import.meta.url)), "../templates/_app_effort_corner.html"))).toBe(false);
+    // 一覧カードは金額バッジのまま。ホバーで説明（title）
+    expect(tpl("index.html")).toContain('{% include "_app_effort_badge.html" %}');
+    expect(tpl("_app_effort_badge.html")).toMatch(/title="[^"]*effort_help/);
   });
 
   it("ポップアップ・app.html は緑、LP の QR は共通 summary CSS の llll-ll 色を使う", () => {

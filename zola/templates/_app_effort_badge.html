@@ -1,5 +1,6 @@
-{# _app_effort_badge.html — 一覧カードとポップアップ（LP 経由）が共有する「再構築コスト」バッジ（#145）。
+{# _app_effort_badge.html — 一覧カードの「再構築コスト」バッジ（#145・#149）。
+   一覧カード専用（ポップアップは _app_effort_row.html で、ラベル・説明つきの行にする・#149）。title（ホバー）でラベルと説明を出す。見えるラベルを足すかは kako-jun の判断待ち。
    呼び出し側が app（products の1件）・lang を set してから include。effort が無ければ何も出さない。
-   見た目は index.html の .card-effort / .effort-gauge / .effort-val（カードとポップアップの両方で有効）。
+   見た目は index.html の .card-effort / .effort-gauge / .effort-val。
    リンク行（.card-links / .app-links）の折り返し可能な flex の末尾要素（margin-left:auto）。リンクが増えて行が埋まれば次の行へ折り返す。 #}
-{%- if app.effort -%}<span class="card-effort" style="--lvl: {{ app.effort.level }}" aria-label="{{ app.effort.usdLabel }} — {{ trans(key='effort_help', lang=lang) }}"><span class="effort-gauge" aria-hidden="true"></span><span class="effort-val">{{ app.effort.usdLabel }}</span></span>{%- endif -%}
+{%- if app.effort -%}<span class="card-effort" style="--lvl: {{ app.effort.level }}" title="{{ trans(key='effort_label', lang=lang) }}: {{ app.effort.usdLabel }} — {{ trans(key='effort_help', lang=lang) }}" aria-label="{{ trans(key='effort_label', lang=lang) }}: {{ app.effort.usdLabel }} — {{ trans(key='effort_help', lang=lang) }}"><span class="effort-gauge" aria-hidden="true"></span><span class="effort-val">{{ app.effort.usdLabel }}</span></span>{%- endif -%}

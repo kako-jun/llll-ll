@@ -15,6 +15,6 @@
     {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
     {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
   </div>
-  {% include "_app_effort_corner.html" %}
+  {% include "_app_effort_row.html" %}
   {% include "_app_qr.html" %}
 </main>

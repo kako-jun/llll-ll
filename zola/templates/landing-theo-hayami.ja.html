@@ -214,8 +214,10 @@
     <section class="st-residents" aria-label="星海の住人たち">
       <h3>星海の住人たち</h3>
       <div class="st-resident-grid">
+        {% set resident_names = ["セオ", "カンティア", "スピノ", "ヴィンチア", "アリスト", "ヒュー", "マキヤ", "オウ", "ヘグル", "デカリス"] %}
         {% for resident in ["theo", "kantia", "spino", "vincia", "aristo", "hue", "makiya", "ou", "hegru", "dekaris"] %}
-          <figure><img src="/images/theo-hayami/characters/{{ resident }}.webp" alt="{{ resident }}" loading="lazy" width="640" height="853" /><figcaption>{{ resident }}</figcaption></figure>
+          {% set resident_name = resident_names | nth(n=loop.index0) %}
+          <figure><img src="/images/theo-hayami/characters/{{ resident }}.webp" alt="{{ resident_name }}の立ち絵" loading="lazy" width="640" height="853" /><figcaption>{{ resident_name }}</figcaption></figure>
         {% endfor %}
       </div>
     </section>

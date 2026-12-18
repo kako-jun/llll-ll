@@ -121,7 +121,14 @@
       gap: 12px clamp(14px, 3vw, 32px);
       font-size: clamp(1.25rem, 3.4vw, 2rem); font-weight: 700; line-height: 1.5;
     }
-    .sn-steps .arrow { color: var(--sn-faint); font-weight: 400; }
+    /* 矢印はフォントのグリフでなく、本体の cyan のグローで描く太い矢印にする。 */
+    .sn-steps .arrow { display: inline-flex; align-self: center; }
+    .sn-steps .arrow svg {
+      display: block; width: 34px; height: 21px; color: var(--sn-accent);
+      filter: drop-shadow(0 0 7px var(--sn-accent-glow));
+    }
+    .sn-arrow-sm { display: inline-flex; align-items: center; margin-left: 0.4em; transform: translateY(1px); }
+    .sn-arrow-sm svg { display: block; width: 16px; height: 11px; }
     .sn-steps .see { color: var(--sn-accent); text-shadow: 0 0 10px rgba(0, 200, 255, 0.8); }
 
     /* ── ビート＋実物 ── */
@@ -192,9 +199,9 @@
       <p class="sn-howto-title">はじめかた</p>
       <div class="sn-steps">
         <span>開く</span>
-        <span class="arrow" aria-hidden="true">→</span>
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 40 24" fill="none"><path d="M4 12 H33 M25 4.5 L33.5 12 L25 19.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span>コードを選ぶ</span>
-        <span class="arrow" aria-hidden="true">→</span>
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 40 24" fill="none"><path d="M4 12 H33 M25 4.5 L33.5 12 L25 19.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="see">指板で役割を見る</span>
       </div>
     </section>
@@ -222,7 +229,7 @@
       <a class="sn-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">指板を開く</a>
       {% endif %}
       {% if app and app.repositoryUrl %}
-      <a class="sn-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る →</a>
+      <a class="sn-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る<span class="sn-arrow-sm" aria-hidden="true"><svg viewBox="0 0 26 16" fill="none"><path d="M3 8 H21 M15 2.5 L21.5 8 L15 13.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       {% endif %}
     </div>
 

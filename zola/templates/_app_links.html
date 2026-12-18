@@ -10,7 +10,7 @@
    - articles（Zenn/Dev.to 等の外部記事）は最後に残す（自前記事へ置き換えたら products.json から消す）。
    with_articles が真なら articles も出す（カードは出さない）。
    card_more_href が定義されていれば（カードだけ）、モーダルと同じ並び（open → more → repo）で open の次（open が無ければ先頭）に more を出す。
-   見た目は repo 等と同じ素の文字リンク（専用スタイルなし）。 #}
+   見た目は repo 等と同じ素の文字リンク（専用スタイルなし）。open・repo と同じく別タブで開き、app-popup.js は .card-more をポップアップの捕捉・先読みから外す（#147）。 #}
   {%- set langs = [lang, "en", "ja", "zh", "es"] -%}
   {%- set_global secs = [] -%}
   {%- for l in langs -%}
@@ -41,7 +41,7 @@
   {%- endfor -%}
   {%- set blogs = found | sort(attribute="key") -%}
   {%- if app.demoUrl %}<a class="app-open" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">open</a>{% endif -%}
-  {%- if card_more_href %}<a class="card-more" href="{{ card_more_href | safe }}">{{ more_label }}</a>{% endif -%}
+  {%- if card_more_href %}<a class="card-more" href="{{ card_more_href | safe }}" target="_blank" rel="noopener noreferrer">{{ more_label }}</a>{% endif -%}
   {%- if app.repositoryUrl %}<a href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">repo</a>{% endif -%}
   {%- for b in blogs %}<a data-blog-link href="{{ b.url | safe }}">blog{% if blogs | length > 1 %}{{ loop.index }}{% endif %}</a>{% endfor -%}
   {%- if with_articles and app.articles %}{% for a in app.articles %}<a href="{{ a.url | safe }}" target="_blank" rel="noopener noreferrer">{{ a.label }}</a>{% endfor %}{% endif -%}

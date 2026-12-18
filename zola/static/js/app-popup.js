@@ -314,6 +314,8 @@ if (typeof module !== "undefined" && module.exports) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     // カード内のタグは apps-filter.js がフィルタとして処理する。ここでは何もしない（#14 kako-jun）。
     if (e.target.closest("[data-card-tag], [data-card-featured]")) return;
+    // カードの more は open・repo と同じく、ポップアップを飛ばして素の遷移（新しいタブ・#147）。
+    if (e.target.closest(".card-more")) return;
     const link = e.target.closest("a[href]");
     if (link) {
       // モーダル内のリンク（外部 demo/repo 等）は対象外。
@@ -417,6 +419,8 @@ if (typeof module !== "undefined" && module.exports) {
   function prefetchFromEvent(e) {
     // テキストノード等で closest が無い場合に備えるガード。
     if (!e.target || typeof e.target.closest !== "function") return;
+    // カードの more はポップアップを開かないので先読みもしない（#147）。
+    if (e.target.closest(".card-more")) return;
     let href = null;
     const link = e.target.closest("a[href]");
     if (link && !overlay.contains(link)) {

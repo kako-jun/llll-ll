@@ -68,12 +68,15 @@ describe("index.html のモーダル導線アンカー（#78・ソース）", ()
     expect(landingIdx).toBeGreaterThan(bodyIdx);
   });
 
-  it("静的 markup で hidden を持ち、ラベルは more 固定（翻訳キーなし・#97）", () => {
+  it("カードとモーダルのラベルは単一の more 定義を参照する（翻訳キーなし・#97）", () => {
+    expect(indexHtml.match(/\{% set more_label = "more" %\}/g)).toHaveLength(1);
+    const card = indexHtml.match(/<a class="card-more"[^>]*>([^<]*)<\/a>/);
+    expect(card?.[1]).toBe("{{ more_label }}");
     const tag = indexHtml.match(/<a class="modal-landing"[^>]*>/);
     expect(tag).not.toBeNull();
     expect(tag[0]).toMatch(/\bhidden\b/);
-    const after = indexHtml.slice(indexHtml.indexOf('class="modal-landing"'), indexHtml.indexOf('class="modal-landing"') + 200);
-    expect(after).toContain(">more<");
+    const modal = indexHtml.match(/<a class="modal-landing"[^>]*>([^<]*)<\/a>/);
+    expect(modal?.[1]).toBe(card?.[1]);
   });
 
   it("CSS に .modal-landing[hidden] { display: none } がある（display:block に hidden を効かせる）", () => {
@@ -289,11 +292,6 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     expect(page("ja", "hanoba").querySelector(".landing-summary h1")?.textContent).toContain("Hanöba");
   });
 
-  it("ja: hacker-noroshi の More 案内は小文字", () => {
-    const hacker = page("ja", "hacker-noroshi");
-    expect(hacker.querySelector(".hn-more")?.textContent.trim()).toBe("more");
-  });
-
   it("en/zh/es: スタンドアロン25件にもマーカーは出ない（自前テンプレは ja だけ）", () => {
     for (const lang of ["en", "zh", "es"]) {
       for (const app of standaloneApps) {
@@ -401,13 +399,16 @@ describe.skipIf(!hasZola)("ランディング節（実ビルド）", () => {
     }
   });
 
-  it("全言語のトップに .modal-landing アンカー（hidden・more 固定）がある", () => {
+  it("全言語のトップでカードとモーダルが小文字 more を表示する", () => {
     for (const lang of ["en", "ja", "zh", "es"]) {
       const doc = new DOMParser().parseFromString(html(`${prefix[lang]}index.html`), "text/html");
       const anchor = doc.querySelector("a.modal-landing");
       expect(anchor, lang).not.toBeNull();
       expect(anchor.hidden, lang).toBe(true);
       expect(anchor.textContent.trim(), lang).toBe("more");
+      const cards = doc.querySelectorAll("a.card-more");
+      expect(cards.length, lang).toBeGreaterThan(0);
+      for (const card of cards) expect(card.textContent.trim(), lang).toBe("more");
     }
   });
 });

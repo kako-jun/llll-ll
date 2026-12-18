@@ -3,6 +3,7 @@
    固まったら将来 avel#18 へ昇格する。挙動JS（フィルタ/Tetris/カウンタ/日替わり絵）は
    Phase 1/2 の領分なので、ここではガワ・プレースホルダのみ。 #}
 {% set products = load_data(path="data/products.json") %}
+{% set more_label = "more" %}
 {# 言語接頭辞: 既定言語(en)はルート直下なので空、ja/zh/es は "/{lang}" を前置する（#5）。 #}
 {% if lang == config.default_language %}{% set nav_prefix = "" %}{% else %}{% set nav_prefix = "/" ~ lang %}{% endif %}
 {# SEO（#11）: ポータル home は website。OG/canonical は _seo.html、JSON-LD は WebSite+Person。 #}
@@ -1193,7 +1194,7 @@
             </div>
             {% endif %}
             <div class="card-links">
-              <a class="card-more" href="{{ nav_prefix | safe }}/apps/{{ p.id }}/">more</a>
+              <a class="card-more" href="{{ nav_prefix | safe }}/apps/{{ p.id }}/">{{ more_label }}</a>
               {% set app = p %}{% set with_articles = false %}{% include "_app_links.html" %}
               {% if p.effort %}<span class="card-effort" style="--lvl: {{ p.effort.level }}" aria-label="{{ p.effort.usdLabel }} — {{ trans(key='effort_help', lang=lang) }}"><span class="effort-gauge" aria-hidden="true"></span><span class="effort-val">{{ p.effort.usdLabel }}</span></span>{% endif %}
           </article>
@@ -1250,7 +1251,7 @@
       <div class="modal-body"></div>
       <!-- ランディング導線（#78・#94）。landing があるアプリのときだけ app-popup.js が href を入れ、
            詳細の .app-links 行（open の次）へ移して hidden を外す（行内の文字リンク）。通常のリンク遷移＝フルページのランディングへ。 -->
-      <a class="modal-landing" href="#" hidden>more</a>
+      <a class="modal-landing" href="#" hidden>{{ more_label }}</a>
     </div>
   </div>
 

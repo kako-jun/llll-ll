@@ -898,24 +898,7 @@
     .modal-body .app-detail .app-meta {
       color: var(--text-muted); font-size: var(--fs-sm); display: flex; flex-wrap: wrap; gap: 1.2em;
     }
-    /* 再構築コスト（#51）。注入フラグメント用なので app.html と同じ体裁をここでも定義（緑ゲージ＋金額＋根拠＋記事リンク）。 */
-    .modal-body .app-detail .app-effort {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.9em;
-      font-size: var(--fs-sm); color: var(--text-muted);
-      padding-top: 0.7em; border-top: 1px solid var(--border-muted);
-    }
-    .modal-body .app-detail .app-effort-gauge {
-      width: 36px; height: 0.8em; background: var(--border-muted);
-      border-radius: 1px; overflow: hidden; flex-shrink: 0;
-    }
-    .modal-body .app-detail .app-effort-gauge::before {
-      content: ""; display: block; height: 100%;
-      width: calc((0.18 + var(--lvl, 0) * 0.82) * 100%);
-      background: var(--border); opacity: calc(0.4 + var(--lvl, 0) * 0.6);
-    }
-    .modal-body .app-detail .app-effort-head { color: var(--text); }
-    .modal-body .app-detail .app-effort-head strong { color: var(--border); }
-    .modal-body .app-detail .app-effort-link { color: var(--link); }
+    /* 再構築コストの行（#51・#149）は部品 _app_effort_row.html が断片の中に CSS を持つ。 */
     /* ランディング導線（#78 → #94）。repo / blog と同じ素の文字リンク。app-popup.js が landing のあるアプリだけ
        href を入れ、詳細の .app-links 行（open の次）へ移して hidden を外す。landing なしは hidden のまま。 */
     .modal-landing[hidden] { display: none; }

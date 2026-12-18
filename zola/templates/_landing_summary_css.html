@@ -7,11 +7,8 @@
 .app-detail.landing-summary .app-desc { margin:0; color:{{ config.extra.text }}; font-size:.85rem; font-weight:400; line-height:1.7; white-space:pre-wrap; }
 .app-detail.landing-summary .app-links { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:center; margin:0; font-size:.85rem; font-weight:400; }
 .app-detail.landing-summary .app-links a { color:{{ config.extra.link }}; }
-.app-detail.landing-summary .app-tags, .app-detail.landing-summary .app-meta, .app-detail.landing-summary .app-effort, .app-detail.landing-summary .app-effort-corner { display:none; }
+.app-detail.landing-summary .app-tags, .app-detail.landing-summary .app-meta, .app-detail.landing-summary .app-effort { display:none; }
 .app-detail.landing-summary .app-qr { --app-qr-color:{{ config.extra.border }}; right:24px; bottom:36px; }
-/* 断片内の再構築コスト列（_app_effort_corner.html、LP 本体では非表示）が足す padding-right を LP 本体では打ち消す（QR がある時の分だけ従来どおり残す）。 */
-.app-detail.landing-summary:has(> .app-effort-corner) > :is(.app-desc, .app-tags, .app-links, .app-meta) { padding-right:0; }
-.app-detail.landing-summary:has(> .app-effort-corner):has(> .app-qr) > :is(.app-tags, .app-links, .app-meta) { padding-right:84px; }
 .app-detail.landing-summary:has(> .app-qr) > .app-links { min-height:72px; align-content:center; }
 @media(max-width:600px){.app-detail.landing-summary{margin-top:40px;padding:24px 16px 32px}.app-detail.landing-summary .app-qr{right:16px;bottom:32px}}
 </style>

@@ -90,16 +90,16 @@
   {
     "id": "hanoba",
     "title": {
-      "en": "Hanōba: A plant-photo SNS on Nostr",
+      "en": "Hanöba: A plant-photo SNS on Nostr",
       "ja": "Hanöba: 植物写真をひとこと添えて置くSNS",
-      "zh": "Hanōba: 基于 Nostr 的植物照片 SNS",
-      "es": "Hanōba: SNS de fotos de plantas en Nostr"
+      "zh": "Hanöba: 基于 Nostr 的植物照片 SNS",
+      "es": "Hanöba: SNS de fotos de plantas en Nostr"
     },
     "description": {
       "ja": "植物写真を、Instagram より早く簡単に、ひとこと添えて置ける Nostr ベースの写真SNS。投稿・プロフィール・人気品種・市民手帳をそなえ、植物好きの架空都市ハノーバをみんなで育てる。",
-      "en": "A Nostr-based plant-photo social feed: faster and simpler than Instagram, with one short note beside each photo. It includes posting, profiles, popular varieties, and a citizen handbook for growing the imaginary plant city of Hanōba together.",
-      "zh": "一个基于 Nostr 的植物照片社交动态：比 Instagram 更快更简单，每张照片只需配上一句话。支持发布、个人资料、热门品种和市民手册，一起培育虚构的植物城市 Hanōba。",
-      "es": "Un feed social de fotos de plantas basado en Nostr: más rápido y sencillo que Instagram, con una breve nota junto a cada foto. Incluye publicación, perfiles, variedades populares y una libreta ciudadana para cultivar juntos la ciudad vegetal imaginaria de Hanōba."
+      "en": "A Nostr-based plant-photo social feed: faster and simpler than Instagram, with one short note beside each photo. It includes posting, profiles, popular varieties, and a citizen handbook for growing the imaginary plant city of Hanöba together.",
+      "zh": "一个基于 Nostr 的植物照片社交动态：比 Instagram 更快更简单，每张照片只需配上一句话。支持发布、个人资料、热门品种和市民手册，一起培育虚构的植物城市 Hanöba。",
+      "es": "Un feed social de fotos de plantas basado en Nostr: más rápido y sencillo que Instagram, con una breve nota junto a cada foto. Incluye publicación, perfiles, variedades populares y una libreta ciudadana para cultivar juntos la ciudad vegetal imaginaria de Hanöba."
     },
     "tags": [
       "OSS",

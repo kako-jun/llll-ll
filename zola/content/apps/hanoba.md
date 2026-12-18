@@ -1,5 +1,5 @@
 +++
-title = "Hanōba: A plant-photo SNS on Nostr"
+title = "Hanöba: A plant-photo SNS on Nostr"
 path = "apps/hanoba"
 template = "app.html"
 

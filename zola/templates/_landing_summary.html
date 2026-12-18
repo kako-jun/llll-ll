@@ -1,4 +1,4 @@
-{# 25件の ja standalone LP 末尾。ポップアップは .app-detail を抜き出すので、断片には従来どおり全要素（タグ・リンク・日付・QR）を含める。
+{# 25件の ja standalone LP 末尾。ポップアップは .app-detail を抜き出すので、断片には従来どおり全要素（タグ・リンク・再構築コスト・日付・QR）を含める。
    LP 本体ページの末尾でだけタグ・日付を隠す CSS は断片の外（head 側の _landing_summary_css.html）にあり、ポップアップには運ばれない。 #}
 <main class="app-detail landing-summary">
   <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
@@ -15,5 +15,6 @@
     {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
     {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
   </div>
+  {% include "_app_effort_corner.html" %}
   {% include "_app_qr.html" %}
 </main>

@@ -1194,7 +1194,7 @@
             {% endif %}
             <div class="card-links">
               {% set app = p %}{% set with_articles = false %}{% set card_more_href = nav_prefix ~ "/apps/" ~ p.id ~ "/" %}{% include "_app_links.html" %}
-              {% if p.effort %}<span class="card-effort" style="--lvl: {{ p.effort.level }}" aria-label="{{ p.effort.usdLabel }} — {{ trans(key='effort_help', lang=lang) }}"><span class="effort-gauge" aria-hidden="true"></span><span class="effort-val">{{ p.effort.usdLabel }}</span></span>{% endif %}
+              {% include "_app_effort_badge.html" %}
           </article>
           {%- endif -%}
           {% endfor %}

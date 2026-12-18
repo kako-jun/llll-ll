@@ -115,6 +115,10 @@ describe("テンプレの include と見た目の契約", () => {
     expect(tpl("index.html")).not.toContain('<span class="card-effort"');
     expect(tpl("app.html")).toContain('class="app-effort"');
     expect(tpl("_landing_summary.html")).not.toContain("<style");
+    // LP 本体では corner 由来の padding-right を打ち消し、QR がある時の分だけ残す（head 側 CSS・断片外）
+    const head = tpl("_landing_summary_css.html");
+    expect(head).toMatch(/:has\(> \.app-effort-corner\) > :is\(\.app-desc, \.app-tags, \.app-links, \.app-meta\) \{ padding-right:0; \}/);
+    expect(head).toMatch(/:has\(> \.app-effort-corner\):has\(> \.app-qr\) > :is\(\.app-tags, \.app-links, \.app-meta\) \{ padding-right:84px; \}/);
   });
 
   it("ポップアップ・app.html は緑、LP の QR は共通 summary CSS の llll-ll 色を使う", () => {

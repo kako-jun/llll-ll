@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 {# landing-3min.ja.html — 3 min. Calendar のスタンドアロン・ランディング（#78）。
-   - ティザー寄り: ヒーローそのものが大きなカレンダー。特大の「3分」と、
-     スタンプの押された月間グリッドで「速さ」と「もう出来ている感じ」を叩きつける。
+   - ティザー寄り: 売りは対比。ほかの有名アプリは機能が多すぎて、慣れるまでに
+     3時間。このアプリは要るものだけだから、3分でもう作り終わって
+     インスタに貼っている。数字は特大の字でなく、文章の中で語る。
+     実物のカレンダーとスタンプで「もう出来ている感じ」を出す。
    - llll-ll の様式とは無関係に、3min 自身の明るいポップな空気で自己完結する。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
@@ -68,7 +70,7 @@
     }
     .tm3-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-    /* ── ヒーロー: 特大の「3分」 ── */
+    /* ── ヒーロー: 対比の二拍（3時間 vs 3分） ── */
     .tm3-hero { padding: 9vh 0 0; text-align: center; }
     .tm3-appname {
       margin: 0;
@@ -77,20 +79,30 @@
       letter-spacing: 0.22em;
       color: var(--tm3-blue);
     }
-    .tm3-bignum {
-      margin: 6px 0 0;
-      font-size: clamp(7rem, 30vw, 19rem);
-      font-weight: 900;
-      line-height: 0.95;
-      letter-spacing: -0.03em;
+    .tm3-versus { margin: 26px 0 0; }
+    .tm3-versus .vs-other {
+      display: block;
+      font-size: clamp(1.25rem, 3.6vw, 1.9rem);
+      font-weight: 800;
+      line-height: 1.5;
+      color: var(--tm3-muted);
     }
-    .tm3-bignum .min { color: var(--tm3-red); }
-    .tm3-headline {
-      margin: 10px 0 0;
-      font-size: clamp(1.7rem, 5.4vw, 3.2rem);
+    .tm3-versus .vs-other b {
       font-weight: 900;
-      line-height: 1.3;
+      color: var(--tm3-ink);
+      text-decoration: line-through;
+      text-decoration-color: var(--tm3-red);
+      text-decoration-thickness: 0.09em;
     }
+    .tm3-versus .vs-ours {
+      display: block;
+      margin-top: 14px;
+      font-size: clamp(1.85rem, 5.6vw, 3.3rem);
+      font-weight: 900;
+      line-height: 1.4;
+    }
+    .tm3-versus .vs-ours .min3 { color: var(--tm3-red); }
+    .tm3-versus .vs-ours .insta { color: var(--tm3-blue); }
     .tm3-lead {
       margin: 16px auto 0;
       max-width: 34em;
@@ -209,9 +221,11 @@
   <header class="tm3-hero">
     <div class="tm3-inner">
       <p class="tm3-appname">3 min. Calendar</p>
-      <h2 class="tm3-bignum">3<span class="min">分</span></h2>
-      <p class="tm3-headline">来月の営業カレンダー、<br />もう作り終わる時間です。</p>
-      <p class="tm3-lead">日付をタップして、スタンプを押すだけ。祝日は勝手に色がつくから、あとは Instagram や LINE に送るだけ。</p>
+      <h2 class="tm3-versus">
+        <span class="vs-other">ほかの有名アプリは、慣れるまでに<b>3時間</b>。</span>
+        <span class="vs-ours">このアプリは、<span class="min3">3分</span>でもう作り終わって、<br /><span class="insta">インスタ</span>に貼ってます。</span>
+      </h2>
+      <p class="tm3-lead">差は、機能の数。有名なアプリは機能が多すぎて、メニューも設定も、覚えるだけでひと仕事です。3 min. にあるのは、カレンダーを作るのにいるものだけ。だから、迷わず終わります。</p>
       {% if app and app.demoUrl %}
       <a class="tm3-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">カレンダーを作る</a>
       {% else %}
@@ -225,7 +239,14 @@
     <div class="tm3-inner">
       <p class="tm3-week" aria-hidden="true"><span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span></p>
       <img class="tm3-real-cal" src="/images/3min/calendar-ja-izakaya.png" width="800" height="800" alt="3 min. で作成した居酒屋ゆかりの2026年4月営業カレンダー" />
-      <p class="tm3-cal-note">実際の3 min.で作った営業カレンダー。日付に予定やスタンプを置いて、そのまま共有できます。</p>
+      <p class="tm3-cal-note">これは、実際にこのアプリで作った営業カレンダー。日付に予定やスタンプを置いて、そのまま共有できます。</p>
+    </div>
+  </section>
+
+  <section class="tm3-sheet">
+    <div class="band-inner">
+      <h3>機能は、少ないほうが速い。</h3>
+      <p>色分け、繰り返し、通知、共有リンク、メンバーの招待……。有名なアプリには、ぜんぶあります。そして、ぜんぶ覚える必要があります。3 min. は違います。タップとスタンプと、送るボタンだけ。少ないから迷わない。迷わないから、3分で終わります。</p>
     </div>
   </section>
 
@@ -250,8 +271,8 @@
         <li>
           <span class="tm3-step-num n3">3</span>
           <div>
-            <h3>画像で送る</h3>
-            <p>できあがりは画像1枚。Instagram に貼るも、LINE で常連さんに送るも、その場で完了。</p>
+            <h3>そのまま貼る</h3>
+            <p>できあがりは画像1枚。Instagram に貼るも、LINE で常連さんに送るも、その場で完了。作り終わるのと、届くのが、ほぼ同時です。</p>
           </div>
         </li>
       </ol>

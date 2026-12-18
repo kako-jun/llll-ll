@@ -90,10 +90,11 @@ describe("テンプレの include と見た目の契約", () => {
     expect(summary).toMatch(/\.app-detail\.landing-summary \.app-links\s*\{[^}]*flex-wrap:wrap/);
   });
 
-  it("ポップアップ（index.html）・app.html は緑 var(--border)、各ランディングは自前の色を --app-qr-color で渡す", () => {
+  it("ポップアップ・app.html は緑、LP の QR は共通 summary CSS の llll-ll 色を使う", () => {
     expect(tpl("index.html")).toMatch(/\.modal-body \.app-detail \.app-qr \{ --app-qr-color: var\(--border\); \}/);
     expect(tpl("app.html")).toMatch(/\.app-detail \.app-qr \{ --app-qr-color: var\(--border\); \}/);
-    for (const f of landings) expect(tpl(f), f).toMatch(/\.app-detail \.app-qr \{ --app-qr-color: var\(--[\w-]+\); \}/);
+    expect(tpl("_landing_summary_css.html")).toMatch(/\.app-detail\.landing-summary \.app-qr \{ --app-qr-color:\{\{ config\.extra\.border \}\}; \}/);
+    for (const f of landings) expect(tpl(f), f).toContain('{% include "_landing_summary_css.html" %}');
   });
 
   it("部品は mask 方式・role=img・aria-label（URL入り）で、スマホ幅でも隠さずはみ出さない", () => {

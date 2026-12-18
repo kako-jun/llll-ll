@@ -298,7 +298,7 @@
           </div>
           {% endif %}
 
-          {# QR は .app-detail の右下（メタ・再構築コストより後ろ。Issue #110） #}
+          {# QR は .app-detail の通常フローで右寄せ（メタ・再構築コストより後ろ）。ポップアップにも断片ごと表示される。Issue #110 #}
           {% include "_app_qr.html" %}
         {% else %}
           <p class="not-found">{{ trans(key="not_found_prefix", lang=lang) }}{{ page.extra.app_id }}{{ trans(key="not_found_suffix", lang=lang) }}<a href="{{ nav_prefix | safe }}/">{{ trans(key="not_found_link", lang=lang) }}</a></p>

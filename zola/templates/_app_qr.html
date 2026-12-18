@@ -3,7 +3,7 @@
    - 出す条件（データ駆動・アプリ名や言語の直書きなし）: demoUrl が https:// で、ホストが *.llll-ll.com のアプリだけ。
      demoUrl 無し（CLI・ライブラリ）や外部ホスト（crates.io 等）には何も出さない。
    - 画像は /images/qr/<id>.png（黒 on 透明の PNG）。フッターの .share-qr（#36）と同じ mask 方式で、背景色で塗る。
-     色は CSS 変数 --app-qr-color（未指定は currentColor）。ポップアップは緑（index.html）、ランディングは各ページの accent（各テンプレ）。
+     色は CSS 変数 --app-qr-color（未指定は currentColor）。ポップアップと app.html は緑、LP は _landing_summary_css.html の llll-ll 共通色。
    - 位置は .app-detail 内の通常フロー。flex 子として align-self:flex-end で右寄せし、上と右に margin を取る。
      呼び出し側ではメタ・再構築コストの後に include する。QR は自分の行と高さを持ち、他の内容に重ならない。
    - スマホ幅でも隠さない（別の人のスマホで読み取る使い方があるため・kako-jun 2026-12-17）。幅が足りなくても横にはみ出さない（max-width:100%）。

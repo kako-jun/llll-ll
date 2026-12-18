@@ -27,8 +27,8 @@
   .app-detail .app-effort-head strong { color: var(--border); }
   .app-detail .app-effort-link { color: var(--link); }
   /* 「算出方法 ▶」の手前で必ず改行（#155）: 幅 100%・高さ 0 の区切り。幅に依存せず 1 行目＝ゲージ・金額・SLOC、2 行目＝リンク、3 行目＝説明文 */
-  .app-detail .app-effort-br { flex: 1 1 100%; height: 0; margin: -0.5em 0 0; padding: 0; } /* 行間 gap を相殺し、1行目→リンクをリンク→説明文と同じ間隔にする */
-  .app-detail .app-effort-help { flex: 1 1 100%; margin: 0; line-height: 1.5; }
+  .app-detail .app-effort-br { flex: 1 1 100%; height: 0; margin: 0; padding: 0; }
+  .app-detail .app-effort-help { flex: 1 1 100%; margin: 0.5em 0 0; /* 区切りの行ぶんの gap と合わせ、リンクの上下の間隔をそろえる（#155） */ line-height: 1.5; }
 </style>
 <div class="app-effort" style="--lvl: {{ app.effort.level }}">
   <span class="app-effort-gauge" aria-hidden="true"></span>

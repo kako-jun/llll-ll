@@ -9,6 +9,11 @@
      字でなく、文章の中で語る。
    - 見出しの改行は .tm3-ph（文節単位の不可分チャンク）の継ぎ目でだけ
      起きる。「3分で／もう」「3時／間」のような割れ方はさせない。
+     さらに、行末・行頭に1文字だけが孤立する改行も禁止（2026-12-19 第4弾:
+     チャンク化していないリード文は端末のフォント差で最終行が「け。」だけに
+     なり、カレンダー注記も「ー。」だけが残った）。リードと注記もチャンク化し、
+     末尾チャンクは十分な長さにして、どのフォントメトリクスでも1文字行が
+     構造的に起きないようにする。
      実物のカレンダーとスタンプで「もう出来ている感じ」を出す。
    - llll-ll の様式とは無関係に、3min 自身の明るいポップな空気で自己完結する。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
@@ -234,7 +239,7 @@
         <span class="vs-other"><span class="tm3-ph">有名アプリは、</span><span class="tm3-ph">慣れるまで</span><span class="tm3-ph"><b>3時間</b>。</span></span>
         <span class="vs-ours"><span class="tm3-ph">このアプリは、</span><span class="tm3-ph"><span class="min3">3分</span>で作り終わって、</span><span class="tm3-ph"><span class="insta">インスタ</span>に</span><span class="tm3-ph">貼ってます。</span></span>
       </h2>
-      <p class="tm3-lead">有名アプリは機能が多すぎて、覚えるだけでひと仕事。3 min. は、作るのにいるものだけ。</p>
+      <p class="tm3-lead"><span class="tm3-ph">有名アプリは機能が多すぎて、</span><span class="tm3-ph">覚えるだけでひと仕事。</span><span class="tm3-ph">3 min. は、</span><span class="tm3-ph">作るのにいるものだけ。</span></p>
       {% if app and app.demoUrl %}
       <a class="tm3-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">カレンダーを作る</a>
       {% else %}
@@ -248,7 +253,7 @@
     <div class="tm3-inner">
       <p class="tm3-week" aria-hidden="true"><span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span></p>
       <img class="tm3-real-cal" src="/images/3min/calendar-ja-izakaya.png" width="800" height="800" alt="3 min. で作成した居酒屋ゆかりの2026年4月営業カレンダー" />
-      <p class="tm3-cal-note">実際に、このアプリで作った営業カレンダー。</p>
+      <p class="tm3-cal-note"><span class="tm3-ph">実際に、</span><span class="tm3-ph">このアプリで作った</span><span class="tm3-ph">営業カレンダー。</span></p>
     </div>
   </section>
 

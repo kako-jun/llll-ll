@@ -74,7 +74,13 @@ describe("index.html のモーダル導線アンカー（#78・ソース）", ()
     const card = links.match(/<a class="card-more"[^>]*>([^<]*)<\/a>/);
     expect(card?.[1]).toBe("{{ more_label }}");
     // open・repo と同じく別タブ（#147）
-    expect(links).toMatch(/<a class="card-more"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+    // 属性の並び順に依存しないよう、タグを DOM として読んで属性値を検査する
+    const cardTag = links.match(/<a class="card-more"[^>]*>/);
+    expect(cardTag).not.toBeNull();
+    const cardEl = new DOMParser().parseFromString(cardTag[0], "text/html").querySelector("a.card-more");
+    expect(cardEl).not.toBeNull();
+    expect(cardEl.getAttribute("target")).toBe("_blank");
+    expect(cardEl.getAttribute("rel")).toBe("noopener noreferrer");
     expect(indexHtml).toContain("card_more_href");
     expect(indexHtml).not.toMatch(/\.card-more\s*\{/); // 専用スタイルを持たない（repo と同じ素の文字リンク）
     const tag = indexHtml.match(/<a class="modal-landing"[^>]*>/);

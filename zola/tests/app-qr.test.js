@@ -78,22 +78,33 @@ describe("テンプレの include と見た目の契約", () => {
     for (const f of landings) expect(tpl(f), f).toContain('{% include "_landing_summary.html" %}');
   });
 
-  it("QR は共通部品で右寄せし、表示幅を制限して文書の流れに残す", () => {
+  it("QR は .app-detail の右下の角に絶対配置（#116）: 72px・行を作らない・重なり避けの padding-right・全ページ同じ部品", () => {
     const css = tpl("_app_qr.html");
-    expect(css).toContain("align-self: flex-end");
-    expect(css).toContain("margin: 8px 12px 0 0");
-    expect(css).toContain("width: 72px; height: 72px");
-    expect(css).toContain("max-width: 100%");
-    expect(css).not.toMatch(/position:\s*absolute/);
+    expect(css).toMatch(/\n  \.app-detail \{ position: relative; \}/); // 位置の基準は :has() に依存させない
+    expect(css).toMatch(/position: absolute; right: 0; bottom: 0;/);
+    expect(css).toMatch(/width: 72px; height: 72px;/);
+    expect(css).toMatch(/> :is\(\.app-tags, \.app-links, \.app-meta, \.app-effort\) \{ padding-right: 84px; \}/);
+    expect(css).not.toContain("112px");
+    expect(css).not.toMatch(/margin:[^;]*auto/);
+    expect(css).not.toMatch(/float:/);
+    expect(css).not.toContain("align-self");
+  });
+
+  it("LP 末尾は QR を panel の内側へ寄せ（右端にくっつけない）、タグ・日付は断片でなく head 側 CSS で隠す", () => {
     const summary = tpl("_landing_summary_css.html");
-    expect(summary).toMatch(/\.app-detail\.landing-summary\s*\{[^}]*display:flex;\s*flex-direction:column/);
-    expect(summary).toMatch(/\.app-detail\.landing-summary \.app-links\s*\{[^}]*flex-wrap:wrap/);
+    expect(summary).toContain("right:24px; bottom:36px;");
+    expect(summary).toMatch(/:has\(> \.app-qr\) > \.app-links \{ min-height:72px;/);
+    expect(summary).toMatch(/\.app-tags, [^{]*\.app-meta, [^{]*\.app-effort \{ display:none; \}/);
+    // 断片（_landing_summary.html）自体にはタグ・日付・QR を残す＝ポップアップは #142 前と同じ内容
+    const frag = tpl("_landing_summary.html");
+    for (const c of ["app-tags", "app-meta", '{% include "_app_qr.html" %}']) expect(frag).toContain(c);
+    expect(frag).not.toContain("<style");
   });
 
   it("ポップアップ・app.html は緑、LP の QR は共通 summary CSS の llll-ll 色を使う", () => {
     expect(tpl("index.html")).toMatch(/\.modal-body \.app-detail \.app-qr \{ --app-qr-color: var\(--border\); \}/);
     expect(tpl("app.html")).toMatch(/\.app-detail \.app-qr \{ --app-qr-color: var\(--border\); \}/);
-    expect(tpl("_landing_summary_css.html")).toMatch(/\.app-detail\.landing-summary \.app-qr \{ --app-qr-color:\{\{ config\.extra\.border \}\}; \}/);
+    expect(tpl("_landing_summary_css.html")).toMatch(/\.app-detail\.landing-summary \.app-qr \{ --app-qr-color:\{\{ config\.extra\.border \}\};/);
     for (const f of landings) expect(tpl(f), f).toContain('{% include "_landing_summary_css.html" %}');
   });
 

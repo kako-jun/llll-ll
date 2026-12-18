@@ -682,7 +682,6 @@
       font-weight: bold; background: var(--border); color: var(--bg); border: 1px solid var(--border); padding: 2px 12px;
     }
     .card-links .app-open:hover, .modal-body .app-detail .app-links .app-open:hover { text-decoration: none; opacity: 0.9; }
-    .card-more { color: var(--link); font-size: var(--fs-sm); text-decoration: underline; }
     .card-links { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 12px; margin-top: auto; }
     /* 「再構築コスト」バッジ（#51）。人力で一から作り直す場合の概算額を、緑のメーター（高価なほど濃い緑・
        赤/黄は使わない・kako-jun 指示）＋数値で控えめに示す。濃淡グリフ ░▒▓ はフォント格子化するため使わず
@@ -1194,8 +1193,7 @@
             </div>
             {% endif %}
             <div class="card-links">
-              <a class="card-more" href="{{ nav_prefix | safe }}/apps/{{ p.id }}/">{{ more_label }}</a>
-              {% set app = p %}{% set with_articles = false %}{% include "_app_links.html" %}
+              {% set app = p %}{% set with_articles = false %}{% set card_more_href = nav_prefix ~ "/apps/" ~ p.id ~ "/" %}{% include "_app_links.html" %}
               {% if p.effort %}<span class="card-effort" style="--lvl: {{ p.effort.level }}" aria-label="{{ p.effort.usdLabel }} — {{ trans(key='effort_help', lang=lang) }}"><span class="effort-gauge" aria-hidden="true"></span><span class="effort-val">{{ p.effort.usdLabel }}</span></span>{% endif %}
           </article>
           {%- endif -%}

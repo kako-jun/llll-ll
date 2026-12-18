@@ -70,8 +70,11 @@ describe("index.html のモーダル導線アンカー（#78・ソース）", ()
 
   it("カードとモーダルのラベルは単一の more 定義を参照する（翻訳キーなし・#97）", () => {
     expect(indexHtml.match(/\{% set more_label = "more" %\}/g)).toHaveLength(1);
-    const card = indexHtml.match(/<a class="card-more"[^>]*>([^<]*)<\/a>/);
+    const links = src("templates/_app_links.html");
+    const card = links.match(/<a class="card-more"[^>]*>([^<]*)<\/a>/);
     expect(card?.[1]).toBe("{{ more_label }}");
+    expect(indexHtml).toContain("card_more_href");
+    expect(indexHtml).not.toMatch(/\.card-more\s*\{/); // 専用スタイルを持たない（repo と同じ素の文字リンク）
     const tag = indexHtml.match(/<a class="modal-landing"[^>]*>/);
     expect(tag).not.toBeNull();
     expect(tag[0]).toMatch(/\bhidden\b/);

@@ -1,8 +1,19 @@
-{# 25件の ja standalone LP 末尾。ポップアップは .app-detail を抜き出す。 #}
+{# 25件の ja standalone LP 末尾。ポップアップは .app-detail を抜き出すので、断片には従来どおり全要素（タグ・リンク・日付・QR）を含める。
+   LP 本体ページの末尾でだけタグ・日付を隠す CSS は断片の外（head 側の _landing_summary_css.html）にあり、ポップアップには運ばれない。 #}
 <main class="app-detail landing-summary">
   <div class="app-head">{% include "_app_icon.html" %}<h1>{{ og_title }}</h1></div>
   {% include "_app_gallery.html" %}
   {% if app_desc %}<p class="app-desc">{{ app_desc }}</p>{% endif %}
+  {% if app.tags and app.tags | length > 0 %}
+  <div class="app-tags">
+    {% if app.featured %}<span class="app-tag">{{ trans(key="filter_featured", lang=lang) }}</span>{% endif %}
+    {% for t in app.tags %}<span class="app-tag">{{ t }}</span>{% endfor %}
+  </div>
+  {% endif %}
   <div class="app-links">{% set with_articles = true %}{% include "_app_links.html" %}</div>
+  <div class="app-meta">
+    {% if app.createdAt %}<span>{{ trans(key="meta_created", lang=lang) }}: {{ app.createdAt }}</span>{% endif %}
+    {% if app.updatedAt %}<span>{{ trans(key="meta_updated", lang=lang) }}: {{ app.updatedAt }}</span>{% endif %}
+  </div>
   {% include "_app_qr.html" %}
 </main>

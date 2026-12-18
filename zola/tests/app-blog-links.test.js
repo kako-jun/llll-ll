@@ -156,10 +156,10 @@ describe.skipIf(!hasZola)("アプリのリンク行（実ビルド）", () => {
 
   it("カード（トップ）にも open / repo / blog。カードは articles を出さない", () => {
     const c = cardLinks("en", ID_EN);
-    expect(c.map((l) => l.text)).toEqual(["more", "open", "repo", "blog"]);
+    expect(c.map((l) => l.text)).toEqual(["open", "more", "repo", "blog"]);
     expect(c[3]).toMatchObject({ href: "/posts/zz-en/", target: null });
     expect(cardLinks("ja", ID_EN_ONLY_APP)[3].href).toBe("/ja/posts/zz-enapp/");
-    expect(cardLinks("en", withArticles.id).map((l) => l.text)).toEqual(["more", ...(withArticles.demoUrl ? ["open"] : []), ...(withArticles.repositoryUrl ? ["repo"] : []), "blog"]);
+    expect(cardLinks("en", withArticles.id).map((l) => l.text)).toEqual([...(withArticles.demoUrl ? ["open"] : []), "more", ...(withArticles.repositoryUrl ? ["repo"] : []), "blog"]);
   });
 
   it("記事はブログ一覧・Atom から除外されない", () => {

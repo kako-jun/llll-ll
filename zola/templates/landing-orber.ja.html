@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 {# landing-orber.ja.html — orber のスタンドアロン・ランディング（#78 サンプル群）。
-   - ティザー寄り: ページ自体が orber の出力そのもの。暗い藍の闇に、写真の色を
-     抜いた光の玉がゆっくり漂う。枠もカードも置かず、光と余白だけで売る。
+   - 再構築（2026-12-18 監査）: 旧版は藍色の地に色付きの玉が漂い、色文字と
+     グラデーションのピル CTA を置いていたが、本体の DESIGN.md は正反対:
+     純黒に近い #040404、クロームはモノクロのみ（色は生成物だけが持つ）、
+     太字なし、Space Grotesk の light、小文字＋字間 0.4em のロゴ、
+     ボタンだけが glass（rgba(255,255,255,0.06)＋hairline＋blur 12px、radius 8px）。
+   - 構成は Studio そのものから: ロゴ→一文→点線リングのドロップエリア→
+     glass のセグメント操作行（形状/数/速さ/ぼかし）→生成タイルのグリッド→
+     フッターの ● モチーフ（DESIGN.md §14）。
+   - 玉は CSS で描き起こさない。写っている玉はすべて実際の生成物
+     （タイル画像・OG カード）と実際の画面。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
@@ -38,238 +46,196 @@
   <meta name="description" content="{{ og_desc }}" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   {% include "_seo.html" %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
-    /* orber 自身の空気: ほぼ黒の藍の闇に、写真の色の玉が漂う。枠は置かない。 */
+    /* orber 本体のトークン（DESIGN.md）: bg #040404、fg 白、muted 55%、subtle 32%、
+       hairline 12%。色相のアクセントは無い。glass はボタンのみ。太字は使わない。 */
     :root {
-      --orb-bg: #070818;
-      --orb-text: #eef0ff;
-      --orb-muted: #a7abd0;
-      --orb-faint: #6a6e96;
-      --orb-amber: #f5a94b;
-      --orb-pink: #ff7ab8;
-      --orb-teal: #37c8d9;
-      --orb-cream: #ffd9a0;
-      --orb-line: #23234a;
+      --orb-bg: #040404;
+      --orb-fg: #ffffff;
+      --orb-muted: rgba(255, 255, 255, 0.55);
+      --orb-subtle: rgba(255, 255, 255, 0.32);
+      --orb-hairline: rgba(255, 255, 255, 0.12);
+      --orb-glass-bg: rgba(255, 255, 255, 0.06);
+      --orb-glass-bg-hover: rgba(255, 255, 255, 0.10);
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
       background: var(--orb-bg);
-      color: var(--orb-text);
-      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+      color: var(--orb-fg);
+      font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI",
+        "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
       line-height: 1.9;
       font-size: 15px;
-      overflow-x: hidden;
+      font-weight: 400;
     }
+    .orb-inner { max-width: 768px; margin: 0 auto; padding: 32px; }
 
-    /* ── 生きた背景: 写真の色の玉が、画面の奥でゆっくり漂う ── */
-    .orb-sky {
-      position: fixed; inset: 0; overflow: hidden;
-      z-index: 0; pointer-events: none;
-      background:
-        radial-gradient(120% 90% at 50% 0%, #10102e 0%, var(--orb-bg) 60%);
+    /* ── ロゴ: 本体の h1（3rem / 300 / lowercase / tracking 0.4em） ── */
+    .orb-hero { text-align: center; padding: 8vh 0 0; }
+    .orb-logo {
+      margin: 0; padding-left: 0.4em;
+      font-size: 3rem; font-weight: 300; letter-spacing: 0.4em; line-height: 1.2;
     }
-    .orb-orb {
-      position: absolute; border-radius: 50%;
-      filter: blur(1px);
-      will-change: transform;
-    }
-    .orb-orb.amber {
-      width: 340px; height: 340px; left: -90px; top: 6%;
-      background: radial-gradient(circle, rgba(245,169,75,0.55) 0%, rgba(245,169,75,0.16) 45%, transparent 70%);
-      animation: orb-drift-a 46s ease-in-out infinite alternate;
-    }
-    .orb-orb.pink {
-      width: 260px; height: 260px; right: 4%; top: 22%;
-      background: radial-gradient(circle, rgba(255,122,184,0.5) 0%, rgba(255,122,184,0.14) 45%, transparent 70%);
-      animation: orb-drift-b 38s ease-in-out infinite alternate;
-    }
-    .orb-orb.teal {
-      width: 420px; height: 420px; right: -120px; top: 58%;
-      background: radial-gradient(circle, rgba(55,200,217,0.42) 0%, rgba(55,200,217,0.12) 45%, transparent 70%);
-      animation: orb-drift-a 54s ease-in-out infinite alternate-reverse;
-    }
-    .orb-orb.cream {
-      width: 150px; height: 150px; left: 16%; top: 66%;
-      background: radial-gradient(circle, rgba(255,217,160,0.55) 0%, rgba(255,217,160,0.15) 45%, transparent 70%);
-      animation: orb-drift-b 30s ease-in-out infinite alternate-reverse;
-    }
-    .orb-orb.indigo {
-      width: 200px; height: 200px; left: 44%; top: 38%;
-      background: radial-gradient(circle, rgba(110,120,255,0.4) 0%, rgba(110,120,255,0.1) 45%, transparent 70%);
-      animation: orb-drift-a 40s ease-in-out infinite alternate;
-    }
-    @keyframes orb-drift-a {
-      from { transform: translate(0, 0) scale(1); }
-      to   { transform: translate(70px, -56px) scale(1.12); }
-    }
-    @keyframes orb-drift-b {
-      from { transform: translate(0, 0) scale(1.05); }
-      to   { transform: translate(-64px, 48px) scale(0.94); }
-    }
-
-    .orb-inner { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-
-    /* ── ヒーロー: 静かな特大見出し ── */
-    .orb-hero { padding: 15vh 0 6vh; }
-    .orb-wordmark {
-      margin: 0 0 30px; font-size: 1rem; letter-spacing: 0.42em;
-      color: var(--orb-muted);
-    }
-    .orb-wordmark b { color: var(--orb-amber); font-weight: normal; }
+    .orb-subtitle { margin: 8px 0 0; color: var(--orb-muted); font-size: 0.875rem; }
     .orb-headline {
-      margin: 0;
-      font-size: clamp(2.6rem, 8.4vw, 5.6rem);
-      font-weight: 700;
-      line-height: 1.35;
-      letter-spacing: 0.02em;
-      text-shadow: 0 0 42px rgba(110,120,255,0.35);
+      margin: 40px 0 0; font-size: clamp(1.7rem, 5.4vw, 2.7rem);
+      font-weight: 300; line-height: 1.5;
     }
-    .orb-lead {
-      color: var(--orb-muted);
-      margin: 26px 0 0;
-      max-width: 36em;
-      font-size: clamp(1rem, 2.2vw, 1.15rem);
-    }
+    .orb-lead { margin: 16px auto 0; max-width: 34em; color: var(--orb-muted); font-size: 0.95rem; }
 
-    /* ── はじめかた: 3つの瞬間を、玉の点でつなぐ ── */
-    .orb-steps {
-      display: flex; flex-wrap: wrap; align-items: center;
-      gap: 14px 22px;
-      padding: 4vh 0 2vh;
-      font-size: clamp(1.15rem, 3vw, 1.6rem);
-      font-weight: 700;
+    /* ── ドロップエリア: 本体の点線リング（丸ドットの点線、radius 0.75rem、flat） ── */
+    .orb-drop {
+      margin-top: 32px;
+      border: 3px dotted var(--orb-subtle);
+      border-radius: 0.75rem;
+      padding: 2.5rem 2rem;
+      text-align: center;
     }
-    .orb-step { display: inline-flex; align-items: center; gap: 12px; }
-    .orb-dot {
-      width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+    .orb-drop img {
+      display: block; margin: 0 auto; max-height: 160px; max-width: 100%;
+      width: auto; height: auto; object-fit: contain;
     }
-    .orb-dot.amber { background: var(--orb-amber); box-shadow: 0 0 22px 6px rgba(245,169,75,0.45); }
-    .orb-dot.pink  { background: var(--orb-pink);  box-shadow: 0 0 22px 6px rgba(255,122,184,0.45); }
-    .orb-dot.teal  { background: var(--orb-teal);  box-shadow: 0 0 22px 6px rgba(55,200,217,0.45); }
-    .orb-arrow { color: var(--orb-faint); font-weight: 400; }
-    .orb-safe { color: var(--orb-muted); margin: 6px 0 0; font-size: 0.95rem; }
+    .orb-drop .orb-drop-note { margin: 18px 0 0; color: var(--orb-muted); font-size: 0.875rem; }
+    .orb-safe { text-align: center; color: var(--orb-muted); font-size: 0.875rem; margin: 14px 0 0; }
 
-    /* ── 出どころのささやき: 小さく霞む写真と、その色の玉 ── */
-    .orb-origin {
-      display: flex; flex-wrap: wrap; align-items: center;
-      gap: clamp(24px, 5vw, 56px);
-      padding: 9vh 0 4vh;
+    /* ── 操作行: 本体の glass セグメント（2列グリッド、ラベル右寄せ） ── */
+    .orb-controls { max-width: 672px; margin: 32px auto 0; display: grid; gap: 16px; }
+    .orb-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+    .orb-row .orb-label { justify-self: end; color: var(--orb-muted); font-size: 0.875rem; white-space: nowrap; }
+    .orb-seg {
+      display: inline-flex; width: 100%; max-width: 448px;
+      border: 1px solid var(--orb-hairline); border-radius: 6px; overflow: hidden;
     }
+    .orb-seg span {
+      flex: 1; height: 36px; line-height: 36px; text-align: center;
+      font-size: 0.875rem; color: var(--orb-muted);
+      background: var(--orb-glass-bg);
+    }
+    .orb-seg span + span { border-left: 1px solid var(--orb-hairline); }
+    .orb-seg span.on { background: rgba(255, 255, 255, 0.15); color: var(--orb-fg); }
+
+    /* ── 生成タイル: 本物の生成物だけを並べる ── */
+    .orb-tiles { margin-top: 48px; }
+    .orb-tiles img { display: block; width: 100%; height: auto; border-radius: 2px; }
+    .orb-tiles figcaption { color: var(--orb-subtle); font-size: 0.85rem; margin-top: 10px; text-align: center; }
+    .orb-shot { margin: 48px 0 0; }
+    .orb-shot img { display: block; width: 100%; height: auto; border-radius: 2px; }
+    .orb-shot figcaption { color: var(--orb-subtle); font-size: 0.85rem; margin-top: 10px; text-align: center; }
+
+    /* ── 出どころと使いみち: モノクロの散文で ── */
+    .orb-prose { margin-top: 56px; }
+    .orb-prose .big { margin: 0 0 14px; font-size: clamp(1.35rem, 3.8vw, 2rem); font-weight: 300; line-height: 1.6; }
+    .orb-prose p { margin: 0; color: var(--orb-muted); max-width: 40em; }
+    .orb-origin { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 56px; }
     .orb-origin figure { margin: 0; }
-    .orb-origin img {
-      display: block; width: min(320px, 78vw); height: auto;
-      border-radius: 6px;
-      opacity: 0.82;
-      filter: saturate(0.92);
-      -webkit-mask-image: radial-gradient(115% 115% at 50% 50%, #000 62%, transparent 98%);
-      mask-image: radial-gradient(115% 115% at 50% 50%, #000 62%, transparent 98%);
-    }
-    .orb-origin figcaption { color: var(--orb-faint); font-size: 0.85rem; margin-top: 10px; }
-    .orb-origin-orbs { display: flex; align-items: center; gap: 18px; }
-    .orb-chip { border-radius: 50%; }
-    .orb-chip.c-bg    { width: 92px; height: 92px; background: radial-gradient(circle at 38% 34%, #2c2c63, #12122e 72%); box-shadow: 0 0 34px rgba(70,80,220,0.35); }
-    .orb-chip.c-amber { width: 54px; height: 54px; background: radial-gradient(circle at 38% 34%, var(--orb-cream), var(--orb-amber) 68%); box-shadow: 0 0 30px rgba(245,169,75,0.55); }
-    .orb-chip.c-pink  { width: 40px; height: 40px; background: radial-gradient(circle at 38% 34%, #ffc4de, var(--orb-pink) 68%); box-shadow: 0 0 26px rgba(255,122,184,0.55); }
-    .orb-chip.c-teal  { width: 30px; height: 30px; background: radial-gradient(circle at 38% 34%, #b8f2fa, var(--orb-teal) 68%); box-shadow: 0 0 22px rgba(55,200,217,0.55); }
-    .orb-origin p { color: var(--orb-muted); margin: 18px 0 0; max-width: 30em; }
+    .orb-origin img { display: block; width: min(300px, 78vw); height: auto; border-radius: 2px; }
+    .orb-origin figcaption { color: var(--orb-subtle); font-size: 0.85rem; margin-top: 8px; }
+    .orb-origin p { margin: 0; color: var(--orb-muted); max-width: 26em; }
+    .orb-cli { color: var(--orb-subtle); font-size: 0.875rem; margin: 22px 0 0; }
 
-    /* ── 使いみち: 散文で ── */
-    .orb-uses { padding: 6vh 0 2vh; }
-    .orb-uses .big {
-      font-size: clamp(1.5rem, 4.2vw, 2.4rem);
-      font-weight: 700; line-height: 1.6; margin: 0 0 16px;
-    }
-    .orb-uses .big .amber { color: var(--orb-amber); }
-    .orb-uses .big .pink { color: var(--orb-pink); }
-    .orb-uses .big .teal { color: var(--orb-teal); }
-    .orb-uses p { color: var(--orb-muted); margin: 0; max-width: 42em; }
-    .orb-cli { color: var(--orb-faint); font-size: 0.88rem; margin: 26px 0 0; }
-
-    /* ── CTA ── */
-    .orb-ctas { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; padding: 5vh 0 9vh; }
+    /* ── CTA: glass ボタン（本体の唯一の glass 要素） ── */
+    .orb-ctas { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 48px; }
     .orb-cta {
       display: inline-block; text-decoration: none;
-      background: radial-gradient(circle at 32% 30%, var(--orb-cream), var(--orb-amber) 75%);
-      color: #241103;
-      border-radius: 999px;
-      padding: 16px 36px; font-weight: 700; font-size: 1.08rem;
-      box-shadow: 0 0 38px rgba(245,169,75,0.4);
+      background: var(--orb-glass-bg);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border: 1px solid var(--orb-hairline); border-radius: 8px;
+      color: var(--orb-fg); padding: 8px 14px; font-size: 0.875rem;
+      transition: opacity 200ms ease-out, background-color 200ms ease-out;
     }
-    .orb-cta:hover { box-shadow: 0 0 54px rgba(245,169,75,0.65); }
-    .orb-cta-link { color: var(--orb-teal); text-decoration: none; font-size: 1rem; }
-    .orb-cta-link:hover { text-decoration: underline; }
+    .orb-cta:hover { background: var(--orb-glass-bg-hover); }
+    .orb-cta-link { color: var(--orb-muted); text-decoration: none; font-size: 0.9rem; }
+    .orb-cta-link:hover { color: var(--orb-fg); text-decoration: underline; }
 
-    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
-    .app-detail { border-top: 1px solid var(--orb-line); padding: 40px 0 8px; }
-    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    /* ── フッターの ● モチーフ（DESIGN.md §14: 6/12/22/12/6px、opacity の段） ── */
+    .orb-motif {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--orb-hairline);
+    }
+    .orb-motif span { display: block; border-radius: 50%; background: var(--orb-fg); }
+    .orb-motif .m1 { width: 6px; height: 6px; opacity: 0.35; }
+    .orb-motif .m2 { width: 12px; height: 12px; opacity: 0.55; }
+    .orb-motif .m3 { width: 22px; height: 22px; opacity: 0.85; }
+    .orb-motif .m4 { width: 12px; height: 12px; opacity: 0.55; }
+    .orb-motif .m5 { width: 6px; height: 6px; opacity: 0.35; }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に置く）。 */
+    .app-detail { border-top: 1px solid var(--orb-hairline); padding: 40px 0 8px; margin-top: 48px; }
+    .app-detail h1 { font-size: 1.1rem; font-weight: 400; margin: 8px 0; line-height: 1.5; }
     .app-detail .app-desc { color: var(--orb-muted); margin: 0 0 10px; white-space: pre-wrap; }
     .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
     .app-detail .app-tag { font-size: 0.8rem; color: var(--orb-muted); }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
-    .app-detail .app-links a { color: var(--orb-teal); }
-    .app-detail .app-qr { --app-qr-color: var(--orb-teal); }
+    .app-detail .app-links a { color: var(--orb-fg); }
+    .app-detail .app-qr { --app-qr-color: var(--orb-fg); }
     .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--orb-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
-    .orb-foot { color: var(--orb-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .orb-orb { animation: none; }
-    }
+    .orb-foot { color: var(--orb-subtle); font-size: 0.8rem; font-weight: 300; padding: 18px 0 44px; margin: 0; text-align: center; }
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 {% include "_landing_summary_css.html" %}
 </head>
 <body>
-  <div class="orb-sky" aria-hidden="true">
-    <span class="orb-orb amber"></span>
-    <span class="orb-orb pink"></span>
-    <span class="orb-orb teal"></span>
-    <span class="orb-orb cream"></span>
-    <span class="orb-orb indigo"></span>
-  </div>
   <div class="orb-inner">
     <header class="orb-hero">
-      <p class="orb-wordmark">o r b e r <b>●</b></p>
-      <h2 class="orb-headline">写真が、<br />光の玉になる。</h2>
+      <h2 class="orb-logo">orber</h2>
+      <p class="orb-subtitle">写真から、光の玉を抜き出す。</p>
+      <p class="orb-headline">写真が、光の玉になる。</p>
       <p class="orb-lead">写真のいちばん大きな色が闇になり、残りの色が玉になって、ゆっくり漂う。元が何かは、もう分からない。色の気配だけが残ります。</p>
     </header>
 
     <section aria-label="はじめかた">
-      <div class="orb-steps">
-        <span class="orb-step"><span class="orb-dot amber"></span>写真を入れる</span>
-        <span class="orb-arrow" aria-hidden="true">→</span>
-        <span class="orb-step"><span class="orb-dot pink"></span>玉が生まれる</span>
-        <span class="orb-arrow" aria-hidden="true">→</span>
-        <span class="orb-step"><span class="orb-dot teal"></span>保存する</span>
+      <div class="orb-drop">
+        <img src="/images/orber/feature-b.webp" alt="orber が写真から生成した、光の玉のタイル" loading="lazy" />
+        <p class="orb-drop-note">写真を入れる → 玉が生まれる → 保存する</p>
       </div>
       <p class="orb-safe">インストールは不要。処理はすべてブラウザの中で行われ、写真が端末の外に出ることはありません。</p>
+
+      <div class="orb-controls" aria-hidden="true">
+        <div class="orb-row">
+          <span class="orb-label">形状:</span>
+          <span class="orb-seg"><span class="on">Orb</span><span>文字</span><span>画像</span></span>
+        </div>
+        <div class="orb-row">
+          <span class="orb-label">数:</span>
+          <span class="orb-seg"><span>少なめ</span><span class="on">標準</span><span>多め</span></span>
+        </div>
+        <div class="orb-row">
+          <span class="orb-label">速さ:</span>
+          <span class="orb-seg"><span>ゆっくり</span><span class="on">標準</span><span>速め</span></span>
+        </div>
+        <div class="orb-row">
+          <span class="orb-label">ぼかし:</span>
+          <span class="orb-seg"><span>弱め</span><span class="on">標準</span><span>強め</span></span>
+        </div>
+      </div>
     </section>
+
+    <figure class="orb-tiles">
+      <img src="/images/orber/feature-a.webp" alt="orber の実際の生成タイル。写真ごとに違う色の玉が並ぶ" loading="lazy" />
+      <figcaption>実際の生成物。1枚の写真から、静止画と動画のタイルが12枚生まれます。</figcaption>
+    </figure>
 
     <section class="orb-origin" aria-label="色の生まれ方">
       <figure>
         <img src="/images/orber/source-photo.webp" alt="夕暮れの雨上がりの街角、カフェの灯りが濡れた石畳に映る写真" loading="lazy" />
         <figcaption>たとえば、この写真。</figcaption>
       </figure>
-      <div>
-        <div class="orb-origin-orbs" aria-hidden="true">
-          <span class="orb-chip c-bg"></span>
-          <span class="orb-chip c-amber"></span>
-          <span class="orb-chip c-pink"></span>
-          <span class="orb-chip c-teal"></span>
-        </div>
-        <p>夕闇の藍が背景に。街灯の琥珀、カフェの灯りの桃、濡れた石畳の青緑が玉に。写真ごとに、違う夜が生まれます。</p>
-      </div>
+      <p>夕闇の藍が背景に。街灯の琥珀、カフェの灯りの桃、濡れた石畳の青緑が玉に。写真ごとに、違う夜が生まれます。</p>
     </section>
 
-    <section class="orb-uses">
-      <p class="big">動画の<span class="amber">背景</span>に。配信の<span class="pink">待機画面</span>に。<span class="teal">壁紙</span>に。</p>
+    <section class="orb-prose">
+      <p class="big">動画の背景に。配信の待機画面に。壁紙に。</p>
       <p>静止画でも、ゆっくり流れる動画でも。ぼかし切れば元が何かは分からなくなるので、自分の部屋や旅先の写真を「匂わせ」として置くこともできます。</p>
       <p class="orb-cli">コマンドライン派には、Rust 製の CLI もあります。</p>
     </section>
 
-    <figure class="orb-card" style="margin:0">
-      <img src="/images/orber/og-card.webp" width="1200" height="630" alt="闇の中に光の玉が漂う、orber のロゴカード" loading="lazy" style="display:block;width:100%;height:auto" />
+    <figure class="orb-shot">
+      <img src="/images/orber/og-card.webp" width="1200" height="630" alt="闇の中に光の玉が漂う、orber の公式カード" loading="lazy" />
     </figure>
 
     <div class="orb-ctas">
@@ -281,6 +247,10 @@
       {% if app and app.repositoryUrl %}
       <a class="orb-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る →</a>
       {% endif %}
+    </div>
+
+    <div class="orb-motif" aria-hidden="true">
+      <span class="m1"></span><span class="m2"></span><span class="m3"></span><span class="m4"></span><span class="m5"></span>
     </div>
 
     {% if app %}{% include "_landing_summary.html" %}{% endif %}

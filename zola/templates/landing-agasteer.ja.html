@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 {# landing-agasteer.ja.html — agasteer のスタンドアロン・ランディング（#78 ロールアウト）。
-   - 紙とインクの静かな書き手の道具として売る: 生成り色の紙面に明朝の特大見出し、
-     Markdown の記号（# や -）そのものをタイポグラフィとして置く。枠・カードは使わない。
-   - llll-ll の様式とは無関係に、agasteer 自身の空気で自己完結する。
+   - 再構築（2026-12-18 監査）: 旧版は生成り紙＋明朝＋赤というアプリに無い意匠で、
+     葉ロゴも見出し上の小トークンだった。今回は agasteer 本体の DESIGN.md から構成する:
+     既定テーマ（--bg #fdfdfc / --text #1f2933 / --accent gold #c7a443）、UI は Inter 系 sans、
+     エディタは Courier New の等幅、2ペイン（ノートカード＋エディタ）、カードは
+     surface-1＋1px border＋radius 8px、ヘッダー 40px。
+   - 葉を前面に: 公式葉アート（public/icon-512.png = public/assets/app-icon.png と同一絵柄、
+     葉と A のモノグラム）をヒーローの主視覚に大きく置き、各節の先頭にも葉を配して
+     ページ全体を葉が導く構成にした。葉は描き起こさず公式ファイルのみを使う。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
@@ -40,155 +45,174 @@
   <link rel="icon" href="/favicon.ico" sizes="any" />
   {% include "_seo.html" %}
   <style>
-    /* agasteer 自身の空気: 紙とインク。生成りの紙面、明朝の大きな見出し、
-       編集者の赤鉛筆のような差し色。枠もカードも置かず、余白と文字で構成する。 */
+    /* agasteer 本体の既定テーマそのまま（DESIGN.md / src/App.css）:
+       --bg #fdfdfc、--text #1f2933、--accent #c7a443。派生色は color-mix() で作る、
+       という本体の流儀も踏襲する。UI は Inter 系、エディタ面は Courier New の等幅。 */
     :root {
-      --ag-paper: #faf7f0;
-      --ag-paper-deep: #f1ebdd;
-      --ag-ink: #2b2620;
-      --ag-muted: #7a7264;
-      --ag-faint: #c9c0ab;
-      --ag-red: #b3402e;
-      --ag-line: #ddd5c2;
+      --ag-bg: #fdfdfc;
+      --ag-text: #1f2933;
+      --ag-accent: #c7a443;
+      --ag-error: #b42318;
+      --ag-muted: color-mix(in srgb, var(--ag-text) 70%, var(--ag-bg) 30%);
+      --ag-surface-1: color-mix(in srgb, var(--ag-bg) 92%, var(--ag-text) 8%);
+      --ag-surface-2: color-mix(in srgb, var(--ag-bg) 86%, var(--ag-text) 14%);
+      --ag-border: color-mix(in srgb, var(--ag-text) 15%, var(--ag-bg) 85%);
+      --ag-border-strong: color-mix(in srgb, var(--ag-text) 25%, var(--ag-bg) 75%);
+      --ag-leaf-green: #3aa76d;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
-      background: var(--ag-paper);
-      color: var(--ag-ink);
-      font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho",
-        "Noto Serif JP", "Source Han Serif JP", serif;
-      line-height: 1.9;
+      background: var(--ag-bg);
+      color: var(--ag-text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+      line-height: 1.8;
       font-size: 16px;
     }
-    .ag-inner { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
     .ag-mono {
-      font-family: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", Consolas, Menlo, monospace;
+      font-family: "Courier New", Menlo, Consolas, "Noto Sans Mono CJK JP", "Source Han Mono", monospace;
     }
+    .ag-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-    /* ── ヒーロー: 紙面いっぱいに、静かな特大見出し ── */
-    .ag-hero { position: relative; padding: 13vh 0 9vh; overflow: hidden; }
-    .ag-hero-ghost {
-      position: absolute; top: 4vh; right: -0.15em;
-      font-size: clamp(10rem, 34vw, 24rem);
-      line-height: 1; color: var(--ag-paper-deep);
-      pointer-events: none; user-select: none;
+    /* ── 本体のヘッダー: 40px、葉＋名前、blur の帯 ── */
+    .ag-topbar {
+      display: flex; align-items: center; gap: 10px;
+      min-height: 40px; padding: 8px 16px;
+      border-bottom: 1px solid var(--ag-border);
+      background: color-mix(in srgb, var(--ag-bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 10;
     }
-    .ag-hero-body { position: relative; }
+    .ag-topbar img { display: block; width: 24px; height: 24px; border-radius: 6px; }
+    .ag-topbar .ag-name { font-size: 1.25rem; font-weight: 600; line-height: 1; }
+    .ag-topbar .ag-top-note { margin-left: auto; color: var(--ag-muted); font-size: 0.8125rem; }
+
+    /* ── ヒーロー: 葉が主視覚。左に言葉、右に大きな葉 ── */
+    .ag-hero {
+      display: grid; grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(28px, 5vw, 64px); align-items: center;
+      padding: 9vh 0 7vh;
+    }
+    @media (max-width: 760px) { .ag-hero { grid-template-columns: 1fr; } }
     .ag-appname {
-      margin: 0 0 22px;
-      font-size: 0.95rem; letter-spacing: 0.34em;
-      color: var(--ag-red);
+      margin: 0 0 14px; font-size: 0.9rem; font-weight: 600;
+      letter-spacing: 0.3em; color: var(--ag-accent);
     }
     .ag-headline {
-      margin: 0;
-      font-size: clamp(2.6rem, 8.4vw, 5.6rem);
-      font-weight: 600;
-      line-height: 1.32;
-      letter-spacing: 0.02em;
+      margin: 0; font-size: clamp(2.2rem, 6.4vw, 4.2rem);
+      font-weight: 600; line-height: 1.3; letter-spacing: 0.01em;
     }
-    .ag-headline .mark { color: var(--ag-red); }
-    .ag-lead {
-      margin: 30px 0 0;
-      max-width: 34em;
-      font-size: clamp(1rem, 2.2vw, 1.15rem);
-      color: var(--ag-ink);
-    }
-    .ag-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 38px; }
+    .ag-headline .mark { color: var(--ag-accent); }
+    .ag-lead { margin: 24px 0 0; max-width: 32em; font-size: clamp(1rem, 2vw, 1.1rem); }
+    .ag-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 34px; }
     .ag-cta {
       display: inline-block; text-decoration: none;
-      background: var(--ag-ink); color: var(--ag-paper);
-      padding: 15px 40px; font-size: 1.1rem; letter-spacing: 0.12em;
+      background: var(--ag-accent); color: #fff;
+      padding: 8px 22px; font-size: 1rem; font-weight: 600;
+      border-radius: 6px; min-height: 44px; line-height: 28px;
     }
-    .ag-cta:hover { background: var(--ag-red); }
-    .ag-hero-note { margin: 0; color: var(--ag-muted); font-size: 0.92rem; }
+    .ag-hero-note { margin: 0; color: var(--ag-muted); font-size: 0.9rem; }
+    .ag-hero-leaf { margin: 0; }
+    .ag-hero-leaf img {
+      display: block; width: 100%; height: auto;
+      max-width: 460px; margin: 0 auto;
+      border-radius: 8px;
+    }
+    .ag-hero-leaf figcaption {
+      text-align: center; color: var(--ag-muted);
+      font-size: 0.85rem; margin-top: 12px;
+    }
 
-    /* ── 原稿の断片: Markdown そのものをタイポグラフィとして ── */
-    .ag-manuscript { padding: 4vh 0 8vh; }
+    /* ── 節の先頭は葉で導く ── */
+    .ag-sec-head { display: flex; align-items: center; gap: 14px; margin: 0 0 8px; }
+    .ag-sec-head img { display: block; width: 40px; height: 40px; border-radius: 8px; flex-shrink: 0; }
+    .ag-h-big { margin: 0; font-size: clamp(1.7rem, 4.6vw, 2.7rem); font-weight: 600; line-height: 1.4; }
+    .ag-h-big .mark { color: var(--ag-accent); }
+    .ag-sec { padding: 6vh 0; border-top: 1px solid var(--ag-border); }
+
+    /* ── 2ペインの実物: 本体のスクリーンショット＋エディタ面の断片 ── */
+    .ag-shot { margin: 26px 0 0; }
+    .ag-shot img {
+      display: block; width: 100%; height: auto;
+      border: 1px solid var(--ag-border-strong); border-radius: 8px;
+    }
+    .ag-shot figcaption { color: var(--ag-muted); font-size: 0.88rem; margin-top: 10px; }
+    .ag-editor {
+      margin: 26px 0 0; padding: 20px 22px;
+      border: 1px solid var(--ag-border-strong); background: var(--ag-bg);
+    }
     .ag-ms {
-      margin: 0;
-      font-size: clamp(1.05rem, 2.8vw, 1.5rem);
-      line-height: 2.1;
-      white-space: pre-wrap;
-      word-break: break-all;
+      margin: 0; font-size: clamp(0.98rem, 2.4vw, 1.2rem); line-height: 2;
+      white-space: pre-wrap; word-break: break-all;
     }
-    .ag-ms .h { font-weight: 700; }
+    .ag-ms .h { font-weight: 700; color: var(--ag-accent); }
     .ag-ms .dim { color: var(--ag-muted); }
-    .ag-ms .red { color: var(--ag-red); }
-    .ag-ms-note { margin: 18px 0 0; color: var(--ag-muted); font-size: 0.95rem; max-width: 36em; }
+    .ag-ms-note { margin: 16px 0 0; color: var(--ag-muted); font-size: 0.95rem; max-width: 38em; }
 
-    /* ── はじめかた: 3つだけ。罫線と数字で流す ── */
-    .ag-start { padding: 7vh 0 9vh; border-top: 1px solid var(--ag-line); }
-    .ag-h-big {
-      margin: 0 0 10px;
-      font-size: clamp(1.9rem, 5.4vw, 3.1rem);
-      font-weight: 600; line-height: 1.4;
+    /* ── はじめかた: 本体のノートカード（surface-1＋border＋radius 8px）で ── */
+    .ag-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; list-style: none; margin: 26px 0 0; padding: 0;
     }
-    .ag-h-big .mark { color: var(--ag-red); }
-    .ag-steps { list-style: none; margin: 26px 0 0; padding: 0; }
-    .ag-steps li {
-      display: flex; gap: clamp(18px, 4.5vw, 44px); align-items: flex-start;
-      padding: 26px 0;
-      border-top: 1px solid var(--ag-line);
+    .ag-card {
+      background: var(--ag-surface-1); border: 1px solid var(--ag-border);
+      border-radius: 8px; padding: 1rem; min-height: 150px;
     }
-    .ag-steps li:first-child { border-top: none; }
-    .ag-step-num {
-      flex-shrink: 0;
-      font-size: clamp(2.4rem, 7vw, 3.8rem);
-      font-weight: 600; line-height: 1.1;
-      color: var(--ag-faint);
+    .ag-card:hover { border-color: var(--ag-accent); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .ag-card .ag-badge {
+      display: inline-block; background: var(--ag-surface-2); color: var(--ag-accent);
+      padding: 2px 8px; border-radius: 999px; font-size: 12px; margin-bottom: 8px;
     }
-    .ag-steps h3 { margin: 4px 0 4px; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 600; }
-    .ag-steps p { margin: 0; color: var(--ag-ink); max-width: 36em; }
-    .ag-steps .ag-mono { font-size: 0.92em; color: var(--ag-muted); }
+    .ag-card h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; }
+    .ag-card p { margin: 0; font-size: 0.94rem; }
+    .ag-card .ag-mono { font-size: 0.88em; color: var(--ag-muted); }
 
-    /* ── 気分: フル幅の帯を2つだけ。大きな一言＋短い補足 ── */
-    .ag-band { padding: 72px 24px; }
-    .ag-band .band-inner { max-width: 1020px; margin: 0 auto; }
-    .ag-band h3 {
-      margin: 0 0 12px;
-      font-size: clamp(1.8rem, 5.2vw, 3rem);
-      font-weight: 600; line-height: 1.45;
-    }
-    .ag-band p { margin: 0; font-size: clamp(1rem, 2.3vw, 1.14rem); max-width: 38em; }
-    .ag-band.ink { background: var(--ag-ink); color: var(--ag-paper); }
-    .ag-band.ink p { color: #cfc8b8; }
-    .ag-band.ink .mark { color: #e08a76; }
-    .ag-band.deep { background: var(--ag-paper-deep); }
-    .ag-band.deep .mark { color: var(--ag-red); }
+    /* ── ビート: 1つは本体の greenboard テーマで（6テーマあるアプリ自身の色） ── */
+    .ag-band { padding: 64px 24px; }
+    .ag-band .band-inner { max-width: 1080px; margin: 0 auto; }
+    .ag-band h3 { margin: 0 0 10px; font-size: clamp(1.6rem, 4.6vw, 2.5rem); font-weight: 600; line-height: 1.45; }
+    .ag-band p { margin: 0; max-width: 38em; font-size: clamp(0.98rem, 2vw, 1.08rem); }
+    .ag-band.plain { background: var(--ag-surface-1); }
+    .ag-band.plain .mark { color: var(--ag-accent); }
+    .ag-band.greenboard { background: #102117; color: #e6f0e7; }
+    .ag-band.greenboard p { color: color-mix(in srgb, #e6f0e7 78%, #102117 22%); }
+    .ag-band.greenboard .mark { color: #96d46a; }
+    .ag-band .band-leaf { display: block; width: 34px; height: 34px; border-radius: 8px; margin-bottom: 18px; }
 
-    /* ── 締めの CTA ── */
-    .ag-closing { padding: 10vh 24px 11vh; text-align: center; }
-    .ag-closing .big {
-      margin: 0 0 30px;
-      font-size: clamp(2rem, 6.4vw, 3.8rem);
-      font-weight: 600; line-height: 1.45;
-    }
-    .ag-closing .big .mark { color: var(--ag-red); }
+    /* ── 締め: 大きな葉と一言 ── */
+    .ag-closing { padding: 9vh 24px 10vh; text-align: center; }
+    .ag-closing img { display: block; width: clamp(120px, 22vw, 200px); height: auto; margin: 0 auto 26px; border-radius: 8px; }
+    .ag-closing .big { margin: 0 0 28px; font-size: clamp(1.9rem, 5.6vw, 3.4rem); font-weight: 600; line-height: 1.45; }
+    .ag-closing .big .mark { color: var(--ag-accent); }
 
-    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
-    .app-detail { border-top: 1px solid var(--ag-line); padding: 40px 0 8px; }
-    .app-detail h1 { font-size: 1.15rem; font-weight: 600; margin: 8px 0; line-height: 1.55; }
+    /* ポップアップが抜き出す詳細フラグメント（末尾に置く）。 */
+    .app-detail { border-top: 1px solid var(--ag-border); padding: 40px 0 8px; }
+    .app-detail h1 { font-size: 1.25rem; font-weight: 600; margin: 8px 0; line-height: 1.5; }
     .app-detail .app-desc { color: var(--ag-muted); margin: 0 0 10px; white-space: pre-wrap; }
-    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
-    .app-detail .app-tag { font-size: 0.8rem; color: var(--ag-red); }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .app-detail .app-tag { font-size: 12px; background: var(--ag-surface-2); color: var(--ag-accent); padding: 2px 8px; border-radius: 999px; }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
-    .app-detail .app-links a { color: var(--ag-ink); }
-    .app-detail .app-qr { --app-qr-color: var(--ag-ink); }
-    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--ag-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
-    .ag-foot { color: var(--ag-muted); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; letter-spacing: 0.08em; }
+    .app-detail .app-links a { color: var(--ag-accent); }
+    .app-detail .app-qr { --app-qr-color: var(--ag-accent); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8125rem; color: var(--ag-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .ag-foot { color: var(--ag-muted); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
   </style>
 {% include "_landing_summary_css.html" %}
 </head>
 <body>
+  <div class="ag-topbar">
+    <img src="/images/agasteer/logo-icon.png" width="512" height="512" alt="" />
+    <span class="ag-name">Agasteer</span>
+    <span class="ag-top-note">Markdown ノート</span>
+  </div>
+
   <div class="ag-inner">
     <header class="ag-hero">
-      <span class="ag-hero-ghost ag-mono" aria-hidden="true">#</span>
-      <div class="ag-hero-body">
-        <img src="/images/agasteer/logo-icon.png" width="512" height="512" alt="Agasteer のロゴ。紅葉の葉と A のモノグラム" style="display:block;width:76px;height:76px;margin-bottom:20px" />
-        <p class="ag-appname ag-mono">AGASTEER</p>
+      <div>
+        <p class="ag-appname">AGASTEER</p>
         <h2 class="ag-headline">ノートは、<br />自分の <span class="mark">GitHub</span> にある。</h2>
         <p class="ag-lead">書いた言葉は、誰かのサーバーではなく、あなたのリポジトリへ。Agasteer はブラウザから GitHub に直接つながる、静かな Markdown ノートです。</p>
         <div class="ag-cta-row">
@@ -198,59 +222,73 @@
           <p class="ag-hero-note">インストール不要 ・ アカウント登録も不要（GitHub だけ）</p>
         </div>
       </div>
+      <figure class="ag-hero-leaf">
+        <img src="/images/agasteer/logo-icon.png" width="512" height="512" alt="Agasteer の公式ロゴ。緑の地に、白い葉と A のモノグラム" />
+        <figcaption>葉が、このノートの印。ノート1枚1枚が「リーフ」です。</figcaption>
+      </figure>
     </header>
 
-    <section class="ag-manuscript" aria-label="ノートの姿">
-      <pre class="ag-ms ag-mono"><span class="h"># 今日のメモ</span>
-<span class="dim">思いついたことを、そのまま書く。</span>
-<span class="dim">- 独自形式じゃない、ただの</span> <span class="red">.md</span> <span class="dim">ファイル</span>
-<span class="dim">- 保存先は、いつも自分のリポジトリ</span></pre>
+    <section class="ag-sec" aria-label="ノートの姿">
+      <div class="ag-sec-head">
+        <img src="/images/agasteer/logo-icon.png" width="512" height="512" alt="" />
+        <h2 class="ag-h-big">左にノートの並び、<span class="mark">右にエディタ。</span></h2>
+      </div>
+      <figure class="ag-shot">
+        <img src="/images/agasteer/pc-top.webp" alt="Agasteer の実際の画面。左にノートカード、右に Markdown エディタが並ぶ2ペイン" loading="lazy" />
+        <figcaption>実際の画面。フォルダとリーフ（ノート）がカードで並び、右のエディタでそのまま書けます。</figcaption>
+      </figure>
+      <div class="ag-editor">
+        <pre class="ag-ms ag-mono"><span class="h"># 今日のメモ</span>
+思いついたことを、そのまま書く。
+- 独自形式じゃない、ただの .md ファイル
+- 保存先は、いつも自分のリポジトリ</pre>
+      </div>
       <p class="ag-ms-note">特別な形式はありません。書いたものは標準の Markdown ファイルそのもの。VS Code で開くことも、ほかの道具に渡すことも、そのままできます。</p>
     </section>
 
-    <section class="ag-start">
-      <h2 class="ag-h-big">はじめかたは、<span class="mark">3つだけ。</span></h2>
-      <ol class="ag-steps">
-        <li>
-          <span class="ag-step-num">1</span>
-          <div>
-            <h3>開く</h3>
-            <p>サイトを開くだけ。インストールもアカウント登録もいりません。ブラウザですぐ書き始められます。</p>
-          </div>
+    <section class="ag-sec">
+      <div class="ag-sec-head">
+        <img src="/images/agasteer/logo-icon.png" width="512" height="512" alt="" />
+        <h2 class="ag-h-big">はじめかたは、<span class="mark">3つだけ。</span></h2>
+      </div>
+      <ol class="ag-cards">
+        <li class="ag-card">
+          <span class="ag-badge">1</span>
+          <h3>開く</h3>
+          <p>サイトを開くだけ。インストールもアカウント登録もいりません。ブラウザですぐ書き始められます。</p>
         </li>
-        <li>
-          <span class="ag-step-num">2</span>
-          <div>
-            <h3>自分のリポジトリとつなぐ</h3>
-            <p>GitHub にノート用のリポジトリを Private で作り、トークンを発行。設定に <span class="ag-mono">https://github.com/ユーザー名/リポジトリ名</span> とトークンを入れて「テスト接続」で確認します。</p>
-          </div>
+        <li class="ag-card">
+          <span class="ag-badge">2</span>
+          <h3>自分のリポジトリとつなぐ</h3>
+          <p>GitHub にノート用のリポジトリを Private で作り、トークンを発行。設定に <span class="ag-mono">https://github.com/ユーザー名/リポジトリ名</span> とトークンを入れて「テスト接続」で確認します。</p>
         </li>
-        <li>
-          <span class="ag-step-num">3</span>
-          <div>
-            <h3>書く</h3>
-            <p>フォルダとリーフを作って、あとは書くだけ。保存は GitHub へ直接届きます。</p>
-          </div>
+        <li class="ag-card">
+          <span class="ag-badge">3</span>
+          <h3>書く</h3>
+          <p>フォルダとリーフを作って、あとは書くだけ。保存は GitHub へ直接届きます。</p>
         </li>
       </ol>
     </section>
   </div>
 
-  <section class="ag-band ink">
+  <section class="ag-band plain">
     <div class="band-inner">
+      <img class="band-leaf" src="/images/agasteer/logo-icon.png" width="512" height="512" alt="" />
       <h3>間に、<span class="mark">誰もいない。</span></h3>
       <p>Agasteer には中間サーバーがありません。ブラウザが GitHub API と直接やりとりして、あなたのリポジトリに保存する。言葉の置き場所は、最初から最後まであなたの管理下です。</p>
     </div>
   </section>
 
-  <section class="ag-band deep">
+  <section class="ag-band greenboard">
     <div class="band-inner">
+      <img class="band-leaf" src="/images/agasteer/logo-icon.png" width="512" height="512" alt="" />
       <h3>どの端末から書いても、<span class="mark">そろう。</span></h3>
-      <p>開くたびに必ず Pull して、リポジトリを正本に。複数デバイスの編集は独自のマージで安全にそろいます。PC では Vim モードでキーボードだけ、スマホではタッチで——書く場所を選ばないノートです。</p>
+      <p>開くたびに必ず Pull して、リポジトリを正本に。複数デバイスの編集は独自のマージで安全にそろいます。PC では Vim モードでキーボードだけ、スマホではタッチで——書く場所を選ばないノートです。見た目は6つのテーマから選べます（この帯は、そのひとつ「greenboard」の色です）。</p>
     </div>
   </section>
 
   <section class="ag-closing">
+    <img src="/images/agasteer/logo-icon.png" width="512" height="512" alt="Agasteer の公式ロゴ。緑の地に、白い葉と A のモノグラム" />
     <p class="big">あなたの言葉は、<br /><span class="mark">あなたの場所</span>へ。</p>
     {% if app and app.demoUrl %}
     <a class="ag-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">開く</a>

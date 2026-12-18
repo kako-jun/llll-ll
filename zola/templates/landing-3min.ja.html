@@ -162,6 +162,17 @@
     .tm3-band p { margin: 0; font-size: clamp(1rem, 2.4vw, 1.18rem); font-weight: 600; max-width: 38em; }
     .tm3-band.red { background: var(--tm3-red); color: #fff; }
     .tm3-band.blue { background: var(--tm3-blue); color: #fff; }
+    /* ── カレンダー用紙そのもの: 白い紙・罫・曜日見出し・スタンプ ── */
+    .tm3-week { display: grid; grid-template-columns: repeat(7, 1fr); max-width: 800px; margin: 0 auto 10px; text-align: center; font-weight: 900; font-size: clamp(0.95rem, 2.6vw, 1.2rem); }
+    .tm3-week .sun { color: var(--tm3-red); } .tm3-week .sat { color: var(--tm3-blue); }
+    .tm3-sheet { background: var(--tm3-paper); border-top: 3px solid var(--tm3-ink); padding: 56px 24px; }
+    .tm3-sheet .band-inner { max-width: 960px; margin: 0 auto; }
+    .tm3-sheet h3 { margin: 0 0 10px; font-size: clamp(1.9rem, 5.6vw, 3.1rem); font-weight: 900; line-height: 1.3; }
+    .tm3-sheet h3 .sun { color: var(--tm3-red); } .tm3-sheet h3 .sat { color: var(--tm3-blue); }
+    .tm3-sheet p { margin: 0; font-size: clamp(1rem, 2.4vw, 1.18rem); font-weight: 600; max-width: 38em; }
+    .tm3-sheet .stamp-row { margin-top: 18px; font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 900; letter-spacing: 0.35em; }
+    .tm3-sheet .stamp-row .ok { color: var(--tm3-green); } .tm3-sheet .stamp-row .few { color: var(--tm3-amber); }
+    .tm3-sheet .stamp-row .no { color: var(--tm3-red); } .tm3-sheet .stamp-row .full { color: var(--tm3-purple); } .tm3-sheet .stamp-row .off { color: var(--tm3-stamp); }
 
     /* ── 締めの CTA ── */
     .tm3-cta-sec { text-align: center; padding: 76px 24px 84px; }
@@ -212,6 +223,7 @@
 
   <section class="tm3-cal" aria-label="3 min. で作成した営業カレンダー">
     <div class="tm3-inner">
+      <p class="tm3-week" aria-hidden="true"><span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span></p>
       <img class="tm3-real-cal" src="/images/3min/calendar-ja-izakaya.png" width="800" height="800" alt="3 min. で作成した居酒屋ゆかりの2026年4月営業カレンダー" />
       <p class="tm3-cal-note">実際の3 min.で作った営業カレンダー。日付に予定やスタンプを置いて、そのまま共有できます。</p>
     </div>
@@ -246,14 +258,15 @@
     </div>
   </section>
 
-  <section class="tm3-band red">
+  <section class="tm3-sheet">
     <div class="band-inner">
-      <h3>祝日は、勝手に赤い。</h3>
-      <p>元日も、成人の日も、ゴールデンウィークも。日本の祝日は自動で色がつくから、「あの祝日、何日だっけ」を調べる時間はもういりません。</p>
+      <h3>祝日は、勝手に<span class="sun">赤い</span>。</h3>
+      <p>元日も、成人の日も、ゴールデンウィークも。日本の祝日は自動で色がつくから、「あの祝日、何日だっけ」を調べる時間はもういりません。日曜の赤、土曜の青——カレンダーの約束どおりです。</p>
+      <p class="stamp-row" aria-hidden="true"><span class="ok">○</span><span class="few">△</span><span class="no">✕</span><span class="off">休</span><span class="full">満</span></p>
     </div>
   </section>
 
-  <section class="tm3-band blue">
+  <section class="tm3-sheet">
     <div class="band-inner">
       <h3>できたら、そのまま届く。</h3>
       <p>作ったカレンダーは画像として共有できます。お店の Instagram にも、LINE のお知らせにも、印刷して店先に貼るのにも、同じ1枚で。</p>

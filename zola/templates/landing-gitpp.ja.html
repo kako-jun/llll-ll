@@ -233,10 +233,15 @@
 
     <section class="gp-cameo">
       <p class="big">設定は、<span class="one">1ファイル</span>だけ。</p>
-      <pre class="gp-yaml"><span class="k">repos:</span>
-  - <span class="k">remote:</span> <span class="v">git@github.com:user/repo-a.git</span>
-  - <span class="k">remote:</span> <span class="v">git@github.com:user/repo-b.git</span>
-  - <span class="k">remote:</span> <span class="v">…あとは並べるだけ</span></pre>
+      <pre class="gp-yaml"><span class="k">config:</span>
+  <span class="k">user.name:</span> <span class="v">your-name</span>
+  <span class="k">user.email:</span> <span class="v">your-email@example.com</span>
+<span class="k">repos:</span>
+  - <span class="k">enabled:</span> <span class="v">true</span>
+    <span class="k">remote:</span> <span class="v">git@github.com:user/repo-a.git</span>
+    <span class="k">branch:</span> <span class="v">main</span>
+    <span class="k">group:</span> <span class="v">"projects"</span>
+  - <span class="k">remote:</span> <span class="v">…あとは同じ形で並べるだけ</span></pre>
     </section>
 
     <section class="gp-identity">

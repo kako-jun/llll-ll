@@ -169,6 +169,15 @@
       font-weight: 700; line-height: 1.6; margin: 22px 0 12px;
     }
     .ng-genders p { color: var(--ng-muted); margin: 0; max-width: 42em; }
+    /* ── 意味の挿絵索引: 辞書の見出しのように、罫と見出し語で並べる ── */
+    .ng-art-index { margin-top: 44px; border-top: 2px solid var(--ng-ink); }
+    .ng-art-index .cap { margin: 10px 0 18px; color: var(--ng-muted); font-size: 0.92rem; }
+    .ng-art-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 0; padding: 0; list-style: none; }
+    .ng-art-grid li { border-top: 1px solid var(--ng-line); padding: 16px 10px 12px; text-align: center; }
+    .ng-art-grid img { width: clamp(76px, 10vw, 118px); height: auto; }
+    .ng-art-grid .mean { display: block; margin-top: 8px; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.08em; }
+    .ng-art-grid .no { display: block; color: var(--ng-faint); font-size: 0.75rem; letter-spacing: 0.18em; }
+    @media (max-width: 640px) { .ng-art-grid { grid-template-columns: repeat(2, 1fr); } }
     .ng-langs {
       margin: 26px 0 0;
       font-size: clamp(1.15rem, 3.2vw, 1.8rem);
@@ -285,17 +294,19 @@
       </p>
       <p class="ng-big">101の意味、11言語、1,349語。<br />どの名詞も、このどれかを持っている。</p>
       <p>ドイツ語とロシア語には中性まであり、フランス語やスペイン語などは男性と女性。同じ物でも言語が変われば性が変わるから、意味ごとに並べて見比べるのがいちばん早い。</p>
-      <div style="display:flex;flex-wrap:wrap;gap:clamp(14px,3vw,30px);margin-top:44px" role="img" aria-label="意味ごとの挿絵。人物、水源、感覚器官、酒、水辺の地形、植物の部位、建物、家畜・ペット">
-        <img src="/images/noun-gender/art-m019.webp" width="160" height="160" alt="" loading="lazy" style="width:clamp(76px,10vw,118px);height:auto" />
-        <img src="/images/noun-gender/art-m007.webp" width="160" height="160" alt="" loading="lazy" style="width:clamp(76px,10vw,118px);height:auto" />
-        <img src="/images/noun-gender/art-m031.webp" width="160" height="160" alt="" loading="lazy" style="width:clamp(76px,10vw,118px);height:auto" />
-        <img src="/images/noun-gender/art-m052.webp" width="160" height="160" alt="" loading="lazy" style="width:clamp(76px,10vw,118px);height:auto" />
-        <img src="/images/noun-gender/art-m002.webp" width="160" height="160" alt="" loading="lazy" style="width:clamp(76px,10vw,118px);height:auto" />
-        <img src="/images/noun-gender/art-m011.webp" width="160" height="160" alt="" loading="lazy" style="width:clamp(76px,10vw,118px);height:auto" />
-        <img src="/images/noun-gender/art-m072.webp" width="160" height="160" alt="" loading="lazy" style="width:clamp(76px,10vw,118px);height:auto" />
-        <img src="/images/noun-gender/art-m090.webp" width="160" height="160" alt="" loading="lazy" style="width:clamp(76px,10vw,118px);height:auto" />
+      <div class="ng-art-index">
+        <p class="cap">意味には、ひとつずつ挿絵がついている——辞書の見出し索引から、そのまま8つ。</p>
+        <ul class="ng-art-grid">
+          <li><img src="/images/noun-gender/art-m019.webp" width="160" height="160" alt="人物の挿絵" loading="lazy" /><span class="no">M019</span><span class="mean">人物</span></li>
+          <li><img src="/images/noun-gender/art-m007.webp" width="160" height="160" alt="水源の挿絵" loading="lazy" /><span class="no">M007</span><span class="mean">水源</span></li>
+          <li><img src="/images/noun-gender/art-m031.webp" width="160" height="160" alt="感覚器官の挿絵" loading="lazy" /><span class="no">M031</span><span class="mean">感覚器官</span></li>
+          <li><img src="/images/noun-gender/art-m052.webp" width="160" height="160" alt="酒の挿絵" loading="lazy" /><span class="no">M052</span><span class="mean">酒</span></li>
+          <li><img src="/images/noun-gender/art-m002.webp" width="160" height="160" alt="水辺の地形の挿絵" loading="lazy" /><span class="no">M002</span><span class="mean">水辺の地形</span></li>
+          <li><img src="/images/noun-gender/art-m011.webp" width="160" height="160" alt="植物の部位の挿絵" loading="lazy" /><span class="no">M011</span><span class="mean">植物の部位</span></li>
+          <li><img src="/images/noun-gender/art-m072.webp" width="160" height="160" alt="建物の挿絵" loading="lazy" /><span class="no">M072</span><span class="mean">建物</span></li>
+          <li><img src="/images/noun-gender/art-m090.webp" width="160" height="160" alt="家畜・ペットの挿絵" loading="lazy" /><span class="no">M090</span><span class="mean">家畜・ペット</span></li>
+        </ul>
       </div>
-      <p style="color:var(--ng-muted);font-size:0.92rem;margin-top:14px">意味には、ひとつずつ挿絵がついている。</p>
       <p class="ng-langs">English<span class="sep">/</span>日本語<span class="sep">/</span>中文<span class="sep">/</span>Français<span class="sep">/</span>Deutsch<span class="sep">/</span>Español<span class="sep">/</span>Italiano<span class="sep">/</span>Português<span class="sep">/</span><span lang="ru">Русский</span><span class="sep">/</span><span lang="ar">العربية</span><span class="sep">/</span><span lang="hi">हिन्दी</span></p>
     </section>
 

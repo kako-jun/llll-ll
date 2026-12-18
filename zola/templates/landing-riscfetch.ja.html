@@ -203,26 +203,11 @@
       <p class="rf-run-note">RISC-V マシンの上でだけ、どうぞ。-a で対応する全拡張を ✓/✗ で、-e で拡張ごとの説明も並べます。</p>
     </section>
 
-    <section class="rf-fetch" aria-label="riscfetch の出力イメージ">
-      <div class="rf-fetch-grid">
-        <pre class="rf-logo" aria-hidden="true"> ____  ___ ____   ____      __     __
-|  _ \|_ _/ ___| / ___|     \ \   / /
-| |_) || |\___ \| |   _____  \ \ / /
-|  _ &lt; | | ___) | |__|_____|  \ V /
-|_| \_\___|____/ \____|        \_/</pre>
-        <div class="rf-specs">
-          <div class="rf-spec"><span class="k">ISA</span><span class="v">rv64imafdc<span class="dim">_zicsr_zifencei_zba_zbb…</span></span></div>
-          <div class="rf-spec"><span class="k">Harts</span><span class="v">4</span></div>
-          <div class="rf-spec"><span class="k">IDs</span><span class="v">vendor / arch / impl</span></div>
-          <div class="rf-spec"><span class="k">Cache</span><span class="v">L1 / L2</span></div>
-          <div class="rf-spec"><span class="k">Vector</span><span class="v">enabled, VLEN まで</span></div>
-        </div>
-      </div>
-    </section>
-
-    <figure class="rf-shot" style="margin:0;padding:0 0 7vh">
+    {# 出力画面は作り直さない。本物の実行画面（公式カバー）そのものを主役にする。 #}
+    <figure class="rf-shot" style="margin:0;padding:5vh 0 7vh;border-top:1px solid var(--rf-line)">
+      <p style="color:var(--rf-faint);font-size:0.95rem;margin:0 0 14px"><span style="color:var(--rf-accent)">riscv</span> $ riscfetch -a</p>
       <img src="/images/riscfetch/output-cover.webp" width="1200" height="630" alt="riscfetch の実際の出力。虹色の RISC-V ロゴと、ISA 拡張の一覧がターミナルに並ぶ" loading="lazy" style="display:block;width:100%;height:auto" />
-      <figcaption style="color:var(--rf-faint);font-size:0.85rem;margin-top:10px">$ riscfetch -a — 実際の出力（Orange Pi RV2）</figcaption>
+      <figcaption style="color:var(--rf-faint);font-size:0.85rem;margin-top:10px">実際の出力（Orange Pi RV2）。ISA 文字列、ハート数、ベンダー／アーキテクチャ／実装の ID、キャッシュ、Vector（VLEN まで）——RISC-V の中身だけが並ぶ。</figcaption>
     </figure>
 
     <section class="rf-exts" aria-label="対応する ISA 拡張">

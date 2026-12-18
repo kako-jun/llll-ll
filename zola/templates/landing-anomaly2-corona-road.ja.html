@@ -235,12 +235,12 @@
     .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--cr-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
     .cr-foot { color: var(--cr-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
 
-    /* スマホ（縦）では PC 用の横長モニター筐体スクショ (pc-top) を引き伸ばさず、
-       監視映像そのもの (hero-cctv) の縦切り抜きに差し替える。筐体のツマミや
-       ボタンではなく「誰もいない通路」が画面いっぱいに来るのがこのページの形。 */
+    /* スマホ（縦）では、モバイルのヒーローにゲームの実際の縦長キャプチャ
+       （feature-a）を使う。横長のモニター画面（pc-top）はスマホでは
+       見切れてしまうため、縦長キャプチャに差し替える。 */
     @media (max-width: 700px) {
       .cr-hero {
-        background-image: url("/images/anomaly2-corona-road/hero-cctv-sp.webp");
+        background-image: url("/images/anomaly2-corona-road/feature-a.webp");
       }
     }
 

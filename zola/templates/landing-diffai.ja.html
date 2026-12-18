@@ -186,15 +186,16 @@
 
     <section class="da-stats" aria-label="テンソル統計の出力例">
       <p class="da-stats-lead">バイナリの壁の向こうで、<br />テンソルはちゃんと喋っている。</p>
-      <pre class="da-stat"><span class="mod">~ encoder.weight</span> <span class="dim">mean 0.012 → 0.031 / std 0.98 → 1.04</span>
-<span class="add">+ head.bias</span> <span class="dim">mean -0.004</span>
-<span class="del">- legacy.weight</span></pre>
+      <pre class="da-stat"><span class="dim">learning_rate_analysis: old=0.001, new=0.0015, change=+50.0%</span>
+<span class="dim">gradient_analysis: flow_health=healthy, norm=0.021</span>
+<span class="mod">~ fc1.weight:</span> <span class="dim">mean=-0.0002-&gt;-0.0001, std=0.0514-&gt;0.0716</span>
+<span class="mod">~ fc2.weight:</span> <span class="dim">mean=-0.0008-&gt;-0.0018, std=0.0719-&gt;0.0883</span></pre>
     </section>
 
     <section class="da-beat">
-      <p class="big">学習率が <span class="lr">0.001 → 0.0005</span> に。<br />損失も精度も、自動で拾う。</p>
-      <p>「何か変わった」ではなく「何が、どれだけ変わったか」。CI には JSON で渡せます。</p>
-      <p class="da-whisper">.pt / .safetensors / .npy / .mat —— モデルの置き場は、だいたいここ。</p>
+      <p class="big">学習率が <span class="lr">0.001 → 0.0015（+50.0%）</span> に。<br />勾配の健全さも、自動で拾う。</p>
+      <p>「何か変わった」ではなく「何が、どれだけ変わったか」。自動分析は11種——学習率、オプティマイザ、損失、精度、勾配、量子化、収束ほか。CI には JSON で渡せます。</p>
+      <p class="da-whisper">.pt / .pth / .safetensors / .npy / .npz / .mat —— モデルの置き場は、だいたいここ。</p>
     </section>
 
     <div class="da-ctas">

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 {# landing-sync-stone.ja.html — sync-stone のスタンドアロン・ランディング（#78 ロールアウト）。
-   - ティザー寄り: 深い夜色に星屑を散らし、セリフ体で「消える前に、紡いでおく」を叩きつける。
+   - ティザー寄り: 背景そのものをアプリのアイコンの星空にし、セリフ体で「消える前に、紡いでおく」を叩きつける。
+     背景の星空は純正素材: サイトのアプリアイコン (images/apps/sync-stone.webp) の空をそのまま
+     拡大・タイル化した images/sync-stone/sky-bg.webp。星を描き足したものではない。
      ゲーム素材は一切使わず、文字と星と本／記録のモチーフだけで FF14 ロドストの日記を想わせる。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
@@ -54,19 +56,15 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
-      background:
-        radial-gradient(1.5px 1.5px at 12% 8%, rgba(244, 217, 140, .9), transparent 60%),
-        radial-gradient(1px 1px at 78% 5%, rgba(238, 240, 230, .8), transparent 60%),
-        radial-gradient(1px 1px at 34% 22%, rgba(238, 240, 230, .55), transparent 60%),
-        radial-gradient(1.5px 1.5px at 91% 30%, rgba(244, 217, 140, .7), transparent 60%),
-        radial-gradient(1px 1px at 55% 14%, rgba(238, 240, 230, .6), transparent 60%),
-        radial-gradient(1px 1px at 6% 46%, rgba(238, 240, 230, .45), transparent 60%),
-        radial-gradient(1.5px 1.5px at 66% 52%, rgba(244, 217, 140, .5), transparent 60%),
-        radial-gradient(1px 1px at 24% 68%, rgba(238, 240, 230, .5), transparent 60%),
-        radial-gradient(1px 1px at 86% 74%, rgba(238, 240, 230, .55), transparent 60%),
-        radial-gradient(1.5px 1.5px at 44% 88%, rgba(244, 217, 140, .55), transparent 60%),
-        linear-gradient(180deg, var(--ss-bg) 0%, var(--ss-bg2) 55%, var(--ss-bg) 100%);
+      /* 背景はアプリのアイコンの星空そのもの (sky-bg.webp = アイコンの空を×2.5に拡大し
+         紺を薄く重ねたタイル。アプリ自身がポップアップ全幅≒×2.4で見せている空)。
+         その上に文字の可読性のための夜色グラデーションだけを重ねる。 */
       background-color: var(--ss-bg);
+      background-image:
+        linear-gradient(180deg, rgba(10, 17, 40, .38) 0%, rgba(10, 17, 40, .20) 30%, rgba(10, 17, 40, .30) 62%, rgba(10, 17, 40, .55) 100%),
+        url("/images/sync-stone/sky-bg.webp");
+      background-size: 100% 100%, 480px 480px;
+      background-repeat: no-repeat, repeat;
       color: var(--ss-text);
       font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
       line-height: 1.9;
@@ -76,7 +74,6 @@
 
     /* ── ヒーロー: 星屑の下の、一行 ── */
     .ss-hero { padding: 13vh 0 5vh; text-align: center; }
-    .ss-stars { color: var(--ss-star); letter-spacing: .9em; font-size: .8rem; margin: 0 0 30px; }
     .ss-name { margin: 0; font-size: 1rem; letter-spacing: .42em; color: var(--ss-muted); font-weight: 400; }
     .ss-name b { color: var(--ss-text); font-weight: 600; }
     .ss-sub { margin: 6px 0 0; font-size: .95rem; letter-spacing: .3em; color: var(--ss-thread); }
@@ -181,7 +178,6 @@
 <body>
   <div class="ss-inner">
     <header class="ss-hero">
-      <p class="ss-stars" aria-hidden="true">✦ ✧ ✦</p>
       <h2 class="ss-name"><b>SyncStone</b></h2>
       <p class="ss-sub">星紡のメモワール</p>
       <p class="ss-tagline">消える前に、<br />紡いでおく。</p>

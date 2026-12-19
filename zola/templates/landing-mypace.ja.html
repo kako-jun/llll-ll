@@ -1,9 +1,21 @@
 <!DOCTYPE html>
 {# landing-mypace.ja.html — MY PACE のスタンドアロン・ランディング（#78）。
-   - ティザー寄り: 日曜の朝みたいな、ゆったりした空気そのもので売る。
-     枠もカードも置かず、クリーム色の余白と特大のやさしい文字、
-     ほんのり光る星（ステラ）だけで構成する。タイムラインの再現はしない。
-   - llll-ll の様式とは無関係に、MY PACE 自身の色（金色の星・やわらかな青）で自己完結する。
+   - 構成はアプリ本人のフィードそのもの: --bg の上に単一カラム（約600px）で
+     折り角（folded-corner）付き投稿カードを積む。タイムラインの「再現」ではなく、
+     アプリのデザインシステム（DESIGN.md）でページ自体を組む。
+   - ロゴは本物のロゴロックアップ: logo-text.webp（高さ64px）の右上に
+     star.webp（22px）を top:3px / right:6px で重ね、layout.css の
+     star-spin（42s）で回す。アプリと同じく左上 1rem に固定する。
+     中央に拡大した星やグローは置かない。
+   - 色はアプリの5変数＋color-mix 派生をそのまま使う。 carrying accent は
+     黄色（--highlight #e8b700 とステラ黄 #f1c40f）と --accent の青。
+   - ステラ（カラーステラ）: star.webp のグリフをマスクにして
+     STELLA_COLORS の5色（黄 #f1c40f / 緑 #2ecc71 / 赤 #e74c3c /
+     青 #3498db / 紫 #9b59b6）で着色する。色＝レア度。
+   - 落書きレジスタはアプリにある分だけ: 輪郭文字（author name の
+     -webkit-text-stroke 処理）、ステッカー的に少しだけ傾けたカード。
+     描き起こしのイラストは使わない。素材はすべてアプリ本人のもの
+     （ロゴ・アプリアイコン・実スクリーンショット）。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
@@ -41,132 +53,267 @@
   <link rel="icon" href="/favicon.ico" sizes="any" />
   {% include "_seo.html" %}
   <style>
-    /* MY PACE 自身の空気: あったかいクリーム色、やわらかな青、金色の星。
-       枠は置かない。余白の広さそのものが、このSNSの速さ。 */
+    /* MY PACE のデザインシステム（DESIGN.md）をそのまま使う:
+       5つの基本変数＋color-mix 派生。色を直書きしない。 */
     :root {
-      --mp-bg: #fdf6e9;
-      --mp-bg-soft: #fbeed3;
-      --mp-ink: #3d3830;
-      --mp-muted: #8a7d68;
-      --mp-accent: #5588aa;
-      --mp-accent-deep: #3f6d8c;
-      --mp-star: #e8b700;
-      --mp-star-soft: #f6d860;
-      --mp-line: #eadfc6;
+      --bg: #f8f8f8;
+      --text: #2d2d2d;
+      --accent: #5588aa;
+      --highlight: #e8b700;
+      --error: #cc3333;
+      --surface: color-mix(in srgb, var(--bg) 92%, var(--text) 8%);
+      --surface-alt: color-mix(in srgb, var(--bg) 86%, var(--text) 14%);
+      --surface-fold: color-mix(in srgb, var(--bg) 80%, var(--text) 20%);
+      --border: color-mix(in srgb, var(--text) 15%, var(--bg) 85%);
+      --border-strong: color-mix(in srgb, var(--text) 25%, var(--bg) 75%);
+      --text-muted: color-mix(in srgb, var(--text) 65%, var(--bg) 35%);
+      --accent-deep: color-mix(in srgb, var(--accent), #000 15%);
+      /* ステラ5色（STELLA_COLORS、そのまま） */
+      --stella-yellow: #f1c40f;
+      --stella-green: #2ecc71;
+      --stella-red: #e74c3c;
+      --stella-blue: #3498db;
+      --stella-purple: #9b59b6;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
-      background: linear-gradient(180deg, var(--mp-bg) 0%, var(--mp-bg-soft) 55%, var(--mp-bg) 100%);
-      color: var(--mp-ink);
+      background: var(--bg);
+      color: var(--text);
       font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN",
         "Noto Sans JP", "Yu Gothic", sans-serif;
       line-height: 1.9;
       font-size: 16px;
     }
-    .mp-inner { max-width: 920px; margin: 0 auto; padding: 0 24px; }
 
-    /* ── ヒーロー: 大きな見出しと、ひとつの星 ── */
-    .mp-hero { padding: 14vh 0 6vh; text-align: center; }
-    .mp-star {
-      display: inline-block;
-      width: clamp(56px, 8vw, 80px);
-      height: auto;
-      filter: drop-shadow(0 0 12px rgba(232, 183, 0, 0.7)) drop-shadow(0 0 28px rgba(246, 216, 96, 0.5));
-      animation: mp-glow 3.6s ease-in-out infinite;
+    /* ── ロゴロックアップ: アプリ本人（Layout.tsx / layout.css） ──
+       logo-text.webp を高さ64px、star.webp 22px を top:3px / right:6px に重ね、
+       42s の star-spin。左上 1rem に固定、z-index 101。 */
+    .mp-logo {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 101;
+      line-height: 0;
     }
-    @keyframes mp-glow {
-      0%, 100% { transform: scale(1); opacity: 0.92; }
-      50% { transform: scale(1.08); opacity: 1; }
+    .mp-logo-img { height: 64px; width: auto; display: block; }
+    .mp-logo-star {
+      position: absolute;
+      top: 3px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      animation: star-spin 42s ease-in-out infinite;
     }
-    .mp-appname {
-      margin: 22px 0 0;
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.34em;
-      color: var(--mp-accent);
+    @keyframes star-spin {
+      0%, 90% { transform: rotate(0deg); }
+      95% { transform: rotate(360deg); }
+      100% { transform: rotate(360deg); }
     }
+
+    /* ── フィード: 単一カラム、投稿カードを積む ── */
+    .mp-feed {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 3rem 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    /* 投稿カード: --surface / 1px solid var(--border) / radius 8px、
+       右下の折り角（::after の三角）、ホバーで硬いコミック影。 */
+    .mp-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+    .mp-card::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, var(--surface-fold) 50%, var(--bg) 50%);
+      border-left: 1px solid var(--border-strong);
+      border-top: 1px solid var(--border-strong);
+      border-bottom-right-radius: 8px;
+      pointer-events: none;
+    }
+    .mp-card:hover { filter: drop-shadow(10px 10px 0 #000); }
+    /* ステッカー的に、ほんの少しだけ傾ける */
+    .mp-tilt-l { transform: rotate(-0.6deg); }
+    .mp-tilt-r { transform: rotate(0.5deg); }
+
+    /* 投稿ヘッダ: アバター＋輪郭文字の著者名 */
+    .mp-post-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .mp-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: block;
+    }
+    .mp-author {
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #fff;
+      -webkit-text-stroke: 0.5px var(--text);
+      line-height: 1.2;
+    }
+    /* 投稿本文はアプリと同じ BIZ UDGothic（等幅系） */
+    .mp-content { font-family: "BIZ UDGothic", monospace; }
+
+    /* ── ヒーロー（公式ポスト） ── */
     .mp-headline {
-      margin: 18px 0 0;
-      font-size: clamp(2.7rem, 9vw, 5.4rem);
-      font-weight: 800;
+      margin: 0;
+      font-family: "M PLUS Rounded 1c", sans-serif;
+      font-size: clamp(2.2rem, 8vw, 3.4rem);
+      font-weight: 900;
       line-height: 1.3;
       letter-spacing: 0.02em;
+      color: #fff;
+      -webkit-text-stroke: 1.5px var(--text);
+      text-shadow: 4px 4px 0 var(--highlight);
     }
-    .mp-lead {
-      margin: 26px auto 0;
-      max-width: 32em;
-      color: var(--mp-muted);
-      font-size: clamp(1rem, 2.4vw, 1.15rem);
+    .mp-lead { margin: 16px 0 0; color: var(--text); font-size: 1rem; line-height: 1.9; }
+
+    /* 八角形ボタン（アプリの署名形）: clip-path、radius 0、accent 背景 */
+    .mp-cta {
+      --btn-corner: 10px;
+      display: inline-block;
+      text-decoration: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 0;
+      padding: 12px 36px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      clip-path: polygon(
+        var(--btn-corner) 0, calc(100% - var(--btn-corner)) 0,
+        100% var(--btn-corner), 100% calc(100% - var(--btn-corner)),
+        calc(100% - var(--btn-corner)) 100%, var(--btn-corner) 100%,
+        0 calc(100% - var(--btn-corner)), 0 var(--btn-corner));
+      transition: transform 0.15s ease;
+    }
+    .mp-cta:hover { transform: scale(1.05); }
+    .mp-cta:active { transform: scale(0.97); }
+    .mp-hero-cta { margin-top: 20px; }
+
+    /* ステラ行: 本物の star.webp グリフをマスクに、色だけを付ける */
+    .mp-stella-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .mp-stella {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+    .mp-star-glyph {
+      display: block;
+      width: 28px;
+      height: 28px;
+      background: var(--c);
+      -webkit-mask-image: url("/images/mypace/star.webp");
+      mask-image: url("/images/mypace/star.webp");
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
     }
 
-    /* ── はじめかた: 3行だけ。箱には入れない ── */
-    .mp-howto { padding: 6vh 0; text-align: center; }
-    .mp-howto h2 {
-      margin: 0 0 30px;
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.28em;
-      color: var(--mp-accent);
+    /* ── スクリーンショット投稿 ── */
+    .mp-shot { margin: 14px 0 0; }
+    .mp-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .mp-beat-big {
+      margin: 0 0 10px;
+      font-size: clamp(1.3rem, 4.6vw, 1.7rem);
+      font-weight: 900;
+      line-height: 1.5;
+      letter-spacing: 0.03em;
+    }
+    .mp-card p { margin: 0; }
+    .mp-card p + p { margin-top: 10px; }
+    .mp-whisper { font-size: 0.9rem; color: var(--text-muted); }
+
+    /* ── はじめかた ── */
+    .mp-howto h2, .mp-section-title {
+      margin: 0 0 16px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #fff;
+      -webkit-text-stroke: 0.5px var(--text);
     }
     .mp-steps { list-style: none; margin: 0; padding: 0; }
     .mp-steps li {
-      font-size: clamp(1.15rem, 3.4vw, 1.6rem);
+      font-family: "BIZ UDGothic", monospace;
+      font-size: 1.1rem;
       font-weight: 700;
       line-height: 1.6;
-      padding: 10px 0;
+      padding: 8px 0;
     }
-    .mp-steps .num { color: var(--mp-star); margin-right: 0.5em; }
+    .mp-steps .num { color: var(--highlight); margin-right: 0.5em; font-size: 1.3em; }
     .mp-steps .sub {
       display: block;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 400;
-      color: var(--mp-muted);
+      color: var(--text-muted);
     }
 
-    /* ── 2つの短いビート ── */
-    .mp-beat { padding: 7vh 0; text-align: center; }
-    .mp-beat .big {
-      margin: 0 0 14px;
-      font-size: clamp(1.6rem, 5vw, 2.5rem);
-      font-weight: 800;
-      line-height: 1.5;
+    /* ── ステラ5色の説明 ── */
+    .mp-stella-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+      margin-top: 18px;
     }
-    .mp-beat .big .star { color: var(--mp-star); }
-    .mp-beat p { margin: 0 auto; max-width: 34em; color: var(--mp-muted); }
-    .mp-beat .whisper { margin-top: 12px; font-size: 0.9rem; color: var(--mp-muted); opacity: 0.85; }
+    .mp-stella-legend .mp-stella { align-items: flex-start; text-align: left; max-width: 9.5em; }
+    .mp-stella-legend .mp-star-glyph { width: 32px; height: 32px; }
+    .mp-stella-legend .is-yellow .mp-star-glyph { width: 44px; height: 44px; }
+    .mp-stella-name { font-weight: 700; color: var(--text); font-size: 0.85rem; }
+    .mp-stella-note { font-size: 0.8rem; color: var(--text-muted); }
 
-    /* ── CTA ── */
-    .mp-ctas { text-align: center; padding: 4vh 0 10vh; }
-    .mp-cta {
-      display: inline-block;
-      text-decoration: none;
-      background: var(--mp-accent);
-      color: #fff;
-      border-radius: 999px;
-      padding: 16px 44px;
-      font-weight: 800;
-      font-size: 1.1rem;
-      letter-spacing: 0.06em;
-      box-shadow: 0 10px 26px rgba(85, 136, 170, 0.35);
-    }
-    .mp-cta:hover { background: var(--mp-accent-deep); }
-    .mp-cta-note { margin: 16px 0 0; color: var(--mp-muted); font-size: 0.9rem; }
+    /* ── 締めの CTA ── */
+    .mp-ctas { text-align: center; padding: 12px 0 8px; }
+    .mp-cta-note { margin: 14px 0 0; color: var(--text-muted); font-size: 0.9rem; }
 
-    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
-    .app-detail { border-top: 1px solid var(--mp-line); padding: 40px 0 8px; }
+    /* ポップアップが抜き出す詳細フラグメント。 */
+    .app-detail { border-top: 1px solid var(--border); padding: 40px 0 8px; }
     .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
-    .app-detail .app-desc { color: var(--mp-muted); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-desc { color: var(--text-muted); margin: 0 0 10px; white-space: pre-wrap; }
     .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
-    .app-detail .app-tag { font-size: 0.8rem; color: var(--mp-muted); }
+    .app-detail .app-tag { font-size: 0.8rem; color: var(--text-muted); }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
-    .app-detail .app-links a { color: var(--mp-accent-deep); }
-    .app-detail .app-qr { --app-qr-color: var(--mp-accent-deep); }
-    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--mp-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
-    .mp-foot { color: var(--mp-muted); font-size: 0.85rem; text-align: center; padding: 18px 0 48px; margin: 0; }
+    .app-detail .app-links a { color: var(--accent-deep); }
+    .app-detail .app-qr { --app-qr-color: var(--accent-deep); }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .mp-foot { color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 18px 0 48px; margin: 0; }
 
     @media (prefers-reduced-motion: reduce) {
-      .mp-star { animation: none; }
+      .mp-logo-star { animation: none; }
+      .mp-cta { transition: none; }
     }
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
@@ -174,33 +321,101 @@
 {% include "_landing_summary_css.html" %}
 </head>
 <body>
-  <div class="mp-inner">
-    <header class="mp-hero">
-      <img class="mp-star" src="/images/mypace/star.webp" alt="" />
-      <p class="mp-appname">MY PACE</p>
-      <h2 class="mp-headline">急がなくていい、<br />SNS。</h2>
-      <p class="mp-lead">通知に追われない。バズらなくていい。<br />自分のペースで書いて、誰かの言葉に、そっと星を置く。</p>
-    </header>
+  {# アプリ本人のロゴロックアップ（左上固定） #}
+  <div class="mp-logo" aria-hidden="true">
+    <img class="mp-logo-img" src="/images/mypace/logo-text.webp" alt="" width="200" height="135" />
+    <img class="mp-logo-star" src="/images/mypace/star.webp" alt="" width="22" height="22" />
+  </div>
 
-    <section class="mp-howto" aria-label="はじめかた">
+  <main class="mp-feed">
+    {# ヒーロー = 公式ポスト #}
+    <article class="mp-card">
+      <div class="mp-post-head">
+        <img class="mp-avatar" src="/images/mypace/pwa-icon-192.webp" alt="" width="48" height="48" />
+        <span class="mp-author">MY PACE</span>
+      </div>
+      <div class="mp-content">
+        <h2 class="mp-headline">急がなくていい、<br />SNS。</h2>
+        <p class="mp-lead">通知に追われない。バズらなくていい。<br />自分のペースで書いて、誰かの言葉に、そっと星を置く。</p>
+      </div>
+      {% if app and app.demoUrl %}
+      <a class="mp-cta mp-hero-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">開いてみる</a>
+      {% else %}
+      <a class="mp-cta mp-hero-cta" href="https://mypace.llll-ll.com" target="_blank" rel="noopener noreferrer">開いてみる</a>
+      {% endif %}
+      <div class="mp-stella-row" aria-label="ステラのリアクション">
+        <span class="mp-stella"><span class="mp-star-glyph" style="--c: var(--stella-yellow)" role="img" aria-label="黄のステラ"></span>10</span>
+        <span class="mp-stella"><span class="mp-star-glyph" style="--c: var(--stella-green)" role="img" aria-label="緑のステラ"></span>4</span>
+        <span class="mp-stella"><span class="mp-star-glyph" style="--c: var(--stella-red)" role="img" aria-label="赤のステラ"></span>2</span>
+        <span class="mp-stella"><span class="mp-star-glyph" style="--c: var(--stella-blue)" role="img" aria-label="青のステラ"></span>1</span>
+        <span class="mp-stella"><span class="mp-star-glyph" style="--c: var(--stella-purple)" role="img" aria-label="紫のステラ"></span>1</span>
+      </div>
+    </article>
+
+    {# スクリーンショット投稿（ビート1） #}
+    <article class="mp-card mp-tilt-l">
+      <div class="mp-content">
+        <p class="mp-beat-big">見たいときに見て、書きたいときに書く。</p>
+        <p>ブラウザで開けば、すぐにみんなの投稿を見られます。書きたくなったら、その場で投稿できます。</p>
+      </div>
+      <figure class="mp-shot">
+        <picture>
+          <source media="(max-width: 640px)" srcset="/images/mypace/sp-top.webp" />
+          <img src="/images/mypace/pc-top.webp" alt="MY PACE の実際の画面（投稿カードとステラ）" loading="lazy" />
+        </picture>
+      </figure>
+    </article>
+
+    {# はじめかた #}
+    <article class="mp-card mp-howto">
       <h2>はじめかた</h2>
       <ol class="mp-steps">
         <li><span class="num">1</span>開いて、すぐに見られる<span class="sub">気になる言葉を眺めるところから</span></li>
         <li><span class="num">2</span>書きたいときに、書く<span class="sub">短くても、たまにでも</span></li>
         <li><span class="num">3</span>気持ちは、星で返す<span class="sub">言葉が浮かばない日は、それで十分</span></li>
       </ol>
-    </section>
+    </article>
 
-    <section class="mp-beat">
-      <p class="big">見たいときに見て、書きたいときに書く。</p>
-      <p>ブラウザで開けば、すぐにみんなの投稿を見られます。書きたくなったら、その場で投稿できます。</p>
-    </section>
-
-    <section class="mp-beat">
-      <p class="big">「いいね」の代わりに、<span class="star">星</span>をひとつ。</p>
-      <p>星（ステラ）は、静かなリアクション。数字を競うためじゃなく、「読んだよ」の合図です。</p>
-      <p class="whisper">たまには、お絵かきや21秒の声で伝える日も。</p>
-    </section>
+    {# ステラ（ビート2）＋お絵かき #}
+    <article class="mp-card mp-tilt-r">
+      <div class="mp-content">
+        <p class="mp-beat-big">「いいね」の代わりに、星をひとつ。</p>
+        <p>星（ステラ）は、静かなリアクション。数字を競うためじゃなく、「読んだよ」の合図です。</p>
+      </div>
+      <div class="mp-stella-legend">
+        <span class="mp-stella is-yellow">
+          <span class="mp-star-glyph" style="--c: var(--stella-yellow)" role="img" aria-label="黄のステラ"></span>
+          <span class="mp-stella-name">黄</span>
+          <span class="mp-stella-note">基本の「いいね」。無限に置ける</span>
+        </span>
+        <span class="mp-stella">
+          <span class="mp-star-glyph" style="--c: var(--stella-green)" role="img" aria-label="緑のステラ"></span>
+          <span class="mp-stella-name">緑</span>
+          <span class="mp-stella-note">普通のレア度</span>
+        </span>
+        <span class="mp-stella">
+          <span class="mp-star-glyph" style="--c: var(--stella-red)" role="img" aria-label="赤のステラ"></span>
+          <span class="mp-stella-name">赤</span>
+          <span class="mp-stella-note">やや珍しい</span>
+        </span>
+        <span class="mp-stella">
+          <span class="mp-star-glyph" style="--c: var(--stella-blue)" role="img" aria-label="青のステラ"></span>
+          <span class="mp-stella-name">青</span>
+          <span class="mp-stella-note">珍しい</span>
+        </span>
+        <span class="mp-stella">
+          <span class="mp-star-glyph" style="--c: var(--stella-purple)" role="img" aria-label="紫のステラ"></span>
+          <span class="mp-stella-name">紫</span>
+          <span class="mp-stella-note">最上級の賞賛。最も珍しい</span>
+        </span>
+      </div>
+      <div class="mp-content">
+        <p class="mp-whisper">たまには、お絵かきや21秒の声で伝える日も。</p>
+      </div>
+      <figure class="mp-shot">
+        <img src="/images/mypace/feature-a.webp" alt="MY PACE のお絵かき画面（Draw）" loading="lazy" />
+      </figure>
+    </article>
 
     <div class="mp-ctas">
       {% if app and app.demoUrl %}
@@ -212,7 +427,7 @@
     </div>
 
     {% if app %}{% include "_landing_summary.html" %}{% endif %}
-  </div>
+  </main>
 {% include "_gallery_js.html" %}
 </body>
 </html>

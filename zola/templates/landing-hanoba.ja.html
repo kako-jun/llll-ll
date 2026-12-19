@@ -175,6 +175,35 @@
     .hb-band.dark p { color: #cfd8bd; }
     .hb-band.dark .flower { color: var(--hb-flower); }
 
+    /* ── 街: 公式の街絵をそのまま主役にする。枠なし・全面・絵の上に小さな名札だけ ── */
+    .hb-town { position: relative; }
+    .hb-town-vista { display: block; width: 100%; height: auto; }
+    .hb-town-head {
+      max-width: 880px; margin: 0 auto; padding: 64px 24px 8px;
+    }
+    .hb-town-head h3 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900; line-height: 1.25;
+    }
+    .hb-town-head h3 .hl { color: var(--hb-leaf-bright); }
+    .hb-town-head p { margin: 0; font-size: clamp(1rem, 2.4vw, 1.18rem); font-weight: 700; max-width: 38em; }
+    .hb-districts { margin-top: 40px; }
+    .hb-district { position: relative; }
+    .hb-district img { display: block; width: 100%; height: auto; }
+    .hb-district figcaption {
+      position: absolute; left: 0; bottom: 0;
+      padding: 34px 24px 14px;
+      width: 100%;
+      background: linear-gradient(0deg, rgba(12, 10, 7, 0.82), rgba(12, 10, 7, 0));
+      color: var(--hb-ink);
+    }
+    .hb-district .d-name { font-weight: 900; font-size: clamp(1.25rem, 3.4vw, 1.7rem); color: var(--hb-white); margin-right: 0.6em; }
+    .hb-district .d-note { font-weight: 700; font-size: clamp(0.9rem, 2.2vw, 1.02rem); color: #d8dfc9; }
+    .hb-map { max-width: 880px; margin: 0 auto; padding: 56px 24px 8px; text-align: center; }
+    .hb-map img { width: 100%; height: auto; display: block; }
+    .hb-map p { margin: 12px 0 0; font-weight: 800; color: var(--hb-muted); font-size: 0.95rem; letter-spacing: 0.14em; }
+
     /* ── 締めの CTA 帯（焦げ茶全面＋照明のグロー） ── */
     .hb-band-cta {
       background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(232, 154, 76, 0.14), rgba(232, 154, 76, 0) 60%), var(--hb-base);
@@ -268,6 +297,40 @@
     <div class="band-inner">
       <h3>サーバーは、持っていません。</h3>
       <p>投稿は Nostr という開かれた仕組みに乗ります。だから速く、軽く、シンプル。ここでした投稿は、姉妹サービスの mypace からも同じ姿で見えます。<span class="flower">植物好きが集まる架空の街「ハノーバ」も、人気品種の市勢調査と市民手帳で少しずつ育っています。</span></p>
+    </div>
+  </section>
+
+  <section class="hb-town" aria-label="架空の街ハノーバ">
+    <div class="hb-town-head">
+      <h3>植物好きが集まる街、<span class="hl">ハノーバ。</span></h3>
+      <p>投稿が集まるたびに少しずつ育っていく、架空の街。人気品種の市勢調査と市民手帳の記録が、五つの地区の景色を変えていきます。</p>
+    </div>
+    <img class="hb-town-vista" src="/images/hanoba/town-vista.webp" width="1000" height="667" alt="植物に覆われた架空の街ハノーバの全景。温室のドームと五重塔、川と畑と果樹園が広がる" />
+    <div class="hb-districts">
+      <figure class="hb-district" style="margin:0">
+        <img src="/images/hanoba/district-glasshouse.webp" width="755" height="327" alt="温室街のガラス温室が並ぶ通り" loading="lazy" />
+        <figcaption><span class="d-name">温室街</span><span class="d-note">朝はガラス越しの光を読み、昼には霧吹きの音が通りを満たす。</span></figcaption>
+      </figure>
+      <figure class="hb-district" style="margin:0">
+        <img src="/images/hanoba/district-fields.webp" width="753" height="327" alt="畑地区の畝と水路" loading="lazy" />
+        <figcaption><span class="d-name">畑地区</span><span class="d-note">水路を開く時刻は隣の畝と相談する。収穫籠は東屋で分け合うのが習わしだ。</span></figcaption>
+      </figure>
+      <figure class="hb-district" style="margin:0">
+        <img src="/images/hanoba/district-orchard.webp" width="755" height="324" alt="果樹の丘の果樹園" loading="lazy" />
+        <figcaption><span class="d-name">果樹の丘</span><span class="d-note">坂の上ほど風が通る。花の季節には受粉を、実りの季節には収穫を助け合う。</span></figcaption>
+      </figure>
+      <figure class="hb-district" style="margin:0">
+        <img src="/images/hanoba/district-seedling-alley.webp" width="753" height="324" alt="実生横丁の軒先に並ぶ苗" loading="lazy" />
+        <figcaption><span class="d-name">実生横丁</span><span class="d-note">軒先の札には播種日を記す。余った種は、路地の交換箱へ。</span></figcaption>
+      </figure>
+      <figure class="hb-district" style="margin:0">
+        <img src="/images/hanoba/district-care-street.webp" width="755" height="333" alt="世話通りの作業台と道具" loading="lazy" />
+        <figcaption><span class="d-name">世話通り</span><span class="d-note">作業台と道具は共同物。弱った鉢を持ち寄れば、誰かの知恵が手を差し伸べる。</span></figcaption>
+      </figure>
+    </div>
+    <div class="hb-map">
+      <img src="/images/hanoba/town-map.webp" width="1000" height="750" alt="ハノーバの街の地図" loading="lazy" />
+      <p>ハノーバ 市街図</p>
     </div>
   </section>
 

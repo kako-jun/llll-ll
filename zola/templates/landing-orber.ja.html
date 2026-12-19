@@ -69,6 +69,13 @@
       background:
         radial-gradient(120% 90% at 50% 0%, #10102e 0%, var(--orb-bg) 60%);
     }
+    /* orber 本体のアニメーション（WebGL2）が起動したら、CSS の玉は消して canvas に譲る。
+       起動できない環境では CSS の玉がそのまま残る（従来表示）。 */
+    .orb-gl {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; display: block;
+    }
+    .orb-sky.gl-on .orb-orb { display: none; }
     .orb-orb {
       position: absolute; border-radius: 50%;
       filter: blur(1px);
@@ -147,7 +154,13 @@
     .orb-dot.amber { background: var(--orb-amber); box-shadow: 0 0 22px 6px rgba(245,169,75,0.45); }
     .orb-dot.pink  { background: var(--orb-pink);  box-shadow: 0 0 22px 6px rgba(255,122,184,0.45); }
     .orb-dot.teal  { background: var(--orb-teal);  box-shadow: 0 0 22px 6px rgba(55,200,217,0.45); }
-    .orb-arrow { color: var(--orb-faint); font-weight: 400; }
+    /* 矢印はフォントのグリフでなく、玉と同じ「光」で描く: 行き先の玉の色に光る太い矢印。 */
+    .orb-arrow { display: inline-flex; align-items: center; }
+    .orb-arrow svg { display: block; width: 34px; height: 21px; }
+    .orb-arrow.to-pink { color: var(--orb-pink); filter: drop-shadow(0 0 7px rgba(255, 122, 184, 0.55)); }
+    .orb-arrow.to-teal { color: var(--orb-teal); filter: drop-shadow(0 0 7px rgba(55, 200, 217, 0.55)); }
+    .orb-arrow-sm { display: inline-flex; align-items: center; margin-left: 0.4em; transform: translateY(1px); }
+    .orb-arrow-sm svg { display: block; width: 17px; height: 12px; filter: drop-shadow(0 0 5px rgba(55, 200, 217, 0.5)); }
     .orb-safe { color: var(--orb-muted); margin: 6px 0 0; font-size: 0.95rem; }
 
     /* ── 出どころのささやき: 小さく霞む写真と、その色の玉 ── */
@@ -222,6 +235,7 @@
 </head>
 <body>
   <div class="orb-sky" aria-hidden="true">
+    <canvas class="orb-gl" id="orb-gl"></canvas>
     <span class="orb-orb amber"></span>
     <span class="orb-orb pink"></span>
     <span class="orb-orb teal"></span>
@@ -238,9 +252,9 @@
     <section aria-label="はじめかた">
       <div class="orb-steps">
         <span class="orb-step"><span class="orb-dot amber"></span>写真を入れる</span>
-        <span class="orb-arrow" aria-hidden="true">→</span>
+        <span class="orb-arrow to-pink" aria-hidden="true"><svg viewBox="0 0 40 24" fill="none"><path d="M4 12 H33 M25 4.5 L33.5 12 L25 19.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="orb-step"><span class="orb-dot pink"></span>玉が生まれる</span>
-        <span class="orb-arrow" aria-hidden="true">→</span>
+        <span class="orb-arrow to-teal" aria-hidden="true"><svg viewBox="0 0 40 24" fill="none"><path d="M4 12 H33 M25 4.5 L33.5 12 L25 19.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="orb-step"><span class="orb-dot teal"></span>保存する</span>
       </div>
       <p class="orb-safe">インストールは不要。処理はすべてブラウザの中で行われ、写真が端末の外に出ることはありません。</p>
@@ -275,12 +289,264 @@
       <a class="orb-cta" href="https://orber.llll-ll.com" target="_blank" rel="noopener noreferrer">写真を入れてみる</a>
       {% endif %}
       {% if app and app.repositoryUrl %}
-      <a class="orb-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る →</a>
+      <a class="orb-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る<span class="orb-arrow-sm" aria-hidden="true"><svg viewBox="0 0 26 16" fill="none"><path d="M3 8 H21 M15 2.5 L21.5 8 L15 13.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       {% endif %}
     </div>
 
     {% if app %}{% include "_landing_summary.html" %}{% endif %}
   </div>
+<script>
+/* 背景の玉は orber 本体のアニメーションそのもの。
+   描画コアは orber リポジトリの WebGL2 PoC（web/poc/webgl-orb.html, #112）の
+   フラグメントシェーダを移植したもの: 一方通行コンベア＋端ラップ（fract）、
+   半径・ぼかし・不透明度の3軸独立の呼吸 sin は、本体の算術モデル
+   （crates/core/src/animate.rs）と同じ。実描画が GPU シェーダである点も本体と同じ。
+   ページ側の変更は2点だけ: (1) 玉の色と配置をこのページの写真の色に合わせた、
+   (2) 不透明な背景色で埋めず、premultiplied alpha でページ自身の藍の
+   グラデーション地の上に重ねる。WebGL2 が使えない環境では起動せず、
+   CSS の玉（従来表示）がそのまま残る。 */
+(function () {
+  "use strict";
+  var canvas = document.getElementById("orb-gl");
+  var sky = canvas && canvas.parentElement;
+  if (!canvas || !sky) return;
+  var gl;
+  try {
+    gl = canvas.getContext("webgl2", { alpha: true, antialias: false, powerPreference: "low-power" });
+  } catch (e) { return; }
+  if (!gl) return;
+
+  var VS = "#version 300 es\n" +
+    "in vec2 a_pos;\nout vec2 v_uv;\n" +
+    "void main() {\n  v_uv = a_pos * 0.5 + 0.5;\n  gl_Position = vec4(a_pos, 0.0, 1.0);\n}";
+
+  var FS = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+out vec4 outColor;
+
+#define K 5
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform int u_direction;
+uniform vec2 u_pos[K];
+uniform vec3 u_col[K];
+uniform float u_radius[K];
+uniform int u_style[K];
+uniform vec3 u_phase[K];
+uniform float u_speed[K];
+
+const float TAU = 6.28318530718;
+
+vec2 advect(vec2 p, float t) {
+  if (u_direction == 0) p.x = fract(p.x + t);
+  else if (u_direction == 1) p.x = fract(p.x - t + 1.0);
+  else if (u_direction == 2) p.y = fract(p.y + t);
+  else                       p.y = fract(p.y - t + 1.0);
+  return p;
+}
+
+float gauss(float d2, float sigma) {
+  float s2 = max(sigma * sigma, 1e-6);
+  return exp(-d2 / (2.0 * s2));
+}
+
+void main() {
+  float aspect = u_resolution.x / u_resolution.y;
+  vec2 uv = v_uv;
+  vec2 p_uv = uv;
+  float shortSide = min(u_resolution.x, u_resolution.y);
+  vec2 px = uv * u_resolution;
+  px /= shortSide;
+
+  vec3 acc = vec3(0.0);
+  float covered = 0.0;
+
+  for (int i = 0; i < K; i++) {
+    vec2 ip = u_pos[i];
+    float t = u_time * u_speed[i];
+    ip = advect(ip, t);
+    vec2 ip_px = ip * u_resolution / shortSide;
+
+    float br_r = u_radius[i] * (1.0 + 0.10 * sin(TAU * u_time + u_phase[i].x));
+    float sigma = br_r * (0.7 + 0.15 * sin(TAU * u_time + u_phase[i].y));
+    float opa = (0.95 + 0.05 * sin(TAU * u_time + u_phase[i].z));
+
+    float bestD2 = 1e9;
+    for (int dx = -1; dx <= 1; dx++) {
+      for (int dy = -1; dy <= 1; dy++) {
+        vec2 off = vec2(float(dx), float(dy)) * (u_resolution / shortSide);
+        vec2 cp = ip_px + off;
+        float d2 = dot(px - cp, px - cp);
+        if (d2 < bestD2) bestD2 = d2;
+      }
+    }
+
+    float w;
+    if (u_style[i] == 1) {
+      w = gauss(bestD2, sigma);
+    } else {
+      float outer = gauss(bestD2, sigma);
+      float inner = gauss(bestD2, sigma * 0.4);
+      w = outer * (1.0 - inner * 0.85);
+    }
+    w *= opa;
+    acc += u_col[i] * w;
+    covered += w;
+  }
+
+  float a = clamp(covered, 0.0, 1.0);
+  vec3 col = acc / (1.0 + max(max(acc.r, acc.g), acc.b) * 0.3);
+  outColor = vec4(col * a, a);
+}`;
+
+  function compile(type, src) {
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(sh) || "shader");
+    }
+    return sh;
+  }
+
+  var prog;
+  try {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
+  } catch (e) { return; }
+  gl.useProgram(prog);
+
+  var vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var aPos = gl.getAttribLocation(prog, "a_pos");
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  var uLoc = {
+    resolution: gl.getUniformLocation(prog, "u_resolution"),
+    time: gl.getUniformLocation(prog, "u_time"),
+    direction: gl.getUniformLocation(prog, "u_direction"),
+    pos: gl.getUniformLocation(prog, "u_pos"),
+    col: gl.getUniformLocation(prog, "u_col"),
+    radius: gl.getUniformLocation(prog, "u_radius"),
+    style: gl.getUniformLocation(prog, "u_style"),
+    phase: gl.getUniformLocation(prog, "u_phase"),
+    speed: gl.getUniformLocation(prog, "u_speed")
+  };
+
+  /* 玉の色と置き場所は、このページの写真の色（琥珀・桃・青緑・クリーム・藍）。
+     位相と速度ゆらぎは PoC と同じ xorshift32（seed "orber"）で決める。 */
+  function makeRng(seedStr) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    var s = h || 1;
+    return function () {
+      s ^= s << 13; s >>>= 0;
+      s ^= s >>> 17;
+      s ^= s << 5; s >>>= 0;
+      return (s >>> 0) / 4294967296;
+    };
+  }
+  var rng = makeRng("orber");
+  var ORBS = [
+    { pos: [0.10, 0.86], col: [245, 169, 75], radius: 0.27, style: 1 },
+    { pos: [0.88, 0.70], col: [255, 122, 184], radius: 0.21, style: 1 },
+    { pos: [0.90, 0.32], col: [55, 200, 217], radius: 0.33, style: 1 },
+    { pos: [0.20, 0.26], col: [255, 217, 160], radius: 0.13, style: 0 },
+    { pos: [0.52, 0.55], col: [110, 120, 255], radius: 0.17, style: 1 }
+  ];
+  var K = ORBS.length;
+  var pos = new Float32Array(K * 2), col = new Float32Array(K * 3),
+      rad = new Float32Array(K), sty = new Int32Array(K),
+      pha = new Float32Array(K * 3), spd = new Float32Array(K);
+  for (var i = 0; i < K; i++) {
+    pos[i * 2] = ORBS[i].pos[0]; pos[i * 2 + 1] = ORBS[i].pos[1];
+    col[i * 3] = ORBS[i].col[0] / 255; col[i * 3 + 1] = ORBS[i].col[1] / 255; col[i * 3 + 2] = ORBS[i].col[2] / 255;
+    rad[i] = ORBS[i].radius;
+    sty[i] = ORBS[i].style;
+    pha[i * 3] = rng() * Math.PI * 2; pha[i * 3 + 1] = rng() * Math.PI * 2; pha[i * 3 + 2] = rng() * Math.PI * 2;
+    spd[i] = 0.8 + rng() * 0.4;
+  }
+  gl.uniform2fv(uLoc.pos, pos);
+  gl.uniform3fv(uLoc.col, col);
+  gl.uniform1fv(uLoc.radius, rad);
+  gl.uniform1iv(uLoc.style, sty);
+  gl.uniform3fv(uLoc.phase, pha);
+  gl.uniform1fv(uLoc.speed, spd);
+  gl.uniform1i(uLoc.direction, 0); /* 左から右へ（本体の既定の向き） */
+
+  var SCALE = 0.5; /* 玉は柔らかい光なので半分の解像度で十分 */
+  function resize() {
+    var w = Math.max(2, Math.round(canvas.clientWidth * SCALE));
+    var h = Math.max(2, Math.round(canvas.clientHeight * SCALE));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uLoc.resolution, canvas.width, canvas.height);
+  }
+  function draw(t) {
+    gl.uniform1f(uLoc.time, t);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  /* 静止画確認用: ?orber-t=0..1 でループ内の位置をずらせる */
+  var T0 = parseFloat(new URLSearchParams(location.search).get("orber-t")) || 0;
+  var LOOP_MS = 36000;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  resize();
+  sky.classList.add("gl-on");
+
+  if (reduced) {
+    draw((T0 + 0.15) % 1);
+    return;
+  }
+
+  var raf = 0, startStamp = 0, elapsedBase = T0 * LOOP_MS;
+  function loop(now) {
+    if (!startStamp) startStamp = now;
+    var t = ((elapsedBase + (now - startStamp)) % LOOP_MS) / LOOP_MS;
+    draw(t);
+    raf = requestAnimationFrame(loop);
+  }
+  function play() {
+    if (raf) return;
+    startStamp = 0;
+    raf = requestAnimationFrame(loop);
+  }
+  function pause() {
+    if (!raf) return;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    /* 経過を確定させて、再開時に玉が飛ばないようにする */
+    if (startStamp) elapsedBase = (elapsedBase + (performance.now() - startStamp)) % LOOP_MS;
+    startStamp = 0;
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pause(); else play();
+  });
+  var resizeTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      resize();
+      if (!raf) draw((elapsedBase % LOOP_MS) / LOOP_MS);
+    }, 150);
+  });
+  play();
+})();
+</script>
 {% include "_gallery_js.html" %}
 </body>
 </html>

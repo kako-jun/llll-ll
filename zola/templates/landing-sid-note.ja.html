@@ -1,8 +1,12 @@
 <!DOCTYPE html>
 {# landing-sid-note.ja.html — Sid Note のスタンドアロン・ランディング（#78 ロールアウト）。
-   - ティザー寄り: ヒーローそのものがベース指板。暗いステージの上に指板を大きく敷き、
-     ルート／3度／5度だけを役割の色で点灯させ、「音楽が見える」感覚を叩きつける。
-   - llll-ll の様式とは無関係に、Sid Note 自身の空気で自己完結する。
+   - 再構築（2026-12-18 監査）: 旧版は茶色のステージ＋橙/黄/青緑の役割色＋手描き SVG 指板という、
+     アプリに無い意匠の再現だった。本体の DESIGN.md から構成し直す:
+     純黒 #000 の地、節は #0a0a0a＋inset 40px の vignette、文字は Shippori Mincho、
+     アクセントは cyan rgba(0,200,255) のみ（次に弾く音のグロー）、ルート音は khaki。
+   - 視覚はすべて本物: 公式タイトル字形（public/title.png）、実際の画面
+     （指板キャンバス・五度圏・ダイアトニック表が写ったスクリーンショット）。
+     指板の描き起こしはしない。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
@@ -39,130 +43,121 @@
   <meta name="description" content="{{ og_desc }}" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   {% include "_seo.html" %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Sid Note 自身の空気: 暗いステージに木の指板、役割の色だけが光る。枠は敷かない。 */
+    /* Sid Note 本体の空気（DESIGN.md）: 純黒、Shippori Mincho、cyan のグローだけが光る。
+       ルート音は khaki。角丸の節はなく、inset shadow の vignette で節を分ける。 */
     :root {
-      --sn-bg: #0d0a08;
-      --sn-stage: #171008;
-      --sn-text: #f3ead9;
-      --sn-muted: #b3a58c;
-      --sn-faint: #6f6350;
-      --sn-root: #ff5a3c;
-      --sn-third: #ffc53d;
-      --sn-fifth: #3ec6b8;
-      --sn-line: #2b2115;
+      --sn-bg: #000000;
+      --sn-root-bg: #0a0a0a;
+      --sn-text: #ededed;
+      --sn-muted: rgba(237, 237, 237, 0.62);
+      --sn-faint: rgba(237, 237, 237, 0.38);
+      --sn-accent: rgba(0, 200, 255, 1);
+      --sn-accent-glow: rgba(0, 200, 255, 0.5);
+      --sn-root-note: khaki;
+      --sn-border: #444444;
+      --sn-border-subtle: #333333;
+      --sn-popup: #222222;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
-      background:
-        radial-gradient(120% 60% at 50% 0%, var(--sn-stage) 0%, var(--sn-bg) 62%);
+      background: var(--sn-bg);
       color: var(--sn-text);
-      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
-      line-height: 1.8;
-      font-size: 15px;
+      font-family: "Shippori Mincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro",
+        "Yu Mincho", "YuMincho", serif;
+      line-height: 1.9;
+      font-size: 16px;
     }
     .sn-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-
-    /* ── ヒーロー: 見出しと、指板そのもの ── */
-    .sn-hero { padding: 10vh 0 0; text-align: center; }
-    .sn-kicker {
-      margin: 0 0 20px;
-      color: var(--sn-muted);
-      font-size: 0.9rem;
-      letter-spacing: 0.42em;
+    .sn-section {
+      background: var(--sn-root-bg);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+      padding: 6vh 24px;
+      margin-top: 28px;
     }
-    .sn-kicker b { color: var(--sn-text); font-weight: 700; }
+
+    /* ── ヒーロー: 公式タイトル字形を大きく ── */
+    .sn-hero { padding: 10vh 0 2vh; text-align: center; }
+    .sn-title-logo {
+      display: block; width: min(620px, 88vw); height: auto;
+      margin: 0 auto 26px;
+    }
+    .sn-kicker { margin: 0 0 18px; color: var(--sn-muted); font-size: 0.95rem; letter-spacing: 0.34em; }
     .sn-headline {
-      margin: 0;
-      font-size: clamp(2rem, 6.4vw, 4.3rem);
-      font-weight: 800;
-      line-height: 1.35;
-      letter-spacing: 0.02em;
+      margin: 0; font-size: clamp(1.9rem, 5.6vw, 3.8rem);
+      font-weight: 800; line-height: 1.4;
     }
-    .sn-headline .sn-root-word { color: var(--sn-root); }
+    .sn-headline .glow { color: var(--sn-accent); text-shadow: 0 0 10px rgba(0, 200, 255, 0.8); }
     .sn-lead {
-      margin: 22px auto 0;
-      max-width: 38em;
-      color: var(--sn-muted);
-      font-size: clamp(0.98rem, 2vw, 1.1rem);
+      margin: 22px auto 0; max-width: 38em;
+      color: var(--sn-muted); font-size: clamp(0.98rem, 2vw, 1.08rem);
     }
 
-    /* ── 指板ステージ: 枠なし、ページ幅いっぱいに敷く ── */
-    .sn-board-wrap { padding: 6vh 0 0; }
-    .sn-board { display: block; width: 100%; height: auto; }
-    .sn-board .sn-note-root { filter: drop-shadow(0 0 14px rgba(255, 90, 60, 0.85)); }
-    .sn-board .sn-note-third { filter: drop-shadow(0 0 14px rgba(255, 197, 61, 0.8)); }
-    .sn-board .sn-note-fifth { filter: drop-shadow(0 0 14px rgba(62, 198, 184, 0.8)); }
-    .sn-board text {
-      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
-      font-weight: 800;
-    }
+    /* ── 実物の画面 ── */
+    .sn-shot { margin: 0; }
+    .sn-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--sn-border-subtle); }
+    .sn-shot figcaption { color: var(--sn-faint); font-size: 0.88rem; margin-top: 10px; }
+    .sn-hero-shot { margin-top: 5vh; }
 
-    /* ── 役割の凡例: 特大の文字で ── */
+    /* ── 役割: 本体の色づけのまま（ルート=khaki、次の音=cyan グロー） ── */
     .sn-roles {
       display: flex; flex-wrap: wrap; justify-content: center;
-      gap: clamp(28px, 7vw, 96px);
-      padding: 5vh 0 7vh;
-      text-align: center;
+      gap: clamp(26px, 6vw, 84px); text-align: center;
     }
-    .sn-role .sn-role-name {
-      display: block;
-      font-size: clamp(2.6rem, 8vw, 5.2rem);
-      font-weight: 800;
-      line-height: 1.15;
-    }
-    .sn-role .sn-role-note { display: block; color: var(--sn-muted); font-size: 1rem; margin-top: 6px; }
-    .sn-role.root .sn-role-name { color: var(--sn-root); }
-    .sn-role.third .sn-role-name { color: var(--sn-third); }
-    .sn-role.fifth .sn-role-name { color: var(--sn-fifth); }
+    .sn-role .sn-role-name { display: block; font-size: clamp(2.2rem, 6.6vw, 4.4rem); font-weight: 800; line-height: 1.2; }
+    .sn-role .sn-role-note { display: block; color: var(--sn-muted); font-size: 0.95rem; margin-top: 6px; }
+    .sn-role.root .sn-role-name { color: var(--sn-root-note); }
+    .sn-role.next .sn-role-name { color: var(--sn-accent); text-shadow: 0 0 10px rgba(0, 200, 255, 0.8); }
 
-    /* ── はじめかた: 3手順を大きく一列 ── */
-    .sn-howto { border-top: 1px solid var(--sn-line); padding: 6vh 0; text-align: center; }
-    .sn-howto-title { margin: 0 0 26px; font-size: 1rem; color: var(--sn-muted); letter-spacing: 0.3em; }
+    /* ── はじめかた ── */
+    .sn-howto { text-align: center; }
+    .sn-howto-title { margin: 0 0 24px; font-size: 0.95rem; color: var(--sn-muted); letter-spacing: 0.3em; }
     .sn-steps {
       display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
-      gap: 14px clamp(16px, 3.5vw, 36px);
-      font-size: clamp(1.3rem, 3.6vw, 2.1rem);
-      font-weight: 800;
-      line-height: 1.5;
+      gap: 12px clamp(14px, 3vw, 32px);
+      font-size: clamp(1.25rem, 3.4vw, 2rem); font-weight: 700; line-height: 1.5;
     }
-    .sn-steps .arrow { color: var(--sn-faint); font-weight: 400; }
-    .sn-steps .see { color: var(--sn-root); }
+    /* 矢印はフォントのグリフでなく、本体の cyan のグローで描く太い矢印にする。 */
+    .sn-steps .arrow { display: inline-flex; align-self: center; }
+    .sn-steps .arrow svg {
+      display: block; width: 34px; height: 21px; color: var(--sn-accent);
+      filter: drop-shadow(0 0 7px var(--sn-accent-glow));
+    }
+    .sn-arrow-sm { display: inline-flex; align-items: center; margin-left: 0.4em; transform: translateY(1px); }
+    .sn-arrow-sm svg { display: block; width: 16px; height: 11px; }
+    .sn-steps .see { color: var(--sn-accent); text-shadow: 0 0 10px rgba(0, 200, 255, 0.8); }
 
-    /* ── 短いビート2つ ── */
-    .sn-beat { padding: 5vh 0; border-top: 1px solid var(--sn-line); }
-    .sn-beat .big {
-      margin: 0 0 12px;
-      font-size: clamp(1.5rem, 4.2vw, 2.4rem);
-      font-weight: 800;
-      line-height: 1.55;
-    }
+    /* ── ビート＋実物 ── */
+    .sn-beat .big { margin: 0 0 12px; font-size: clamp(1.45rem, 4vw, 2.3rem); font-weight: 800; line-height: 1.55; }
     .sn-beat p { margin: 0; color: var(--sn-muted); max-width: 42em; }
     .sn-beat .whisper { margin-top: 14px; color: var(--sn-faint); font-size: 0.9rem; }
+    .sn-beat .sn-shot { margin-top: 26px; }
 
-    /* ── CTA ── */
-    .sn-ctas { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; padding: 2vh 0 9vh; }
+    /* ── CTA: 本体のポップアップ様式（#222＋#444 border＋radius 6px、cyan） ── */
+    .sn-ctas { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; padding: 6vh 0 9vh; }
     .sn-cta {
       display: inline-block; text-decoration: none;
-      background: var(--sn-root); color: #fff7f2;
-      padding: 16px 38px; font-weight: 800; font-size: 1.15rem;
-      border-radius: 999px;
-      box-shadow: 0 0 32px rgba(255, 90, 60, 0.35);
+      background: var(--sn-popup); color: var(--sn-accent);
+      border: 1px solid var(--sn-border); border-radius: 6px;
+      padding: 12px 30px; font-weight: 700; font-size: 1.1rem;
+      box-shadow: 0 0 10px var(--sn-accent-glow);
     }
-    .sn-cta:hover { background: #ff6d52; }
-    .sn-cta-link { color: var(--sn-muted); text-decoration: none; font-size: 1.02rem; }
+    .sn-cta-link { color: var(--sn-muted); text-decoration: none; font-size: 1rem; }
     .sn-cta-link:hover { color: var(--sn-text); text-decoration: underline; }
 
-    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
-    .app-detail { border-top: 1px solid var(--sn-line); padding: 40px 0 8px; }
-    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.45; }
+    /* ポップアップが抜き出す詳細フラグメント（末尾に置く）。 */
+    .app-detail { border-top: 1px solid var(--sn-border-subtle); padding: 40px 0 8px; }
+    .app-detail h1 { font-size: 1.15rem; margin: 8px 0; line-height: 1.5; }
     .app-detail .app-desc { color: var(--sn-muted); margin: 0 0 10px; white-space: pre-wrap; }
     .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
     .app-detail .app-tag { font-size: 0.8rem; color: var(--sn-muted); }
     .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; }
-    .app-detail .app-links a { color: var(--sn-third); }
-    .app-detail .app-qr { --app-qr-color: var(--sn-third); }
+    .app-detail .app-links a { color: var(--sn-accent); }
+    .app-detail .app-qr { --app-qr-color: var(--sn-accent); }
     .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--sn-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
     .sn-foot { color: var(--sn-faint); font-size: 0.85rem; padding: 18px 0 44px; margin: 0; }
     {% include "_lightbox_css.html" %}
@@ -173,116 +168,60 @@
 <body>
   <div class="sn-inner">
     <header class="sn-hero">
-      <p class="sn-kicker"><b>Sid Note</b> — ベース指板ノート</p>
+      <img class="sn-title-logo" src="/images/sid-note/title-logo.png" width="740" height="186" alt="Sid Note（公式タイトル字形）" />
+      <p class="sn-kicker">ベース指板ノート</p>
       <h2 class="sn-headline">その音が、曲の中で<br />何をしているか。</h2>
-      <p class="sn-lead">押さえた場所ではなく、役割で見る。Sid Note はベースの指板を描いて、いまの音がコードの中でルートなのか、3度なのか、5度なのかを、その場で光らせます。</p>
+      <p class="sn-lead">押さえた場所ではなく、役割で見る。Sid Note はベースの指板を描いて、いまの音がコードの中でルートなのか、3度なのか、5度なのかを、その場で示します。次に弾く音は、シアンに光ります。</p>
+      <figure class="sn-shot sn-hero-shot">
+        <img src="/images/sid-note/pc-top.webp" alt="Sid Note の実際の画面。曲の情報、五度圏、その下にベース指板が表示されている" loading="lazy" />
+        <figcaption>実際の画面。曲ごとに、スケールとコードと指板がひとつのノートになります。</figcaption>
+      </figure>
     </header>
 
-    <div class="sn-board-wrap" aria-hidden="true">
-      <svg class="sn-board" viewBox="0 0 760 330" role="img" aria-label="ルート、3度、5度が点灯したベース指板の図">
-        <defs>
-          <linearGradient id="sn-wood" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#4a2f1b" />
-            <stop offset="0.5" stop-color="#5d3b21" />
-            <stop offset="1" stop-color="#3c2614" />
-          </linearGradient>
-        </defs>
-        <!-- 指板 -->
-        <rect x="70" y="34" width="640" height="262" rx="10" fill="url(#sn-wood)" />
-        <!-- ナット -->
-        <rect x="70" y="34" width="9" height="262" fill="#e8dcc3" />
-        <!-- フレット -->
-        <g stroke-width="3" opacity="0.75">
-          <line x1="132" y1="34" x2="132" y2="296" stroke="#c9b892" />
-          <line x1="190" y1="34" x2="190" y2="296" stroke="#c9b892" />
-          <line x1="245" y1="34" x2="245" y2="296" stroke="#c9b892" />
-          <line x1="297" y1="34" x2="297" y2="296" stroke="#c9b892" />
-          <line x1="346" y1="34" x2="346" y2="296" stroke="#c9b892" />
-          <line x1="392" y1="34" x2="392" y2="296" stroke="#c9b892" />
-          <line x1="436" y1="34" x2="436" y2="296" stroke="#c9b892" />
-          <line x1="477" y1="34" x2="477" y2="296" stroke="#c9b892" />
-          <line x1="516" y1="34" x2="516" y2="296" stroke="#c9b892" />
-          <line x1="553" y1="34" x2="553" y2="296" stroke="#c9b892" />
-          <line x1="587" y1="34" x2="587" y2="296" stroke="#c9b892" />
-          <line x1="620" y1="34" x2="620" y2="296" stroke="#c9b892" />
-        </g>
-        <!-- ポジションマーク -->
-        <g fill="#e8dcc3" opacity="0.5">
-          <circle cx="218" cy="165" r="7" />
-          <circle cx="322" cy="165" r="7" />
-          <circle cx="414" cy="165" r="7" />
-          <circle cx="497" cy="165" r="7" />
-          <circle cx="604" cy="100" r="7" />
-          <circle cx="604" cy="230" r="7" />
-        </g>
-        <!-- 弦（上から G D A E） -->
-        <g stroke="#d8d2c4">
-          <line x1="70" y1="70" x2="710" y2="70" stroke-width="3" />
-          <line x1="70" y1="130" x2="710" y2="130" stroke-width="4" />
-          <line x1="70" y1="190" x2="710" y2="190" stroke-width="5" />
-          <line x1="70" y1="250" x2="710" y2="250" stroke-width="6" />
-        </g>
-        <g fill="#b3a58c" font-size="17">
-          <text x="34" y="77">G</text>
-          <text x="34" y="137">D</text>
-          <text x="34" y="197">A</text>
-          <text x="34" y="257">E</text>
-        </g>
-        <!-- 点灯する音: C のコードを押さえた形 -->
-        <g class="sn-note-fifth">
-          <circle cx="218" cy="250" r="24" fill="#3ec6b8" />
-          <text x="218" y="258" font-size="21" fill="#062a26" text-anchor="middle">G</text>
-        </g>
-        <g class="sn-note-root">
-          <circle cx="218" cy="190" r="26" fill="#ff5a3c" />
-          <text x="218" y="198" font-size="22" fill="#fff7f2" text-anchor="middle">C</text>
-        </g>
-        <g class="sn-note-third">
-          <circle cx="161" cy="130" r="24" fill="#ffc53d" />
-          <text x="161" y="138" font-size="21" fill="#33270a" text-anchor="middle">E</text>
-        </g>
-        <g class="sn-note-root">
-          <circle cx="322" cy="70" r="26" fill="#ff5a3c" />
-          <text x="322" y="78" font-size="22" fill="#fff7f2" text-anchor="middle">C</text>
-        </g>
-      </svg>
-    </div>
+    <section class="sn-section" aria-label="音の役割">
+      <div class="sn-roles">
+        <div class="sn-role root">
+          <span class="sn-role-name">ルート</span>
+          <span class="sn-role-note">カーキ色 — コードの土台</span>
+        </div>
+        <div class="sn-role">
+          <span class="sn-role-name">3度・5度</span>
+          <span class="sn-role-note">白い楕円 — コードを形づくる音</span>
+        </div>
+        <div class="sn-role next">
+          <span class="sn-role-name">次の音</span>
+          <span class="sn-role-note">シアンの光 — いま弾くべき場所</span>
+        </div>
+      </div>
+    </section>
 
-    <div class="sn-roles" aria-label="音の役割">
-      <div class="sn-role root">
-        <span class="sn-role-name">ルート</span>
-        <span class="sn-role-note">C — コードの土台</span>
-      </div>
-      <div class="sn-role third">
-        <span class="sn-role-name">3度</span>
-        <span class="sn-role-note">E — 明るさを決める音</span>
-      </div>
-      <div class="sn-role fifth">
-        <span class="sn-role-name">5度</span>
-        <span class="sn-role-note">G — 土台を支える音</span>
-      </div>
-    </div>
-
-    <section class="sn-howto" aria-label="はじめかた">
+    <section class="sn-section sn-howto" aria-label="はじめかた">
       <p class="sn-howto-title">はじめかた</p>
       <div class="sn-steps">
         <span>開く</span>
-        <span class="arrow" aria-hidden="true">→</span>
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 40 24" fill="none"><path d="M4 12 H33 M25 4.5 L33.5 12 L25 19.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span>コードを選ぶ</span>
-        <span class="arrow" aria-hidden="true">→</span>
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 40 24" fill="none"><path d="M4 12 H33 M25 4.5 L33.5 12 L25 19.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="see">指板で役割を見る</span>
       </div>
     </section>
 
-    <section class="sn-beat">
+    <section class="sn-section sn-beat">
       <p class="big">TAB 譜には、書けないものがある。</p>
       <p>どの指で押さえるか、どの弦をミュートするか。Sid Note の指板には、運指の候補もミュートも載ります。数字の並びではなく、指板そのものの絵で練習できます。</p>
+      <figure class="sn-shot">
+        <img src="/images/sid-note/feature-a.webp" alt="Sid Note の実際の指板表示。コードの音が楕円で並び、運指とミュートが示されている" loading="lazy" />
+        <figcaption>実際の指板表示。音名と度数、運指、ミュート（×）までが1枚に。</figcaption>
+      </figure>
     </section>
 
-    <section class="sn-beat">
+    <section class="sn-section sn-beat">
       <p class="big">気づいた指板は、画像にして残せる。</p>
       <p>「このコード、こう押さえるのか」が見えた瞬間を、指板ごと画像で書き出して共有できます。ベース専用、インストール不要、ブラウザでそのまま開きます。</p>
       <p class="whisper">五度圏のビューや練習モードも、奥の方にあります。</p>
+      <figure class="sn-shot">
+        <img src="/images/sid-note/feature-b.webp" alt="Sid Note の実際の指板表示。ノンダイアトニックなコードの音が指板に並んでいる" loading="lazy" />
+      </figure>
     </section>
 
     <div class="sn-ctas">
@@ -290,7 +229,7 @@
       <a class="sn-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">指板を開く</a>
       {% endif %}
       {% if app and app.repositoryUrl %}
-      <a class="sn-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る →</a>
+      <a class="sn-cta-link" href="{{ app.repositoryUrl | safe }}" target="_blank" rel="noopener noreferrer">GitHub で見る<span class="sn-arrow-sm" aria-hidden="true"><svg viewBox="0 0 26 16" fill="none"><path d="M3 8 H21 M15 2.5 L21.5 8 L15 13.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       {% endif %}
     </div>
 

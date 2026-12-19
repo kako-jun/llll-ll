@@ -1,8 +1,18 @@
 <!DOCTYPE html>
 {# landing-ear-sky.ja.html — イヤスカのスタンドアロン・ランディング（#78 ロールアウト）。
-   - ティザー寄り: テレビのバラエティ番組の空気で、ヒーローは「動画の上に流れる
-     カラオケ字幕」そのもの。枠（カード）は使わず、ステージの色と特大字幕で売る。
-   - llll-ll の btop 様式とは無関係に、イヤスカ自身のポップな番組色で自己完結する。
+   - 2026-12-18 再構築: 旧版は明るいクリーム色のテレビ・バラエティ様式で、アプリ本体の
+     世界観と完全にずれていた。アプリ自身のデザインシステム（kako-jun/ear-sky の
+     DESIGN.md / src/index.css / Header.tsx / Subtitle.tsx）から組み直した版。
+     テーマは「ネオンに光る深夜の居酒屋」: 夜空 #080932 の地に、日替わりの空写真を
+     ぼかして敷き（blur 2px / brightness .5 / saturate 1.3 + 紺のグラデーション重ね）、
+     ネオンピンク #ff2d78 を主役に、ネオンブルー #00d4ff を差し色にするダーク専用ページ。
+   - 構成もアプリ準拠: 幅 42rem の細い1カラムに、アプリの Header（48px アイコン＋
+     ネオンタイトル＋「イヤスカ」の罫線行＋装飾ライン）を再現し、投稿カードの
+     リズム（bar-counter 地・白10%の罫・角丸）で各セクションを並べる。
+     カラオケ字幕デモは Subtitle.tsx のグラデーション・スイープそのもの
+     （白→白50%→透明の 200% グラデーションを background-position で流す）。
+   - テキスト（コピー）は旧版から一字も変えていない。変えたのは色・形・配置だけ。
+   - llll-ll の btop 様式とは無関係に、イヤスカ自身の色で自己完結する。
    - ja ページ専用テンプレ（この名前のファイルがあれば gen-app-pages.mjs が割り当てる・#100）。
    - ポップアップ契約: 本文に .app-detail フラグメントを持ち、app-popup.js が抜き出して使う。
      meta[name="x-standalone-landing"] が「独立ページなので導線ボタンは別タブで開く」印。 #}
@@ -40,217 +50,281 @@
   <link rel="icon" href="/favicon.ico" sizes="any" />
   {% include "_seo.html" %}
   <style>
-    /* イヤスカ自身の色: テレビのバラエティ番組のステージ。
-       明るい原色の帯と、動画の上にドンと乗るカラオケ字幕が主役。枠は使わない。 */
+    /* イヤスカ自身の色: アプリのデザインシステムそのまま。
+       夜空の地にネオンピンクの灯り。グローは見出しとアクセントだけ、本文には付けない。 */
     :root {
-      --es-bg: #fff8e6;
-      --es-ink: #26221c;
-      --es-muted: #6d6252;
-      --es-red: #e63329;
-      --es-red-deep: #b81f16;
-      --es-yellow: #ffc400;
-      --es-blue: #1565d8;
-      --es-sky: #37b6ff;
-      --es-screen-a: #2b1055;
-      --es-screen-b: #7597de;
-      --es-screen-c: #ff7e5f;
+      --es-night: #080932;
+      --es-night-deep: #050510;
+      --es-bar-wall: #1a1520;
+      --es-bar-counter: #251e2e;
+      --es-pink: #ff2d78;
+      --es-blue: #00d4ff;
+      --es-yellow: #ffe156;
+      --es-body: #e0d8e8;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
-      background: var(--es-bg);
-      color: var(--es-ink);
-      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background: var(--es-night-deep);
+      color: var(--es-body);
+      font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
       line-height: 1.7;
       overflow-x: hidden;
     }
-    .es-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-    /* ── 番組の幕開け帯 ── */
-    .es-stripe { height: 12px; display: flex; }
-    .es-stripe i { flex: 1; }
-    .es-stripe i:nth-child(1) { background: var(--es-red); }
-    .es-stripe i:nth-child(2) { background: var(--es-yellow); }
-    .es-stripe i:nth-child(3) { background: var(--es-blue); }
-    .es-stripe i:nth-child(4) { background: var(--es-sky); }
+    /* ── 地: アプリの日替わり空写真を固定レイヤーで敷く（アプリの filter / overlay そのまま） ── */
+    .es-bg {
+      position: fixed; inset: 0; z-index: -1;
+      background: url("/images/ear-sky/sky-bg3.webp") center / cover no-repeat;
+      filter: blur(2px) brightness(0.5) saturate(1.3);
+      transform: scale(1.05);
+    }
+    .es-bg::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(5, 5, 16, 0.45) 0%, rgba(26, 21, 32, 0.35) 40%, rgba(37, 30, 46, 0.45) 100%);
+    }
 
-    /* ── ヒーロー: まず番組名、すぐ下に「放送中の画面」 ── */
-    .es-hero { padding: 7vh 0 0; text-align: center; }
-    .es-onair {
-      display: inline-block;
-      margin: 0;
-      background: var(--es-red);
-      color: #fff;
-      font-weight: 900;
-      letter-spacing: 0.22em;
-      font-size: 0.85rem;
-      padding: 4px 18px 4px 22px;
-      border-radius: 999px;
-      animation: es-blink 1.6s steps(1) infinite;
+    /* アプリの .neon-text / .neon-text-blue / .neon-border */
+    .neon-text {
+      color: var(--es-pink);
+      text-shadow: 0 0 7px var(--es-pink), 0 0 20px rgba(255, 45, 120, 0.4), 0 0 40px rgba(255, 45, 120, 0.2);
     }
-    @keyframes es-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.55; } }
-    .es-name {
-      margin: 10px 0 0;
-      font-size: clamp(4.4rem, 16vw, 10rem);
-      font-weight: 900;
-      line-height: 1.05;
-      letter-spacing: 0.02em;
+    .neon-text-blue {
+      color: var(--es-blue);
+      text-shadow: 0 0 7px var(--es-blue), 0 0 20px rgba(0, 212, 255, 0.4);
     }
-    .es-name .sky { color: var(--es-blue); }
-    .es-name .note { color: var(--es-red); font-size: 0.62em; vertical-align: 0.35em; }
+    .neon-border {
+      border: 1px solid rgba(255, 45, 120, 0.3);
+      box-shadow: 0 0 8px rgba(255, 45, 120, 0.15), inset 0 0 8px rgba(255, 45, 120, 0.05);
+    }
+
+    /* アプリと同じ細い1カラム */
+    .es-inner { max-width: 42rem; margin: 0 auto; padding: 0 16px; }
+
+    /* ── アプリの Header: アイコン＋ネオンタイトル＋別名行＋装飾ライン ── */
+    .es-header { text-align: center; padding: 40px 16px 8px; }
+    .es-mascot-icon { position: relative; width: 48px; height: 48px; margin: 0 auto; }
+    .es-mascot-icon::before {
+      content: "";
+      position: absolute; inset: -14px;
+      background: radial-gradient(circle, rgba(255, 45, 120, 0.45) 0%, transparent 70%);
+      filter: blur(10px);
+    }
+    .es-mascot-icon img {
+      position: relative;
+      display: block; width: 48px; height: 48px;
+      border-radius: 8px; opacity: 0.8;
+    }
+    .es-app-title {
+      margin: 12px 0 0;
+      font-size: clamp(1.25rem, 5vw, 1.875rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.3;
+    }
+    .es-alias {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin: 8px auto 0; max-width: 20rem;
+    }
+    .es-alias::before, .es-alias::after {
+      content: ""; flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+    }
+    .es-alias span {
+      font-size: 0.75rem; letter-spacing: 0.3em;
+      color: rgba(255, 255, 255, 0.4);
+    }
+    .es-app-sub { margin: 8px 0 0; font-size: 0.875rem; color: rgba(255, 255, 255, 0.5); }
+    .es-deco-line {
+      height: 1px; max-width: 20rem; margin: 16px auto 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 45, 120, 0.4), transparent);
+    }
+
+    /* ── 見出し: タグライン ── */
     .es-tagline {
-      margin: 6px 0 0;
-      font-size: clamp(1.4rem, 4.4vw, 2.4rem);
+      margin: 40px 0 0;
+      text-align: center;
+      font-size: clamp(1.7rem, 6vw, 2.5rem);
       font-weight: 900;
       line-height: 1.4;
+      color: rgba(255, 255, 255, 0.9);
     }
-    .es-tagline .hl { color: var(--es-red-deep); }
 
-    /* 放送画面: グラデーションのステージに、特大カラオケ字幕。
-       字幕は白文字＋太い縁取り。左半分だけ色が付く＝カラオケの「歌った分」。 */
+    /* ── カラオケ字幕デモ: バーの壁の 16:9 枠＋ Subtitle.tsx の字幕バー ── */
     .es-screen {
       position: relative;
-      margin: 34px auto 0;
-      max-width: 1080px;
+      margin: 28px auto 0;
       aspect-ratio: 16 / 9;
-      background:
-        radial-gradient(ellipse 90% 55% at 50% 108%, rgba(255, 196, 0, 0.55), transparent 60%),
-        linear-gradient(160deg, var(--es-screen-a) 0%, #4a2a8f 42%, var(--es-screen-b) 78%, var(--es-screen-c) 130%);
+      background: var(--es-bar-wall);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
       overflow: hidden;
     }
-    .es-notes {
-      position: absolute; inset: 0;
-      color: rgba(255, 255, 255, 0.5);
-      font-weight: 900;
-      pointer-events: none;
-    }
-    .es-notes span { position: absolute; line-height: 1; }
-    .es-notes .n1 { top: 10%; left: 7%; font-size: clamp(2rem, 6vw, 4rem); transform: rotate(-12deg); }
-    .es-notes .n2 { top: 22%; right: 10%; font-size: clamp(1.6rem, 5vw, 3.2rem); transform: rotate(10deg); color: rgba(255, 196, 0, 0.75); }
-    .es-notes .n3 { top: 6%; right: 30%; font-size: clamp(1.2rem, 3.6vw, 2.4rem); transform: rotate(-6deg); }
-    .es-notes .n4 { top: 38%; left: 16%; font-size: clamp(1.3rem, 4vw, 2.6rem); transform: rotate(8deg); color: rgba(55, 182, 255, 0.8); }
-    .es-wave {
-      position: absolute; left: 0; right: 0; top: 16%;
+    .es-subtitle-bar {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 14px 16px 16px;
       text-align: center;
-      color: rgba(255, 255, 255, 0.35);
-      font-size: clamp(1rem, 3vw, 1.6rem);
-      letter-spacing: 0.35em;
-      white-space: nowrap;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
-    .es-caption-zone {
-      position: absolute; left: 0; right: 0; bottom: 9%;
-      padding: 0 5%;
-      text-align: center;
-    }
+    /* Subtitle.tsx の歌唱スイープ: 白→白50%→透明の 200% グラデーションを
+       background-position で流し、歌った分だけ白く灯る。 */
     .es-caption {
       margin: 0;
-      font-size: clamp(2rem, 7.6vw, 4.6rem);
+      font-size: clamp(1.4rem, 6vw, 1.875rem);
       font-weight: 900;
-      line-height: 1.3;
-      color: #fff;
-      text-shadow:
-        -3px -3px 0 #14100c, 3px -3px 0 #14100c, -3px 3px 0 #14100c, 3px 3px 0 #14100c,
-        -3px 0 0 #14100c, 3px 0 0 #14100c, 0 -3px 0 #14100c, 0 3px 0 #14100c,
-        0 8px 22px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.05em;
+      line-height: 1.35;
+      background: linear-gradient(90deg, #fff 0%, #fff 49%, rgba(255, 255, 255, 0.5) 50%, transparent 51%, transparent 100%);
+      background-size: 200% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: es-sweep 4.5s linear infinite;
     }
-    .es-caption .sung {
-      color: var(--es-yellow);
-      text-shadow:
-        -3px -3px 0 #14100c, 3px -3px 0 #14100c, -3px 3px 0 #14100c, 3px 3px 0 #14100c,
-        -3px 0 0 #14100c, 3px 0 0 #14100c, 0 -3px 0 #14100c, 0 3px 0 #14100c,
-        0 8px 22px rgba(0, 0, 0, 0.45);
+    @keyframes es-sweep {
+      from { background-position: 100% 0; }
+      to { background-position: 0% 0; }
     }
     .es-caption-sub {
-      margin: 10px 0 0;
-      color: #fff;
-      font-weight: 700;
-      font-size: clamp(0.85rem, 2.2vw, 1.05rem);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      margin: 6px 0 0;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.5);
     }
-    .es-hero-ctas { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: center; padding: 30px 24px 0; }
+
+    /* ── CTA: アプリのボタン（ピンク submit / 枠線 secondary、角丸は rounded-lg） ── */
+    .es-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; padding: 28px 16px 0; }
     .es-cta {
       display: inline-block; text-decoration: none;
-      background: var(--es-red); color: #fff;
-      font-weight: 900; font-size: clamp(1.1rem, 3vw, 1.4rem);
-      border-radius: 999px; padding: 16px 40px;
-      box-shadow: 0 6px 0 var(--es-red-deep);
+      background: var(--es-pink); color: #fff;
+      font-weight: 700; font-size: 1rem;
+      border-radius: 8px; padding: 12px 24px;
     }
-    .es-cta:active { box-shadow: 0 1px 0 var(--es-red-deep); transform: translateY(5px); }
+    .es-cta:active { transform: scale(0.98); }
     .es-cta.sub {
-      background: #fff; color: var(--es-blue);
-      box-shadow: 0 6px 0 rgba(21, 101, 216, 0.35);
+      background: transparent; color: var(--es-body);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
-    .es-cta.sub:active { box-shadow: 0 1px 0 rgba(21, 101, 216, 0.35); }
-    .es-hero-note { text-align: center; margin: 16px 0 0; font-weight: 700; color: var(--es-muted); font-size: 0.95rem; }
+    /* 注記チップはアプリのピルタグ様式 */
+    .es-hero-note {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+      margin: 16px 0 0; padding: 0; list-style: none;
+    }
+    .es-hero-note li {
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 0.68rem;
+      padding: 3px 10px;
+    }
 
-    /* ── あそびかた: 3ビートだけ、巨大な数字と短い言葉 ── */
-    .es-how { padding: 76px 0 10px; }
+    /* ── 実際の画面 ── */
+    .es-shot { margin: 44px 0 0; }
+    .es-shot img { display: block; width: 100%; height: auto; border-radius: 8px; }
+    .es-shot figcaption { margin-top: 8px; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.4); }
+
+    /* ── セクション見出し（アプリのセクション見出し級） ── */
     .es-h-big {
-      margin: 0 0 10px;
-      font-size: clamp(2rem, 6vw, 3.3rem);
-      font-weight: 900; line-height: 1.25;
+      margin: 0 0 16px;
+      font-size: clamp(1.5rem, 5.4vw, 2rem);
+      font-weight: 900; line-height: 1.35;
+      color: rgba(255, 255, 255, 0.9);
     }
-    .es-h-big .hl { color: var(--es-red-deep); }
-    .es-steps { list-style: none; margin: 0; padding: 0; }
-    .es-steps li {
-      display: flex; gap: clamp(16px, 4vw, 36px); align-items: flex-start;
-      padding: 28px 0;
-      border-top: 3px dotted rgba(230, 51, 41, 0.35);
-    }
-    .es-steps li:first-child { border-top: none; }
-    .es-step-num {
-      flex-shrink: 0;
-      font-size: clamp(3.4rem, 10vw, 5.4rem);
-      font-weight: 900; line-height: 0.95;
-    }
-    .es-step-num.n1 { color: var(--es-red); }
-    .es-step-num.n2 { color: #e6a800; }
-    .es-step-num.n3 { color: var(--es-blue); }
-    .es-steps h3 { margin: 4px 0 4px; font-size: clamp(1.3rem, 3.4vw, 1.8rem); font-weight: 900; }
-    .es-steps p { margin: 0; font-size: 1.02rem; max-width: 36em; }
 
-    /* ── 見どころ帯: フル幅の色帯に一言ずつ ── */
-    .es-band { padding: 66px 24px; margin-top: 56px; }
-    .es-band .band-inner { max-width: 960px; margin: 0 auto; }
-    .es-band h3 {
-      margin: 0 0 10px;
-      font-size: clamp(1.9rem, 5.6vw, 3.1rem);
-      font-weight: 900; line-height: 1.3;
+    /* ── あそびかた: 投稿カード3枚 ── */
+    .es-how { padding: 56px 0 0; }
+    .es-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .es-steps li {
+      display: flex; gap: 16px; align-items: flex-start;
+      background: var(--es-bar-counter);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 18px 20px;
     }
-    .es-band p { margin: 0; font-size: clamp(1rem, 2.4vw, 1.18rem); font-weight: 700; max-width: 38em; }
-    .es-band.blue { background: var(--es-blue); color: #fff; }
-    .es-band.yellow { background: var(--es-yellow); color: var(--es-ink); margin-top: 0; }
-    .es-band.yellow p { font-weight: 700; }
+    .es-step-num { flex-shrink: 0; font-size: 1.6rem; font-weight: 900; line-height: 1.2; }
+    .es-step-num.n1 { color: var(--es-pink); text-shadow: 0 0 7px rgba(255, 45, 120, 0.6), 0 0 20px rgba(255, 45, 120, 0.3); }
+    .es-step-num.n2 { color: var(--es-yellow); text-shadow: 0 0 7px rgba(255, 225, 86, 0.5), 0 0 20px rgba(255, 225, 86, 0.25); }
+    .es-step-num.n3 { color: var(--es-blue); text-shadow: 0 0 7px rgba(0, 212, 255, 0.6), 0 0 20px rgba(0, 212, 255, 0.3); }
+    .es-steps h3 { margin: 2px 0 4px; font-size: 1.05rem; font-weight: 700; color: rgba(255, 255, 255, 0.9); }
+    .es-steps p { margin: 0; font-size: 0.92rem; color: rgba(255, 255, 255, 0.6); }
+
+    /* ── 投稿カード様式のセクション（ネタバレ帯・世界の歌帯） ── */
+    .es-card {
+      margin-top: 44px;
+      background: var(--es-bar-counter);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 22px 20px;
+    }
+    .es-card h3 {
+      margin: 0 0 10px;
+      font-size: clamp(1.4rem, 5vw, 1.8rem);
+      font-weight: 900; line-height: 1.35;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .es-card p { margin: 0; font-size: 0.98rem; color: rgba(255, 255, 255, 0.7); }
+    /* リビールボックス: 隠し＝白10%の罫に白40%、表示＝ .neon-border（アプリの投稿カードそのまま） */
+    .es-reveal { display: flex; flex-direction: column; gap: 12px; margin: 0 0 16px; }
+    .es-reveal-box {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 0.95rem;
+    }
+    .es-reveal-box.shown { padding: 14px 16px; }
+    .es-reveal-box .misheard { margin: 0; font-size: 1.125rem; font-weight: 700; color: rgba(255, 255, 255, 0.9); }
+    .es-reveal-box .original { margin: 4px 0 0; font-size: 0.75rem; font-style: italic; color: rgba(255, 255, 255, 0.4); }
+    /* 言語ペアのピルタグ（アプリのタグ様式） */
+    .es-pair-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .es-pair-tags li {
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 0.68rem;
+      padding: 3px 10px;
+    }
     .es-whisper { font-size: 0.92em; opacity: 0.85; }
 
-    /* ── 締めの CTA 帯 ── */
-    .es-band-cta { background: var(--es-red); color: #fff; text-align: center; padding: 74px 24px 82px; }
-    .es-band-cta .cta-big {
-      margin: 0 0 8px;
-      font-size: clamp(2.2rem, 7vw, 4.2rem);
-      font-weight: 900; line-height: 1.25;
-    }
-    .es-band-cta .cta-sub { margin: 0 0 28px; font-weight: 700; font-size: clamp(1rem, 2.6vw, 1.2rem); }
-    .es-cta.white {
-      background: #fff; color: var(--es-red-deep);
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
-    }
-    .es-cta.white:active { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
+    /* ── マスコット: アプリ公式の雲ねこをカラムの流れにそのまま置く ── */
+    .es-mascot { margin-top: 44px; }
+    .es-mascot img { display: block; width: 100%; height: auto; border-radius: 8px; }
 
-    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。 */
-    .app-detail { max-width: 880px; margin: 0 auto; padding: 52px 24px 56px; }
-    .app-detail h1 { font-size: 1.3rem; font-weight: 900; margin: 8px 0; line-height: 1.45; }
-    .app-detail .app-desc { color: var(--es-ink); margin: 0 0 10px; white-space: pre-wrap; }
-    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
-    .app-detail .app-tag { font-size: 0.82rem; font-weight: 800; color: var(--es-red-deep); }
-    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 800; }
+    /* ── 締め ── */
+    .es-closing { text-align: center; padding: 64px 0 8px; }
+    .es-closing .cta-big {
+      margin: 0 0 8px;
+      font-size: clamp(1.9rem, 6.4vw, 2.8rem);
+      font-weight: 900; line-height: 1.3;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .es-closing .cta-sub { margin: 0 0 24px; font-size: 1rem; color: rgba(255, 255, 255, 0.6); }
+
+    /* ポップアップが抜き出す詳細フラグメント（末尾に枠なしで置く）。ダークに合わせて再様式化。 */
+    .app-detail { max-width: 42rem; margin: 0 auto; padding: 52px 16px 56px; color: var(--es-body); }
+    .app-detail h1 { font-size: 1.3rem; font-weight: 900; margin: 8px 0; line-height: 1.45; color: rgba(255, 255, 255, 0.9); }
+    .app-detail .app-desc { color: var(--es-body); margin: 0 0 10px; white-space: pre-wrap; }
+    .app-detail .app-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .app-detail .app-tag {
+      font-size: 0.68rem; color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px; padding: 3px 10px;
+    }
+    .app-detail .app-links { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 700; }
     .app-detail .app-links a { color: var(--es-blue); }
     .app-detail .app-qr { --app-qr-color: var(--es-blue); }
-    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: var(--es-muted); display: flex; gap: 1.2em; flex-wrap: wrap; }
-    .es-foot { text-align: center; color: var(--es-muted); font-size: 0.85rem; font-weight: 700; padding: 0 24px 42px; margin: 0; }
+    .app-detail .app-meta { margin-top: 10px; font-size: 0.8rem; color: rgba(255, 255, 255, 0.5); display: flex; gap: 1.2em; flex-wrap: wrap; }
+    .es-foot { text-align: center; color: rgba(255, 255, 255, 0.5); font-size: 0.85rem; padding: 0 16px 42px; margin: 0; }
 
     @media (prefers-reduced-motion: reduce) {
-      .es-onair { animation: none; }
+      /* スイープは止めて、中ほどまで歌った状態で静止させる */
+      .es-caption { animation: none; background-position: 50% 0; }
     }
     {% include "_lightbox_css.html" %}
     {% include "_gallery_css.html" %}
@@ -258,81 +332,109 @@
 {% include "_landing_summary_css.html" %}
 </head>
 <body>
-  <div class="es-stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="es-bg" aria-hidden="true"></div>
 
-  <header class="es-hero">
-    <div class="es-inner">
-      <p class="es-onair">ON AIR</p>
-      <h2 class="es-name">イヤ<span class="sky">スカ</span><span class="note">♪</span></h2>
-      <p class="es-tagline">その歌、<span class="hl">ぜったい そう聞こえる。</span></p>
+  <header class="es-header">
+    <div class="es-mascot-icon">
+      <img src="/images/ear-sky/icon-192.png" width="192" height="192" alt="" />
     </div>
-    <div class="es-screen" role="img" aria-label="動画の上にカラオケ字幕が流れる放送画面のイメージ">
-      <div class="es-notes" aria-hidden="true">
-        <span class="n1">♪</span><span class="n2">♫</span><span class="n3">♪</span><span class="n4">♩</span>
-      </div>
-      <p class="es-wave" aria-hidden="true">∿ ∿ ∿ ∿ ∿ ∿ ∿</p>
-      <div class="es-caption-zone">
-        <p class="es-caption"><span class="sung">たまごサンド</span> たべた〜い♪</p>
+    <h2 class="es-app-title neon-text">Ear in the Sky Diamond</h2>
+    <p class="es-alias"><span>イヤスカ</span></p>
+    <p class="es-app-sub">あの歌、こう聴こえない？</p>
+    <div class="es-deco-line" aria-hidden="true"></div>
+  </header>
+
+  <main class="es-inner">
+    <h2 class="es-tagline">その歌、<span class="neon-text">ぜったい そう聞こえる。</span></h2>
+
+    <div class="es-screen" role="img" aria-label="動画の上にカラオケ字幕が流れる画面のイメージ">
+      <div class="es-subtitle-bar">
+        <p class="es-caption">たまごサンド たべた〜い♪</p>
         <p class="es-caption-sub">—— 英語の歌が、なぜか こう聞こえる。</p>
       </div>
     </div>
+
     <div class="es-hero-ctas">
       {% if app and app.demoUrl %}
       <a class="es-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">空耳を投稿する</a>
       <a class="es-cta sub" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">まず見てみる</a>
       {% endif %}
     </div>
-    <p class="es-hero-note">登録不要 ・ 匿名のまま ・ 無料</p>
-  </header>
+    <ul class="es-hero-note">
+      <li>登録不要</li>
+      <li>匿名のまま</li>
+      <li>無料</li>
+    </ul>
 
-  <section class="es-how es-inner">
-    <h2 class="es-h-big">あそびかたは、<span class="hl">3つだけ。</span></h2>
-    <ol class="es-steps">
-      <li>
-        <span class="es-step-num n1">1</span>
-        <div>
-          <h3>貼る</h3>
-          <p>「これ、空耳だ！」と思った YouTube の動画 URL を貼る。ニコニコ動画や SoundCloud でもOK。</p>
-        </div>
-      </li>
-      <li>
-        <span class="es-step-num n2">2</span>
-        <div>
-          <h3>区間と空耳を書く</h3>
-          <p>聞こえる部分の開始秒・終了秒を決めて、「こう聞こえる！」をそのまま書く。それだけ。</p>
-        </div>
-      </li>
-      <li>
-        <span class="es-step-num n3">3</span>
-        <div>
-          <h3>投稿する</h3>
-          <p>プレビューで確認して投稿。再生すると、番組風のカラオケ字幕で空耳が流れます。</p>
-        </div>
-      </li>
-    </ol>
-  </section>
+    <figure class="es-shot">
+      <picture>
+        <source media="(max-width: 640px)" srcset="/images/ear-sky/sp-top.webp" />
+        <img src="/images/ear-sky/pc-top.webp" width="1200" height="844" alt="イヤスカの実際の画面（投稿フィード）" loading="lazy" />
+      </picture>
+      <figcaption>実際の画面</figcaption>
+    </figure>
 
-  <section class="es-band blue">
-    <div class="band-inner">
+    <section class="es-how">
+      <h2 class="es-h-big">あそびかたは、<span class="neon-text-blue">3つだけ。</span></h2>
+      <ol class="es-steps">
+        <li>
+          <span class="es-step-num n1">1</span>
+          <div>
+            <h3>貼る</h3>
+            <p>「これ、空耳だ！」と思った YouTube の動画 URL を貼る。ニコニコ動画や SoundCloud でもOK。</p>
+          </div>
+        </li>
+        <li>
+          <span class="es-step-num n2">2</span>
+          <div>
+            <h3>区間と空耳を書く</h3>
+            <p>聞こえる部分の開始秒・終了秒を決めて、「こう聞こえる！」をそのまま書く。それだけ。</p>
+          </div>
+        </li>
+        <li>
+          <span class="es-step-num n3">3</span>
+          <div>
+            <h3>投稿する</h3>
+            <p>プレビューで確認して投稿。再生すると、番組風のカラオケ字幕で空耳が流れます。</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="es-card">
       <h3>ネタバレは、なし。</h3>
+      <div class="es-reveal">
+        <div class="es-reveal-box">？？？ ― 字幕が終わるまでヒミツ</div>
+        <div class="es-reveal-box shown neon-border">
+          <p class="misheard">「たまごサンド たべた〜い♪」</p>
+          <p class="original">空耳のもとになった歌詞は、再生してからのお楽しみ。</p>
+        </div>
+      </div>
       <p>空耳の答えは、字幕が終わるまで隠れたまま。まずは自分の耳だけで聞いて、「ほんまにそう聞こえるか？」を確かめる——そのドキドキが、この番組の醍醐味です。</p>
-    </div>
-  </section>
+    </section>
 
-  <section class="es-band yellow">
-    <div class="band-inner">
-      <h3>世界の歌が、日本語に化ける。</h3>
+    <section class="es-card">
+      <h3><span class="neon-text-blue">世界の歌が、日本語に化ける。</span></h3>
       <p>英語の歌だけじゃない。日本語→英語でも、どの言語の組み合わせでも投稿できます。<span class="es-whisper">（気に入った空耳にはリアクション。たくさん集めれば殿堂入りも。）</span></p>
-    </div>
-  </section>
+      <ul class="es-pair-tags">
+        <li>英語→日本語</li>
+        <li>日本語→英語</li>
+        <li>どの言語の組み合わせでも</li>
+      </ul>
+    </section>
 
-  <section class="es-band-cta">
-    <p class="cta-big">あなたの「空耳」、<br />聞かせて。</p>
-    <p class="cta-sub">思いついたら、その場で投稿。登録はいりません。</p>
-    {% if app and app.demoUrl %}
-    <a class="es-cta white" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">空耳を投稿する</a>
-    {% endif %}
-  </section>
+    <figure class="es-mascot" aria-label="イヤスカのマスコット">
+      <img src="/images/ear-sky/mascot-ogp.webp" width="1200" height="630" alt="ピンクのヘッドホンをつけた、白い雲ねこのマスコット" loading="lazy" />
+    </figure>
+
+    <section class="es-closing">
+      <p class="cta-big">あなたの<span class="neon-text">「空耳」</span>、<br />聞かせて。</p>
+      <p class="cta-sub">思いついたら、その場で投稿。登録はいりません。</p>
+      {% if app and app.demoUrl %}
+      <a class="es-cta" href="{{ app.demoUrl | safe }}" target="_blank" rel="noopener noreferrer">空耳を投稿する</a>
+      {% endif %}
+    </section>
+  </main>
 
   {% if app %}{% include "_landing_summary.html" %}{% endif %}
 {% include "_gallery_js.html" %}

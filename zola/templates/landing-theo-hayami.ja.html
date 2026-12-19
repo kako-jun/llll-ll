@@ -129,6 +129,32 @@
     }
     .st-name small { display: block; margin-top: 6px; font-size: 0.78rem; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--st-faint); }
 
+    /* ── スマホ幅: 集合絵は上部の帯に分け、コピーはその下の暗がりに置く ──
+       全面 cover のままだと、縦長では絵の横の中央の帯だけが残ってセオの顔が
+       画面の縦の中央に来る。底に寄せたコピー束の上端（場所名と見出し）が
+       ちょうどその顔にかかり、背後の明るい髪と服に金・アイボリーの文字が
+       沈んで読めない（kako 実機報告 2026-12-19）。帯＋暗がりの二段にすれば
+       顔に文字はかからず、コピー全体が読める。絵そのものは変えない。 */
+    @media (max-width: 640px) {
+      .st-cover {
+        min-height: 0;
+        display: block;
+        background: var(--st-deep);
+      }
+      .st-cover::before {
+        inset: 0 0 auto 0;
+        height: 54vh; height: 54svh;
+        background:
+          linear-gradient(180deg, rgba(10,9,16,.38) 0%, rgba(10,9,16,0) 26%, rgba(10,9,16,0) 58%, var(--st-deep) 100%),
+          url("/images/theo-hayami/cast.webp") center / cover no-repeat;
+      }
+      .st-cover-inner { padding: 52vh 26px 8vh; padding-top: 52svh; }
+      .st-place { margin-bottom: 3.5vh; }
+      .st-logo { margin-top: 4.5vh; }
+      .st-lead { margin-top: 3.5vh; }
+      .st-name { margin-top: 4.5vh; }
+    }
+
     /* ── はじめかた: 書架の前で、三歩だけ ── */
     .st-how { padding: 4vh 0 2vh; text-align: center; }
     .st-how-title {

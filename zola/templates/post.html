@@ -398,7 +398,7 @@
         {% if config.extra.share_links | default(value=false) %}
         <nav class="post-tools" aria-label="{{ trans(key='share', lang=lang) }}">
           <span class="post-tools-label">{{ trans(key="share", lang=lang) }}</span>
-          <a href="https://x.com/intent/tweet?url={{ page.permalink | urlencode }}&text={{ page.title | urlencode }}" target="_blank" rel="noopener noreferrer">X</a>
+          <a href="https://x.com/intent/tweet?url={{ page.permalink | urlencode }}&text={{ page.title | urlencode }}&hashtags={{ "個人開発" | urlencode }}" target="_blank" rel="noopener noreferrer">X</a>
           <a href="https://b.hatena.ne.jp/entry/{{ page.permalink }}" target="_blank" rel="noopener noreferrer">Hatena</a>
           <a href="https://social-plugins.line.me/lineit/share?url={{ page.permalink | urlencode }}" target="_blank" rel="noopener noreferrer">LINE</a>
           <a href="https://www.threads.net/intent/post?text={{ page.title | urlencode }}%20{{ page.permalink | urlencode }}" target="_blank" rel="noopener noreferrer">Threads</a>

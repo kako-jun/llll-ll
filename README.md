@@ -64,8 +64,6 @@ node scripts/gen-app-pages.mjs   # products.json → content/apps/{id}[.{lang}].
 
 To link a blog post from an app (the `blog` / `blog1`… link in the popup, detail page and card), add `[extra] app = "<id from products.json>"` to the post's front matter; the rules (labels, language fallback, ordering) are in [`zola/README.md`](./zola/README.md) ("記事とアプリの紐づけ").
 
-See [`CLAUDE.md`](./CLAUDE.md) for a directory tour, [`zola/README.md`](./zola/README.md) for the detailed Zola architecture, and [`DESIGN.md`](./DESIGN.md) for the design system that any UI change must conform to.
-
 ```
 zola/
 ├── config.toml     # base_url, languages (en default + ja/zh/es), theme, palette/ids
@@ -82,6 +80,23 @@ zola/
 
 Built and served as a static site by **Cloudflare Pages** with the custom domain `llll-ll.com`. The production branch is `main`; a push to `main` triggers an automatic deploy (build `zola build`, root `zola`, output `public`, `ZOLA_VERSION=0.23.6`). There is no in-repo CI.
 
+## Documentation
+
+See [`CLAUDE.md`](./CLAUDE.md) for a directory tour, [`zola/README.md`](./zola/README.md) for the detailed Zola architecture, and [`DESIGN.md`](./DESIGN.md) for the design system that any UI change must conform to.
+
+## Contributing
+
+Bug reports and bug-fix pull requests are welcome. By sending one, you agree that kako-jun may use, modify and redistribute it.
+
+## Author
+
+kako-jun
+
+- https://llll-ll.com
+- https://github.com/kako-jun
+
 ## License
 
-© kako-jun. All rights reserved.
+Copyright (c) 2025 kako-jun. All rights reserved. See [LICENSE](LICENSE).
+
+Third-party materials (code, fonts, images, data) remain under their own licenses.

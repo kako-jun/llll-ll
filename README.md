@@ -1,5 +1,10 @@
 # llll-ll
 
+<p>
+  <a href="https://nostalgic.llll-ll.com"><img src="https://api.nostalgic.llll-ll.com/visit?action=increment&id=github-732e36df&format=image&theme=github" alt="Visitors" align="middle"></a>
+  <a href="https://nostalgic.llll-ll.com/yokoso"><img src="https://api.nostalgic.llll-ll.com/yokoso?action=get&id=github-732e36df&format=image" alt="Welcome" align="middle"></a>
+</p>
+
 Personal portfolio for [kako-jun](https://github.com/kako-jun), a games and apps developer based in Kanazawa, Japan. Lives at [llll-ll.com](https://llll-ll.com).
 
 A btop-style terminal portal — black-and-green monospace panels — listing kako-jun's games and apps, with a tiny Tetris toy hiding in the header.

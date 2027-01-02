@@ -27,7 +27,7 @@ const MODULE_PATH = "../static/js/mypace-feed.js";
 
 // 実 config.toml の値（zola/config.toml）に一致させる。
 const PUBKEY = "6f87b1ba22d8a659070008af6d5f3fe1d711e0162c65d8961728d04fb8657bfc";
-const RELAYS = ["wss://nostr-keep-relay.kako-jun.workers.dev", "wss://nostr.mom", "wss://relay.nostr.wirednet.jp", "wss://yabu.me"];
+const RELAYS = ["wss://nostr-keep-relay.llll-ll.com", "wss://nostr.mom", "wss://relay.nostr.wirednet.jp", "wss://yabu.me"];
 const POST_BASE = "https://mypace.llll-ll.com/post/";
 const SUB_ID = "llll-ll-mypace";
 const EMPTY_TEXT = "mypace の最新のつぶやきを取得できませんでした。";

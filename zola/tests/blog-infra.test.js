@@ -63,6 +63,23 @@ describe("blog infrastructure", () => {
     expect(tagsListTemplate).toContain('<span class="tag-name">#{{ term.name }}</span>');
   });
 
+  it("carries the page language in the BBS comment link", () => {
+    const postTemplate = read("templates/post.html");
+
+    expect(postTemplate).toContain(
+      "https://nostalgic.llll-ll.com/bbs?id={{ nostalgic_bbs_public_id | urlencode }}&lang={{ lang }}",
+    );
+    expect(postTemplate).not.toContain(
+      "https://nostalgic.llll-ll.com/bbs?id={{ nostalgic_bbs_public_id | urlencode }}\"",
+    );
+    // The BBS preview image is language-neutral and must not gain a lang param.
+    const img = postTemplate.match(
+      /<img src="https:\/\/api\.nostalgic[^"]+"/,
+    );
+    expect(img).not.toBeNull();
+    expect(img[0]).not.toContain("lang=");
+  });
+
   it("has a committed BBS id map for every current post", () => {
     const bbs = read("data/nostalgic_bbs.toml");
     const ids = [...bbs.matchAll(/^"([^"]+)"\s*=\s*"([^"]+)"$/gm)];

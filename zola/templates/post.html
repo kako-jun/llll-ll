@@ -421,7 +421,7 @@
             {% set nostalgic_bbs_hint = config.extra.nostalgic_bbs_hint | default(value=trans(key="comment_hint", lang=lang)) %}
             <div class="nostalgic-bbs">
               <p class="nostalgic-bbs-label">{{ nostalgic_bbs_label }}</p>
-              <a href="https://nostalgic.llll-ll.com/bbs?id={{ nostalgic_bbs_public_id | urlencode }}" target="_blank" rel="noopener noreferrer">
+              <a href="https://nostalgic.llll-ll.com/bbs?id={{ nostalgic_bbs_public_id | urlencode }}&lang={{ lang }}" target="_blank" rel="noopener noreferrer">
                 <img src="https://api.nostalgic.llll-ll.com/bbs?action=get&id={{ nostalgic_bbs_public_id | urlencode }}&format=image&limit={{ nostalgic_bbs_limit }}&width={{ nostalgic_bbs_width }}" alt="{{ nostalgic_bbs_label }}: {{ page.title }}" loading="lazy" decoding="async" />
               </a>
               <p class="nostalgic-bbs-hint">{{ nostalgic_bbs_hint }}</p>
